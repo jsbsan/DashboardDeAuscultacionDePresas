@@ -22,3 +22,43 @@ Mejora: si hay valor en la opción "cortar lineas (días)", que se guarde tambie
 v17
 *Pendiente en nueva version a actualizar:*
 Mejora: al filtrar sensores, que admita valores comodin ("?" y "*"). Por ejemplo si pongo "ccn-?? y", que se muestre en el filtro los sensores "ccn-01", "ccn-02","ccn-15","ccn-16"
+
+
+V37 Correlaciones
+# Pestaña «Correlaciones» — v37
+
+Generada desde la v36 final auditada con `patch_v37.py` (el adjunto de Julio y la v36 no se tocaron). Etiqueta de versión subida a v37. Sin dependencias nuevas.
+
+## Qué se implementó
+
+1. **Mapa de calor sensor × sensor** entre los sensores seleccionados (máx. 30, con aviso en la interfaz si se recorta), Pearson o Spearman a elegir, escala de color divergente −1 (azul) a +1 (rojo), valor, `n` y marca de significación (`*` p<0,05, `**` p<0,01) en cada casilla. Matriz simétrica: se calcula media matriz.
+2. **Mapa de calor sensor × variable externa** con el mejor retardo entre 0, 1, 3, 7, 14, 21, 30, 45, 60 y 90 días (por |r|), mostrando r, `n` y retardo en la casilla. Aviso visible de que elegir el mejor retardo entre muchos infla la correlación aparente.
+3. **Detalle del par** al pinchar cualquier casilla (o con los selectores X/Y y retardo propios): dispersión con recta de regresión, r/ρ, R², `n`, p-valor bilateral (t de Student) y ecuación.
+4. **Correlación móvil** del par seleccionado, ventana configurable en días (365 por defecto) o en nº de pares (si > 0 tiene prioridad), con `n` y p en el tooltip y huecos donde la ventana no alcanza el mínimo.
+5. **Controles**: método, rango de fechas propio (vacío = rango global), quitar tendencia lineal, quitar estacionalidad, excluir atípicos, mínimo de datos comunes (10 por defecto) y tolerancia de emparejado. Aviso de correlación espuria por tendencia común cuando no se quita la tendencia.
+6. **Configuración JSON**: sección `correlations` con todos los controles y el par seleccionado; saneada al cargar. Configuraciones antiguas sin la sección cargan con valores por defecto y heredan la tolerancia de `scatterToleranceDays`.
+
+## Decisiones
+
+- **Detección de variables externas** por código/descripción/unidad, documentada en el código: nivel de embalse (descripción con «embalse», código `MNE` o unidad m.s.n.m.; se excluye «nivelación» topográfica), lluvia («lluvia/precipitación/pluviómetro», unidad l/m² o código `TPM…P`) y temperatura («temperatura/termómetro», °C o `TPM…T`). La interfaz lista qué series se han tomado como externas; si no hay ninguna, la sección lo dice en vez de fallar. Las filas del mapa externo son los sensores seleccionados que no sean variables externas.
+- **Emparejado**: se reutiliza la tolerancia de la dispersión hidrostática (`scatterToleranceDays`, un solo valor sincronizado en ambos controles), sin reutilizar lecturas. El retardo desplaza la serie externa hacia adelante (el sensor responde después).
+- **Transformaciones**, en orden: tendencia lineal (residuos + media) → estacionalidad restando la media de cada mes del año (solo con ≥24 puntos, ≥6 meses y ≥2 datos por mes; si no, no se aplica) → atípicos por vallas IQR 1,5·IQR (≥8 puntos).
+- **Mínimo de datos comunes**: por debajo (y por debajo de 3) la casilla muestra «—» y su `n`, sin coeficiente.
+- **Significación**: p bilateral vía t de Student con beta incompleta regularizada; |r| = 1 ⇒ p = 0; n < 3 ⇒ sin p.
+- **Rendimiento**: cálculo solo al entrar en la pestaña o al cambiar controles (debounce 250 ms) o pulsar «Recalcular». Benchmark sintético: matriz completa de 30 sensores × 2000 puntos en ~1,8 s (Pearson) / ~2,2 s (Spearman) en Node.
+- **Exportación CSV** de la pestaña con las filas de ambos mapas (tipo, X, Y, retardo, método, r, R², n, p).
+- De paso se eliminaron dos líneas extraviadas en el handler de colores de campaña de la v36 y la tolerancia de dispersión guardada en JSON ahora sí se restaura al cargar.
+
+## Pruebas ejecutadas (resultados reales)
+
+- `node tests/check-syntax.mjs …v37.html` — PASS (2 bloques inline).
+- `node tests/run-tests.mjs …v37.html 37` — PASS 13/13 (las existentes: comodines anclados, campañas/observaciones en config, nombre sin sensores, emparejado sin reutilizar, CSV…).
+- `node tests/run-tests-v37.mjs …v37.html` — PASS 14/14: Pearson perfecto/inverso/nulo, Spearman monótono y empates, mínimo n, p-valores conocidos (r=0,8 n=10 ⇒ p≈0,0055; r=0,5 n=12 ⇒ p≈0,098) y bordes sin NaN, emparejado con tolerancia/retardo sin reutilizar, mejor retardo recupera un desfase sintético de 14 días, quitar tendencia/estacionalidad, atípicos IQR, correlación móvil por días y por pares con n, detección de externas excluyendo nivelación, round-trip de configuración + config antigua sin sección + saneado, y render de la pestaña con datos sintéticos (stubs DOM, nombres escapados).
+- `node tests/smoke-ingest.mjs …v37.html` — PASS.
+
+## Limitaciones honestas
+
+- **Sin prueba en navegador real** (no hay navegador local ni jsdom en este entorno): el render se verificó con stubs DOM y Chart.js simulado; falta la prueba manual con datos reales, igual que en la v36.
+- Los CDN siguen sin SRI y Lucide en `@latest`, como en la v36.
+- La detección de variables externas es por patrones de nombre/código/unidad: una serie externa con nomenclatura distinta no aparecerá en el mapa 2 (sí puede elegirse como X en el detalle si está seleccionada).
+- Con series muy densas y tolerancia amplia el emparejado voraz puede ser lento; el límite de 30 sensores acota la matriz.
