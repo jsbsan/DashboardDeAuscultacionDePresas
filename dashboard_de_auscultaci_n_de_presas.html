@@ -44,14 +44,12 @@
     }
   </script>
   <style>
-    /* Scrollbars sutiles para paneles técnicos */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     .dark-scroll::-webkit-scrollbar-track { background: #0f172a; }
     .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
-    /* Estilo limpio para selectores de color nativos */
     input[type="color"] {
       -webkit-appearance: none;
       appearance: none;
@@ -59,9 +57,7 @@
       padding: 0;
       background: transparent;
     }
-    input[type="color"]::-webkit-color-swatch-wrapper {
-      padding: 0;
-    }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     input[type="color"]::-webkit-color-swatch {
       border: 1px solid rgba(15, 23, 42, 0.22);
       border-radius: 9999px;
@@ -74,10 +70,10 @@
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans antialiased selection:bg-sky-600 selection:text-white">
 
-  <!-- Contenedor Notificaciones Toast (sin alert()) -->
+  <!-- Contenedor Notificaciones Toast -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-md pointer-events-none"></div>
 
-  <!-- Overlay de carga durante el parseo de archivos grandes (ej. 17 MB XML) -->
+  <!-- Overlay de carga -->
   <div id="loading-overlay" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden flex-col items-center justify-center text-white p-6">
     <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 max-w-md w-full shadow-2xl text-center">
       <div class="w-12 h-12 border-4 border-sky-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
@@ -99,6 +95,9 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">AUSCULTACIÓN DE PRESAS</h1>
+            <span id="badge-version" class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-teal-500/20 text-teal-300 border border-teal-500/40">
+              v17
+            </span>
             <span id="badge-format" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-slate-800 text-sky-300 border border-slate-700">
               SIN ARCHIVO
             </span>
@@ -109,7 +108,6 @@
         </div>
       </div>
 
-      <!-- Acciones de Carga -->
       <div class="flex items-center gap-2 flex-wrap">
         <button id="btn-load-demo" type="button"
           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
@@ -127,7 +125,7 @@
     </div>
   </header>
 
-  <!-- Zona de Bienvenida / Dropzone inicial (se colapsa a barra compacta al cargar datos) -->
+  <!-- Zona de Bienvenida / Dropzone inicial -->
   <section id="dropzone-section" class="max-w-[1600px] mx-auto px-4 pt-6">
     <div id="dropzone"
       class="bg-white border-2 border-dashed border-slate-300 hover:border-sky-500 rounded-2xl p-8 sm:p-12 text-center transition-all cursor-pointer shadow-sm group">
@@ -153,12 +151,11 @@
     </div>
   </section>
 
-  <!-- CONTENIDO PRINCIPAL DEL DASHBOARD (Oculto hasta cargar datos) -->
+  <!-- CONTENIDO PRINCIPAL DEL DASHBOARD -->
   <main id="dashboard-content" class="hidden max-w-[1600px] mx-auto px-4 py-5 space-y-5">
 
     <!-- 1. TARJETAS KPI SUPERIORES -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- KPI 1: Identificación de la Infraestructura -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
         <div class="flex items-start justify-between gap-2">
           <div>
@@ -175,7 +172,6 @@
         </div>
       </div>
 
-      <!-- KPI 2: Cobertura de Sensores -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
         <div class="flex items-start justify-between gap-2">
           <div>
@@ -195,7 +191,6 @@
         </div>
       </div>
 
-      <!-- KPI 3: Calidad del Registro (Flags y Outliers) -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
         <div class="flex items-start justify-between gap-2">
           <div>
@@ -215,7 +210,6 @@
         </div>
       </div>
 
-      <!-- KPI 4: Estadísticos de la Serie Principal -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
@@ -236,10 +230,10 @@
       </div>
     </div>
 
-    <!-- 2. LAYOUT PRINCIPAL: SIDEBAR DE FILTROS + ÁREA DE GRÁFICAS Y TABLAS -->
+    <!-- 2. LAYOUT PRINCIPAL -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-      <!-- PANEL LATERAL DE CONTROLES (3 columnas en escritorio) -->
+      <!-- PANEL LATERAL DE CONTROLES -->
       <aside class="lg:col-span-3 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 space-y-4 lg:sticky lg:top-[68px]">
         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
           <div class="flex items-center gap-2">
@@ -251,7 +245,6 @@
           </button>
         </div>
 
-        <!-- Selector de Subsistema -->
         <div>
           <label for="filter-sistema" class="block text-xs font-semibold text-slate-700 mb-1">1. Subsistema de Auscultación</label>
           <select id="filter-sistema"
@@ -260,7 +253,6 @@
           </select>
         </div>
 
-        <!-- Buscador y Selector Múltiple de Sensores -->
         <div>
           <div class="flex items-center justify-between mb-1">
             <label class="text-xs font-semibold text-slate-700">2. Instrumentos / Sensores</label>
@@ -268,7 +260,8 @@
           </div>
           <div class="relative mb-1.5">
             <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5"></i>
-            <input id="sensor-search" type="text" placeholder="Buscar código, perfil o descripción..."
+            <input id="sensor-search" type="text" placeholder="Buscar código, perfil o comodines (? y *)..."
+              title="Soporta comodines: ? (un carácter) y * (cualquier secuencia). Ej: ccn-?? y"
               class="w-full rounded-xl border border-slate-300 pl-8 pr-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none" />
           </div>
           <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1 px-0.5">
@@ -277,12 +270,10 @@
           </div>
           <div id="sensor-list-container"
             class="max-h-56 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 bg-slate-50/50">
-            <!-- Se puebla dinámicamente -->
           </div>
           <p class="text-[11px] text-slate-400 mt-1">Sugerencia: Selecciona hasta 6 sensores simultáneos para comparar series limpias.</p>
         </div>
 
-        <!-- Rango de Fechas -->
         <div class="pt-2 border-t border-slate-100">
           <label class="block text-xs font-semibold text-slate-700 mb-1.5">3. Ventana Temporal</label>
           <div class="grid grid-cols-2 gap-2 mb-2">
@@ -305,7 +296,6 @@
           </div>
         </div>
 
-        <!-- Magnitud y Control de Calidad -->
         <div class="pt-2 border-t border-slate-100 space-y-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">4. Magnitud a Representar</label>
@@ -339,7 +329,6 @@
             </div>
           </div>
 
-          <!-- Switch Outliers -->
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
             <label class="flex items-center justify-between cursor-pointer">
               <div>
@@ -353,10 +342,10 @@
         </div>
       </aside>
 
-      <!-- ÁREA PRINCIPAL DE GRÁFICAS Y ANÁLISIS (9 columnas en escritorio) -->
+      <!-- ÁREA PRINCIPAL DE GRÁFICAS Y ANÁLISIS -->
       <div class="lg:col-span-9 space-y-5">
 
-        <!-- GRÁFICA 1: SERIE TEMPORAL CON DOBLE EJE Y -->
+        <!-- GRÁFICA 1: SERIE TEMPORAL -->
         <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
@@ -372,7 +361,8 @@
             <div class="flex flex-wrap items-center gap-2">
               <div class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl p-1"
                 title="Formato de etiquetas en la leyenda">
-                <span class="text-[11px] font-semibold text-slate-50 pl-1.5 pr-0.5">Leyenda:</span>
+                <!-- Corregido: text-slate-500 en lugar de text-slate-50 -->
+                <span class="text-[11px] font-semibold text-slate-500 pl-1.5 pr-0.5">Leyenda:</span>
                 <button type="button" data-legend-mode="code"
                   class="legend-mode-btn px-2 py-0.5 rounded-lg text-[11px] font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
                   Nombre
@@ -437,7 +427,6 @@
             </div>
           </div>
 
-          <!-- Barra de colores y ejes izquierdos por serie -->
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3 bg-slate-50/80 border border-slate-200/80 rounded-xl px-3 py-2">
             <div id="active-series-swatches" class="flex flex-wrap items-center gap-2 text-xs">
               <span class="text-[11px] text-slate-400">Selecciona sensores para personalizar sus colores y escalas</span>
@@ -458,7 +447,6 @@
             <canvas id="chart-timeseries"></canvas>
           </div>
 
-          <!-- Controles de rango de escalas (Y1..Y4 Izquierdas y Y Derecha) -->
           <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <div id="left-scales-controls" class="flex flex-wrap items-center gap-2"></div>
             <div class="flex flex-wrap items-center gap-2">
@@ -482,7 +470,6 @@
             <span id="timeseries-points-info" class="font-mono">0 puntos renderizados</span>
           </div>
 
-          <!-- Campo de Observaciones multilínea del gráfico principal -->
           <div class="mt-3 pt-3 border-t border-slate-100">
             <label for="chart-observations" class="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-700 mb-1.5">
               <i data-lucide="file-text" class="w-3.5 h-3.5 text-sky-600"></i>
@@ -496,7 +483,7 @@
           </div>
         </div>
 
-        <!-- GRÁFICA ESPECIAL: POR CAMPAÑA (TOPOGRAFÍA: MOVIMIENTOS VERTICALES Y HORIZONTALES) -->
+        <!-- GRÁFICA ESPECIAL: POR CAMPAÑA -->
         <div id="campaign-chart-card" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
             <div>
@@ -569,7 +556,6 @@
             <span id="campaign-sensors-info" class="font-mono">0 sensores en eje X</span>
           </div>
 
-          <!-- Campo de Observaciones multilínea de la gráfica Por Campaña -->
           <div class="mt-3 pt-3 border-t border-slate-100">
             <label for="campaign-observations" class="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-700 mb-1.5">
               <i data-lucide="file-text" class="w-3.5 h-3.5 text-violet-600"></i>
@@ -583,10 +569,8 @@
           </div>
         </div>
 
-        <!-- GRÁFICA 2 Y GRÁFICA 3 EN GRID DE 2 COLUMNAS -->
+        <!-- GRÁFICA 2 Y GRÁFICA 3 -->
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
-
-          <!-- GRÁFICA 2: DISPERSIÓN / REGRESIÓN LINEAL NIVEL EMBALSE VS SENSOR -->
           <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 flex flex-col justify-between">
             <div>
               <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
@@ -613,7 +597,6 @@
             </div>
           </div>
 
-          <!-- GRÁFICA 3: DISTRIBUCIÓN POR SUBSISTEMA Y ESTADO DE FLAGS -->
           <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
@@ -636,9 +619,8 @@
           </div>
         </div>
 
-        <!-- PESTAÑAS INFERIORES DE EXPLORACIÓN DETALLADA -->
+        <!-- PESTAÑAS INFERIORES -->
         <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-          <!-- Cabecera de Pestañas -->
           <div class="border-b border-slate-200 bg-slate-50/80 px-4 pt-3 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1 overflow-x-auto">
               <button type="button" data-tab="stats"
@@ -664,7 +646,6 @@
             </div>
           </div>
 
-          <!-- TAB 1: RESUMEN ESTADÍSTICO POR SENSOR -->
           <div id="tab-panel-stats" class="p-4">
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
@@ -690,7 +671,6 @@
             </div>
           </div>
 
-          <!-- TAB 2: REGISTRO DE DATOS E INCIDENCIAS -->
           <div id="tab-panel-records" class="hidden p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="flex flex-wrap items-center gap-3">
@@ -730,7 +710,6 @@
             </div>
           </div>
 
-          <!-- TAB 3: CATÁLOGO MAESTRO DE SENSORES -->
           <div id="tab-panel-catalog" class="hidden p-4 space-y-3">
             <div class="flex items-center justify-between gap-3">
               <div class="relative w-72">
@@ -768,23 +747,39 @@
     /**
      * ============================================================================
      * SISTEMA GENÉRICO DE AUSCULTACIÓN DE PRESAS (OFITECO / CHG / XLSX / CSV)
-     * Arquitectura 100% cliente con parser nativo XML Spreadsheet 2003 + SheetJS
+     * Versión auditada: XSS-safe, persistencia JSON íntegra, exportación CSV
+     * completa en memoria, pre-agregación de flags y debouncing de renderizado.
      * ============================================================================
      */
 
-    // Paleta cromática técnica de alto contraste para series múltiples
     const SERIES_COLORS = [
-      '#0284c7', // Sky 600
-      '#0d9488', // Teal 600
-      '#d97706', // Amber 600
-      '#7c3aed', // Violet 600
-      '#e11d48', // Rose 600
-      '#2563eb', // Blue 600
-      '#059669', // Emerald 600
-      '#ea580c', // Orange 600
+      '#0284c7', '#0d9488', '#d97706', '#7c3aed',
+      '#e11d48', '#2563eb', '#059669', '#ea580c'
     ];
 
-    // Estado global de la aplicación
+    const LEFT_AXIS_SLOTS = [
+      { id: 'y', label: 'Y1' },
+      { id: 'y_left_2', label: 'Y2' },
+      { id: 'y_left_3', label: 'Y3' },
+      { id: 'y_left_4', label: 'Y4' }
+    ];
+
+    const CAMPAIGN_COLORS = [
+      '#e11d48', '#2563eb', '#16a34a', '#f59e0b', '#c026d3',
+      '#06b6d4', '#65a30d', '#7f1d1d', '#1e1b4b', '#dc2626',
+      '#0284c7', '#22c55e', '#ea580c', '#9333ea', '#0d9488',
+      '#4f46e5', '#be123c', '#0369a1', '#b45309', '#3f6212'
+    ];
+
+    function getDefaultLeftScalesBounds() {
+      return {
+        y: { min: null, max: null },
+        y_left_2: { min: null, max: null },
+        y_left_3: { min: null, max: null },
+        y_left_4: { min: null, max: null }
+      };
+    }
+
     const appState = {
       metadata: {
         fechaInforme: '—',
@@ -794,35 +789,33 @@
         formato: '—',
         nombreArchivo: ''
       },
-      catalog: [],          // Array de objetos sensor
-      catalogMap: new Map(),// Map<sensorCode, sensorObj>
-      records: [],          // Array de observaciones parseadas
-      recordsBySensor: new Map(), // Map<sensorCode, Array<record>>
+      catalog: [],
+      catalogMap: new Map(),
+      records: [],
+      recordsBySensor: new Map(),
+      // Pre-agregación para evitar recorridos O(N) en cada cambio de filtro
+      qualityBySystem: new Map(), // Map<sistema, { M, N, F, total }>
+      totalIncidentsAll: 0,
       selectedSystem: '__ALL__',
       selectedSensors: new Set(),
       referenceSensor: '__NONE__',
       dateStart: '',
       dateEnd: '',
-      magnitude: 'medida',  // 'medida' | 'lectura'
+      magnitude: 'medida',
       flags: { M: true, N: false, F: false },
       filterOutliers: false,
       showPointMarkers: false,
-      legendMode: 'both',   // 'code' | 'description' | 'both'
-      customColors: {},     // Diccionario persistente { [sensorCode]: '#hex' }
-      sensorLeftAxis: {},   // Asignación de eje izquierdo por sensor: { [sensorCode]: 'y' | 'y_left_2' | 'y_left_3' | 'y_left_4' }
-      leftScalesBounds: {   // Límites manuales por cada eje izquierdo
-        y: { min: null, max: null },
-        y_left_2: { min: null, max: null },
-        y_left_3: { min: null, max: null },
-        y_left_4: { min: null, max: null }
-      },
+      legendMode: 'both',
+      customColors: {},
+      sensorLeftAxis: {},
+      leftScalesBounds: getDefaultLeftScalesBounds(),
       yRightMin: null,
       yRightMax: null,
       maxGapDays: null,
       chartObservations: '',
       loadedConfigFileName: '',
       loadedConfigFileHandle: null,
-      campaignLegendMode: 'description', // 'code' | 'description' | 'both'
+      campaignLegendMode: 'description',
       campaignReverseX: false,
       campaignShowMarkers: false,
       campaignObservations: '',
@@ -838,8 +831,58 @@
     };
 
     /**
-     * Formatea la etiqueta de un sensor según el modo de leyenda elegido ('code' | 'description' | 'both')
+     * Escapa caracteres HTML peligrosos para prevenir inyección XSS al usar innerHTML
      */
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Utilidad debounce para evitar re-renderizados costosos durante arrastres o tecleo continuo
+     */
+    function debounce(fn, wait = 180) {
+      let timer = null;
+      return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), wait);
+      };
+    }
+
+    const debouncedRefresh = debounce(() => refreshDashboard(), 180);
+
+    /**
+     * Evalúa si un texto coincide con una consulta de búsqueda que admite
+     * comodines (? = un carácter cualquiera, * = cualquier secuencia de caracteres).
+     * Insensible a mayúsculas/minúsculas.
+     */
+    function matchesWildcardQuery(text, query) {
+      const q = String(query || '').trim().toLowerCase();
+      if (!q) return true;
+      const target = String(text || '').toLowerCase();
+
+      // Si no hay comodines, búsqueda por subcadena estándar
+      if (!q.includes('*') && !q.includes('?')) {
+        return target.includes(q);
+      }
+
+      // Escapar caracteres especiales de RegExp excepto ? y *
+      const escaped = q.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+      const regexPattern = escaped
+        .replace(/\*/g, '.*')
+        .replace(/\?/g, '.');
+      try {
+        const regex = new RegExp(regexPattern, 'i');
+        return regex.test(target);
+      } catch {
+        return target.includes(q);
+      }
+    }
+
     function formatSensorLegendLabel(sensorCode, modeOverride = null) {
       const cat = appState.catalogMap.get(sensorCode);
       const desc = cat && cat.description ? cat.description : sensorCode;
@@ -849,10 +892,6 @@
       return `${sensorCode} · ${desc}`;
     }
 
-    /**
-     * Determina si el subsistema seleccionado corresponde a Topografía (Movimientos horizontales o verticales)
-     * Excluye explícitamente subsistemas de Péndulos.
-     */
     function isTopographySubsystem(systemName) {
       if (!systemName || systemName === '__ALL__') return false;
       const n = String(systemName).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -860,9 +899,6 @@
       return n.includes('movimientos horizontales') || n.includes('movimientos verticales');
     }
 
-    /**
-     * Devuelve el color asignado a un sensor (personalizado o de la paleta por defecto)
-     */
     function getSensorColor(sensorCode, fallbackIndex = 0) {
       if (appState.customColors && appState.customColors[sensorCode]) {
         return appState.customColors[sensorCode];
@@ -876,9 +912,6 @@
       return SERIES_COLORS[Math.abs(idx) % SERIES_COLORS.length];
     }
 
-    /**
-     * Convierte un color HEX (#rrggbb) a rgba(r, g, b, alpha)
-     */
     function hexToRgba(hex, alpha = 1) {
       const clean = String(hex || '#0284c7').replace('#', '');
       if (clean.length !== 6) return `rgba(2, 132, 199, ${alpha})`;
@@ -888,15 +921,11 @@
       return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
-    // Inicializar iconos Lucide
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
       bindEvents();
     });
 
-    /**
-     * Muestra notificación no intrusiva (reemplaza alert())
-     */
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       const colors = {
@@ -907,7 +936,9 @@
       };
       const el = document.createElement('div');
       el.className = `pointer-events-auto border px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2.5 transition-all duration-300 ${colors[type] || colors.info}`;
-      el.innerHTML = `<span>${message}</span>`;
+      const span = document.createElement('span');
+      span.textContent = String(message ?? '');
+      el.appendChild(span);
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
@@ -936,7 +967,6 @@
      * ============================================================================
      */
 
-    // Decodificador rápido de entidades HTML/XML (&oacute;, &deg;, &#176;, etc.)
     const htmlDecoderEl = document.createElement('textarea');
     function decodeEntities(str) {
       if (!str || typeof str !== 'string') return str || '';
@@ -945,14 +975,10 @@
       return htmlDecoderEl.value.trim();
     }
 
-    /**
-     * Parsea fechas en formato europeo DD/MM/AAAA [HH:MM:SS], ISO o serial Excel
-     */
     function parseFlexibleDate(raw) {
       if (!raw) return null;
       if (raw instanceof Date && !isNaN(raw)) return raw;
       if (typeof raw === 'number') {
-        // Fecha serial de Excel
         const utcDays = Math.floor(raw - 25569);
         const utcValue = utcDays * 86400;
         const dateInfo = new Date(utcValue * 1000);
@@ -960,28 +986,28 @@
         let totalSeconds = Math.floor(86400 * fractionalDay);
         const seconds = totalSeconds % 60;
         totalSeconds -= seconds;
-        const hours = Math.floor(totalSeconds / (60 * 60));
+        const hours = Math.floor(totalSeconds / 3600);
         const minutes = Math.floor(totalSeconds / 60) % 60;
         return new Date(dateInfo.getUTCFullYear(), dateInfo.getUTCMonth(), dateInfo.getUTCDate(), hours, minutes, seconds);
       }
       const s = String(raw).trim();
       if (!s) return null;
 
-      // Formato DD/MM/YYYY o DD-MM-YYYY con hora opcional
       const euMatch = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
       if (euMatch) {
         let year = parseInt(euMatch[3], 10);
         if (year < 100) year += 2000;
-        const month = parseInt(euMatch[2], 10) - 1;
-        const day = parseInt(euMatch[1], 10);
-        const hour = euMatch[4] ? parseInt(euMatch[4], 10) : 0;
-        const min = euMatch[5] ? parseInt(euMatch[5], 10) : 0;
-        const sec = euMatch[6] ? parseInt(euMatch[6], 10) : 0;
-        const d = new Date(year, month, day, hour, min, sec);
+        const d = new Date(
+          year,
+          parseInt(euMatch[2], 10) - 1,
+          parseInt(euMatch[1], 10),
+          euMatch[4] ? parseInt(euMatch[4], 10) : 0,
+          euMatch[5] ? parseInt(euMatch[5], 10) : 0,
+          euMatch[6] ? parseInt(euMatch[6], 10) : 0
+        );
         return isNaN(d.getTime()) ? null : d;
       }
 
-      // Formato ISO YYYY-MM-DD
       const isoMatch = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})(?:[T\s](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
       if (isoMatch) {
         const d = new Date(
@@ -1018,15 +1044,11 @@
       return `${yyyy}-${mm}-${dd}`;
     }
 
-    /**
-     * Parsea números soportando coma o punto decimal
-     */
     function parseNumericValue(val) {
       if (val === null || val === undefined || val === '') return null;
       if (typeof val === 'number') return isFinite(val) ? val : null;
       const cleaned = String(val).trim().replace(/\s+/g, '');
       if (!cleaned) return null;
-      // Si tiene coma y punto, determinar separador decimal
       let normalized = cleaned;
       if (cleaned.includes(',') && cleaned.includes('.')) {
         if (cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')) {
@@ -1041,15 +1063,10 @@
       return isFinite(num) ? num : null;
     }
 
-    /**
-     * Parser especializado de alto rendimiento para XML Spreadsheet 2003 (SpreadsheetML)
-     * Respeta ss:Index (celdas saltadas) y decodifica entidades HTML/XML de Ofiteco.
-     */
     function parseSpreadsheetML(xmlText) {
       const rows = [];
-      // Extraer bloques <Row ...>...</Row> mediante regex no codiciosa para máxima velocidad en ficheros >15MB
       const rowRegex = /<Row\b[^>]*>([\s\S]*?)<\/Row>/gi;
-      const cellRegex = /<Cell\b([^>]*)>([\s\S]*?)<\/Cell>/gi;
+      const cellRegex = /<Cell\b([^>]*)(?:\/>|>([\s\S]*?)<\/Cell>)/gi;
       const indexAttrRegex = /ss:Index\s*=\s*["'](\d+)["']/i;
       const dataRegex = /<Data\b[^>]*>([\s\S]*?)<\/Data>/i;
 
@@ -1062,12 +1079,11 @@
         cellRegex.lastIndex = 0;
         let cellMatch;
         while ((cellMatch = cellRegex.exec(rowContent)) !== null) {
-          const attrs = cellMatch[1];
-          const inner = cellMatch[2];
+          const attrs = cellMatch[1] || '';
+          const inner = cellMatch[2] || '';
 
           const idxMatch = indexAttrRegex.exec(attrs);
           if (idxMatch) {
-            // ss:Index es base 1
             colIndex = parseInt(idxMatch[1], 10) - 1;
           }
 
@@ -1081,14 +1097,9 @@
       return rows;
     }
 
-    /**
-     * Procesa un archivo subido por el usuario
-     */
     async function handleFileUpload(file) {
       if (!file) return;
       setLoading(true, `Leyendo "${file.name}"...`, `Tamaño: ${(file.size / (1024 * 1024)).toFixed(2)} MB`, 20);
-
-      // Permitir que el DOM pinte el loader antes de bloquear el hilo
       await new Promise(r => setTimeout(r, 40));
 
       try {
@@ -1099,7 +1110,6 @@
         let matrix = [];
         let detectedFormat = 'Excel / SheetJS';
 
-        // Detectar XML Spreadsheet 2003 (SpreadsheetML)
         if (
           headerText.startsWith('<?xml') ||
           headerText.includes('urn:schemas-microsoft-com:office:spreadsheet') ||
@@ -1108,7 +1118,6 @@
           setLoading(true, 'Decodificando XML Spreadsheet 2003...', 'Extrayendo celdas y respetando índices dispersos (ss:Index)', 45);
           await new Promise(r => setTimeout(r, 30));
 
-          // Intentar detectar codificación del encabezado XML (ISO-8859-1 vs UTF-8)
           const encodingMatch = headerText.match(/encoding=["']([^"']+)["']/i);
           const encoding = encodingMatch ? encodingMatch[1] : 'utf-8';
           let fullText;
@@ -1121,12 +1130,10 @@
           matrix = parseSpreadsheetML(fullText);
           detectedFormat = 'XML Spreadsheet 2003 (Ofiteco)';
         } else {
-          // Usar SheetJS para .xlsx, .xls binario (BIFF8) o .csv
           setLoading(true, 'Procesando libro tabular con SheetJS...', 'Convirtiendo hojas de cálculo a matriz estructurada', 45);
           await new Promise(r => setTimeout(r, 30));
 
           const workbook = XLSX.read(buffer, { type: 'array', cellDates: false });
-          // Buscar hoja llamada 'Histórico' o 'Historico', o tomar la primera
           const targetSheetName =
             workbook.SheetNames.find(n => n.toLowerCase().includes('hist')) ||
             workbook.SheetNames[0];
@@ -1150,10 +1157,6 @@
       }
     }
 
-    /**
-     * Identifica dinámicamente los 3 bloques (Metadatos, Catálogo de Sensores, Serie Temporal)
-     * en cualquier matriz bidimensional extraída del Excel/XML/CSV.
-     */
     function ingestMatrixData(matrix, formatLabel, fileName) {
       if (!matrix || matrix.length < 3) {
         throw new Error('El archivo no contiene suficientes filas para extraer datos.');
@@ -1165,12 +1168,10 @@
       let catalogHeaderIdx = -1;
       let dataHeaderIdx = -1;
 
-      // Localizar cabeceras de Bloque 1 (Catálogo) y Bloque 2 (Datos)
       for (let i = 0; i < matrix.length; i++) {
         const row = matrix[i] || [];
         const normRow = row.map(norm);
 
-        // Metadato Fecha del Informe
         if (i < 10) {
           const fIdx = normRow.findIndex(c => c.includes('fecha del informe') || c.includes('fecha informe'));
           if (fIdx !== -1 && row[fIdx + 1]) {
@@ -1178,7 +1179,6 @@
           }
         }
 
-        // Cabecera Bloque 1: contiene 'nombre sensor' y ('sistema' o 'descripcion')
         if (
           catalogHeaderIdx === -1 &&
           normRow.some(c => c === 'nombre sensor' || c === 'sensor' || c === 'codigo') &&
@@ -1188,7 +1188,6 @@
           continue;
         }
 
-        // Cabecera Bloque 2: contiene 'fecha' y 'sensor' y ('medida' o 'lectura')
         if (
           dataHeaderIdx === -1 &&
           normRow.includes('fecha') &&
@@ -1204,7 +1203,6 @@
         throw new Error('No se encontró la cabecera de datos (columnas Fecha, Sensor, Lectura, Medida).');
       }
 
-      // 1. Parsear Catálogo de Sensores (si existe antes de dataHeaderIdx)
       const catalog = [];
       const catalogMap = new Map();
 
@@ -1245,7 +1243,6 @@
         }
       }
 
-      // 2. Parsear Serie Temporal de Datos (Bloque 2)
       const dataHeaders = (matrix[dataHeaderIdx] || []).map(norm);
       const dCol = {
         fecha: dataHeaders.indexOf('fecha'),
@@ -1261,6 +1258,8 @@
 
       const records = [];
       const recordsBySensor = new Map();
+      const qualityBySystem = new Map();
+      let totalIncidentsAll = 0;
       let minTimestamp = Infinity;
       let maxTimestamp = -Infinity;
 
@@ -1286,7 +1285,6 @@
         const flagManip = dCol.flagManip !== -1 ? String(r[dCol.flagManip] || 'NC').trim().toUpperCase() : 'NC';
         const obs = dCol.obs !== -1 ? String(r[dCol.obs] || '').trim() : '';
 
-        // Si el sensor no estaba en el catálogo, crear entrada automática
         if (!catalogMap.has(sensorCode)) {
           const autoItem = {
             code: sensorCode,
@@ -1310,6 +1308,18 @@
         if (uMedida && !catEntry.unitMedida) catEntry.unitMedida = uMedida;
         if (uLectura && !catEntry.unitLectura) catEntry.unitLectura = uLectura;
 
+        const normalizedFlag = flag || 'M';
+        if (!qualityBySystem.has(catEntry.sistema)) {
+          qualityBySystem.set(catEntry.sistema, { M: 0, N: 0, F: 0, total: 0 });
+        }
+        const qStat = qualityBySystem.get(catEntry.sistema);
+        qStat.total++;
+        if (normalizedFlag === 'N') qStat.N++;
+        else if (normalizedFlag === 'F') qStat.F++;
+        else qStat.M++;
+
+        if (obs || normalizedFlag !== 'M') totalIncidentsAll++;
+
         const rec = {
           id: records.length,
           date: dateObj,
@@ -1321,7 +1331,7 @@
           uLectura,
           medida,
           uMedida,
-          flag: flag || 'M',
+          flag: normalizedFlag,
           flagManip: flagManip || 'NC',
           obs
         };
@@ -1337,12 +1347,10 @@
         throw new Error('No se pudieron extraer registros temporales válidos del archivo.');
       }
 
-      // Ordenar cronológicamente las series por sensor
       for (const [, list] of recordsBySensor) {
         list.sort((a, b) => a.ts - b.ts);
       }
 
-      // Extraer metadatos generales desde el primer elemento del catálogo
       const sampleCat = catalog.find(c => c.presa) || catalog[0] || {};
       appState.metadata = {
         fechaInforme,
@@ -1357,14 +1365,57 @@
       appState.catalogMap = catalogMap;
       appState.records = records;
       appState.recordsBySensor = recordsBySensor;
+      appState.qualityBySystem = qualityBySystem;
+      appState.totalIncidentsAll = totalIncidentsAll;
 
-      // Configurar rango de fechas global
       const minDate = new Date(minTimestamp);
       const maxDate = new Date(maxTimestamp);
       appState.dateStart = formatDateISO(minDate);
       appState.dateEnd = formatDateISO(maxDate);
 
+      // Reiniciar estado de vista y personalización para el nuevo archivo
+      resetViewStateOnNewFile();
       initializeDashboardUI(minDate, maxDate);
+    }
+
+    function resetViewStateOnNewFile() {
+      appState.customColors = {};
+      appState.sensorLeftAxis = {};
+      appState.leftScalesBounds = getDefaultLeftScalesBounds();
+      appState.yRightMin = null;
+      appState.yRightMax = null;
+      appState.maxGapDays = null;
+      appState.chartObservations = '';
+      appState.campaignObservations = '';
+      appState.loadedConfigFileName = '';
+      appState.loadedConfigFileHandle = null;
+      appState.filterOutliers = false;
+      appState.flags = { M: true, N: false, F: false };
+      appState.recordsPage = 1;
+
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      const setChk = (id, c) => { const el = document.getElementById(id); if (el) el.checked = c; };
+
+      setVal('y-right-min', '');
+      setVal('y-right-max', '');
+      setVal('max-gap-days', '');
+      setVal('chart-observations', '');
+      setVal('campaign-observations', '');
+      setVal('sensor-search', '');
+      setVal('records-search', '');
+      setVal('catalog-search', '');
+      setChk('toggle-outliers', false);
+      setChk('flag-M', true);
+      setChk('flag-N', false);
+      setChk('flag-F', false);
+
+      ['badge-loaded-config-main', 'badge-loaded-config-campaign'].forEach(id => {
+        const badge = document.getElementById(id);
+        if (badge) {
+          badge.textContent = '';
+          badge.classList.add('hidden');
+        }
+      });
     }
 
     /**
@@ -1399,7 +1450,6 @@
           ['Fecha', 'Sensor', 'Lectura', 'Unidades de Lectura', 'Medida', 'Unidades de Medida', 'Flag', 'Flag Manipulación', 'Observaciones']
         ];
 
-        // Generar serie quincenal desde 2016 a 2026 (~250 fechas de campaña)
         const start = new Date(2016, 0, 15, 8, 0, 0);
         const end = new Date(2026, 2, 16, 8, 0, 0);
         let step = 0;
@@ -1408,10 +1458,9 @@
           step++;
           const dateStr = formatDateES(d, true);
           const yearFrac = (d.getMonth() + d.getDate() / 30) / 12;
-          const seasonal = Math.sin(yearFrac * 2 * Math.PI - 0.8); // Máximo en primavera, mínimo en otoño
+          const seasonal = Math.sin(yearFrac * 2 * Math.PI - 0.8);
           const multiYear = Math.sin(step * 0.045) * 4.5;
 
-          // 1. Variables exteriores
           const embalse = +(243.5 + seasonal * 7.8 + multiYear).toFixed(2);
           const lluvia = seasonal > 0.3 && step % 3 === 0 ? +(12 + Math.abs(seasonal) * 28).toFixed(1) : 0;
           const temp = +(18.5 - seasonal * 8.2 + (Math.random() - 0.5) * 1.5).toFixed(1);
@@ -1422,7 +1471,6 @@
             meta.push([dateStr, 'E062TPM0001T', temp, 'ºC', temp, 'ºC', 'M', 'NC', '']);
           }
 
-          // Simular incidencia histórica COVID-19 en abril 2020
           const isCovid = d.getFullYear() === 2020 && (d.getMonth() === 2 || d.getMonth() === 3);
           const isNoLight = d.getFullYear() === 2023 && d.getMonth() === 7 && step % 2 === 0;
 
@@ -1432,7 +1480,6 @@
             continue;
           }
 
-          // 2. Subpresiones (correlacionadas con embalse)
           const cargaH = Math.max(0, embalse - 210);
           const presBar = +(cargaH * 0.042 + (Math.random() - 0.5) * 0.05).toFixed(3);
           const presMca = +(presBar * 10.197).toFixed(2);
@@ -1440,12 +1487,11 @@
           const cotaP4 = +(213.5 + cargaH * 0.36 + (Math.random() - 0.5) * 0.3).toFixed(2);
           const cotaP7 = +(215.2 + cargaH * 0.31 + (Math.random() - 0.5) * 0.25).toFixed(2);
 
-          // Inyectar 2 outliers realistas en RU para demostrar el filtro IQR
           let ruVal = +(presMca / Math.max(1, cargaH)).toFixed(3);
           let ruFlag = 'M';
           let ruObs = '';
           if (step === 95) {
-            ruVal = 2867.5; // Outlier espurio como en el archivo real
+            ruVal = 2867.5;
             ruFlag = 'F';
             ruObs = 'Pico anómalo de cálculo en gabinete';
           }
@@ -1456,7 +1502,6 @@
           meta.push([dateStr, 'E062SUB004CP', +(presBar * 0.85).toFixed(3), 'bar', cotaP4, 'm.s.n.m.', 'M', 'NC', '']);
           meta.push([dateStr, 'E062SUB007CP', +(presBar * 0.78).toFixed(3), 'bar', cotaP7, 'm.s.n.m.', 'M', 'NC', '']);
 
-          // 3. Filtraciones (dependencia cuadrática/lineal suave con nivel de embalse)
           const q1 = +(Math.max(1.2, Math.pow(Math.max(0, embalse - 228), 1.35) * 0.42 + (Math.random() - 0.5) * 0.4)).toFixed(2);
           const q2 = +(Math.max(0.8, Math.pow(Math.max(0, embalse - 230), 1.28) * 0.31 + (Math.random() - 0.5) * 0.3)).toFixed(2);
           const q3 = isNoLight ? null : +(Math.max(0.4, (embalse - 225) * 0.22 + (Math.random() - 0.5) * 0.2)).toFixed(2);
@@ -1472,9 +1517,7 @@
             meta.push([dateStr, 'E062AFOT', '', 'm', qTot, 'l/min', 'M', 'NC', '']);
           }
 
-          // 4. Movimientos Topográficos (campañas trimestrales desde dic 2019)
           if (d >= new Date(2019, 11, 1) && step % 6 === 0) {
-            // Desplazamiento radial influido por empuje hidrostático y dilatación térmica
             const dx01 = +((embalse - 242) * 0.28 - seasonal * 1.4 + (Math.random() - 0.5) * 0.35).toFixed(2);
             const dy01 = +(seasonal * 0.65 + (Math.random() - 0.5) * 0.25).toFixed(2);
             const dx07 = +((embalse - 242) * 0.46 - seasonal * 2.1 + (Math.random() - 0.5) * 0.4).toFixed(2);
@@ -1500,11 +1543,9 @@
      */
 
     function initializeDashboardUI(minDate, maxDate) {
-      // Colapsar dropzone hero y mostrar dashboard
       document.getElementById('dropzone-section').classList.add('hidden');
       document.getElementById('dashboard-content').classList.remove('hidden');
 
-      // Actualizar encabezado y KPIs fijos
       const badgeFormat = document.getElementById('badge-format');
       badgeFormat.textContent = appState.metadata.formato;
       badgeFormat.classList.remove('hidden');
@@ -1517,7 +1558,6 @@
       document.getElementById('kpi-fecha-informe').textContent = `Inf: ${appState.metadata.fechaInforme}`;
       document.getElementById('kpi-rango-global').textContent = `${formatDateES(minDate)} → ${formatDateES(maxDate)}`;
 
-      // Fechas inputs
       const startInput = document.getElementById('filter-date-start');
       const endInput = document.getElementById('filter-date-end');
       startInput.min = appState.dateStart;
@@ -1526,7 +1566,6 @@
       endInput.min = appState.dateStart;
       endInput.max = appState.dateEnd;
 
-      // Poblar selector de Subsistemas
       const systems = [...new Set(appState.catalog.map(c => c.sistema))].filter(Boolean);
       const sysSelect = document.getElementById('filter-sistema');
       sysSelect.innerHTML = `<option value="__ALL__">Todos los subsistemas (${appState.catalog.length})</option>`;
@@ -1538,7 +1577,6 @@
         sysSelect.appendChild(opt);
       });
 
-      // Poblar selector de Variable de Referencia (Eje Y derecho)
       const refSelect = document.getElementById('ref-sensor-select');
       refSelect.innerHTML = `<option value="__NONE__">Ninguno</option>`;
       const extSensors = appState.catalog.filter(c =>
@@ -1554,7 +1592,6 @@
         refSelect.appendChild(opt);
       });
 
-      // Seleccionar por defecto Nivel de Embalse (MNE) como referencia si existe
       const defaultRef = candidateRefs.find(s => s.code.includes('MNE') || s.description.toLowerCase().includes('embalse'));
       if (defaultRef) {
         appState.referenceSensor = defaultRef.code;
@@ -1564,7 +1601,6 @@
       }
       syncRefColorInput();
 
-      // Seleccionar subsistema inicial interesante (ej. Filtraciones o Subpresiones) y primeros sensores
       const preferredSys = systems.find(s => s.toLowerCase().includes('filtrac')) ||
                            systems.find(s => s.toLowerCase().includes('subpres')) ||
                            '__ALL__';
@@ -1575,9 +1611,6 @@
       refreshDashboard();
     }
 
-    /**
-     * Sincroniza el selector de color de la variable de referencia (Eje Y Derecho)
-     */
     function syncRefColorInput() {
       const refColorInput = document.getElementById('ref-sensor-color');
       if (!refColorInput) return;
@@ -1592,24 +1625,21 @@
       }
     }
 
-    /**
-     * Renderiza la lista buscable de sensores según el subsistema activo
-     */
     function renderSensorChecklist(autoSelectInitial = false) {
       const container = document.getElementById('sensor-list-container');
-      const query = document.getElementById('sensor-search').value.trim().toLowerCase();
+      const query = document.getElementById('sensor-search').value.trim();
 
       const filteredCatalog = appState.catalog.filter(s => {
         const matchSys = appState.selectedSystem === '__ALL__' || s.sistema === appState.selectedSystem;
         const matchQuery = !query ||
-          s.code.toLowerCase().includes(query) ||
-          s.description.toLowerCase().includes(query);
+          matchesWildcardQuery(s.code, query) ||
+          matchesWildcardQuery(s.description, query) ||
+          matchesWildcardQuery(`${s.code} ${s.description}`, query);
         return matchSys && matchQuery;
       });
 
       if (autoSelectInitial) {
         appState.selectedSensors.clear();
-        // Seleccionar los primeros 3 sensores del subsistema (evitando duplicar el sensor de referencia)
         filteredCatalog
           .filter(s => s.code !== appState.referenceSensor)
           .slice(0, 3)
@@ -1627,23 +1657,26 @@
         const isChecked = appState.selectedSensors.has(s.code);
         const unit = appState.magnitude === 'medida' ? s.unitMedida : s.unitLectura;
         const currentColor = getSensorColor(s.code, idx);
+        const safeCode = escapeHtml(s.code);
+        const safeDesc = escapeHtml(s.description);
+        const safeUnit = escapeHtml(unit || '');
         const row = document.createElement('div');
         row.className = `flex items-start gap-2 p-2 text-xs transition hover:bg-sky-50/70 ${isChecked ? 'bg-sky-50/90' : ''}`;
         row.innerHTML = `
           <label class="flex items-start gap-2 min-w-0 flex-1 cursor-pointer">
-            <input type="checkbox" value="${s.code}" ${isChecked ? 'checked' : ''}
+            <input type="checkbox" value="${safeCode}" ${isChecked ? 'checked' : ''}
               class="mt-0.5 rounded text-sky-600 focus:ring-0 sensor-checkbox" />
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1">
-                <span class="font-mono font-semibold text-slate-800 truncate">${s.code}</span>
-                <span class="text-[10px] font-mono text-slate-500 shrink-0">${unit || ''}</span>
+                <span class="font-mono font-semibold text-slate-800 truncate">${safeCode}</span>
+                <span class="text-[10px] font-mono text-slate-500 shrink-0">${safeUnit}</span>
               </div>
-              <p class="text-[11px] text-slate-500 truncate" title="${s.description}">${s.description}</p>
+              <p class="text-[11px] text-slate-500 truncate" title="${safeDesc}">${safeDesc}</p>
             </div>
           </label>
-          <input type="color" value="${currentColor}" data-sensor-color="${s.code}"
+          <input type="color" value="${escapeHtml(currentColor)}" data-sensor-color="${safeCode}"
             class="mt-0.5 w-4 h-4 cursor-pointer shrink-0 sensor-color-picker"
-            title="Elegir color para ${s.code}" />
+            title="Elegir color para ${safeCode}" />
         `;
         row.querySelector('.sensor-checkbox').addEventListener('change', (e) => {
           if (e.target.checked) {
@@ -1666,7 +1699,7 @@
           if (s.code === appState.referenceSensor) {
             syncRefColorInput();
           }
-          refreshDashboard();
+          debouncedRefresh();
         });
         container.appendChild(row);
       });
@@ -1716,16 +1749,17 @@
       };
     }
 
-    /**
-     * Filtra registros de un sensor aplicando rango de fechas, flags y filtro IQR opcional
-     */
-    function getFilteredSeriesForSensor(sensorCode) {
-      const rawList = appState.recordsBySensor.get(sensorCode) || [];
+    function getDateBoundsTs() {
       const startTs = appState.dateStart ? parseFlexibleDate(appState.dateStart + ' 00:00:00')?.getTime() : -Infinity;
       const endTs = appState.dateEnd ? parseFlexibleDate(appState.dateEnd + ' 23:59:59')?.getTime() : Infinity;
-      const magKey = appState.magnitude; // 'medida' | 'lectura'
+      return { startTs, endTs };
+    }
 
-      // 1. Filtrar por fecha y flag
+    function getFilteredSeriesForSensor(sensorCode) {
+      const rawList = appState.recordsBySensor.get(sensorCode) || [];
+      const { startTs, endTs } = getDateBoundsTs();
+      const magKey = appState.magnitude;
+
       const candidatePoints = [];
       for (let i = 0; i < rawList.length; i++) {
         const r = rawList[i];
@@ -1746,7 +1780,6 @@
         return { points: candidatePoints, outliersRemoved: 0 };
       }
 
-      // 2. Filtro IQR (3.0 * RIC) para eliminar picos espurios sin recortar estacionalidad natural
       const vals = candidatePoints.map(p => p.val).sort((a, b) => a - b);
       const q1 = getQuantile(vals, 0.25);
       const q3 = getQuantile(vals, 0.75);
@@ -1768,14 +1801,13 @@
 
     /**
      * ============================================================================
-     * 5. ACTUALIZACIÓN GLOBAL DEL DASHBOARD (KPIs + 3 GRÁFICAS + 3 TABLAS)
+     * 5. ACTUALIZACIÓN GLOBAL DEL DASHBOARD
      * ============================================================================
      */
     function refreshDashboard() {
       const selectedArray = [...appState.selectedSensors];
       let totalOutliersRemoved = 0;
 
-      // Preparar series limpias para sensores seleccionados
       const activeSeriesMap = new Map();
       selectedArray.forEach(code => {
         const res = getFilteredSeriesForSensor(code);
@@ -1783,38 +1815,29 @@
         totalOutliersRemoved += res.outliersRemoved;
       });
 
-      // Preparar serie de referencia (Eje Y derecho)
       let refPoints = [];
       if (appState.referenceSensor && appState.referenceSensor !== '__NONE__') {
         const refRes = getFilteredSeriesForSensor(appState.referenceSensor);
         refPoints = refRes.points;
       }
 
-      // Actualizar KPIs
       updateKPIs(selectedArray, activeSeriesMap, totalOutliersRemoved);
-
-      // Actualizar barra de colores activos y sincronizar pickers del panel lateral
       renderActiveColorsBar(selectedArray);
       renderLeftScaleControls(selectedArray);
       syncColorInputsUI();
       syncScaleInputsUI();
 
-      // Renderizar las 3 gráficas
       renderTimeSeriesChart(selectedArray, activeSeriesMap, refPoints);
       renderCampaignChart(selectedArray, activeSeriesMap);
       renderScatterChart(selectedArray, activeSeriesMap, refPoints);
       renderQualityChart();
 
-      // Actualizar tablas inferiores
       appState.recordsPage = 1;
       renderStatsTable();
       renderRecordsTable();
       renderCatalogTable();
     }
 
-    /**
-     * Actualiza las tarjetas KPI superiores con los conteos activos y estadísticos de la serie principal
-     */
     function updateKPIs(selectedArray, activeSeriesMap, totalOutliersRemoved) {
       const visibleSensors = appState.selectedSystem === '__ALL__'
         ? appState.catalog
@@ -1826,21 +1849,22 @@
         appState.selectedSystem === '__ALL__' ? 'Todos los subsistemas' : appState.selectedSystem;
 
       let filteredCount = 0;
-      activeSeriesMap.forEach(pts => {
-        filteredCount += pts.length;
-      });
+      activeSeriesMap.forEach(pts => { filteredCount += pts.length; });
 
-      const sysCodes = appState.selectedSystem === '__ALL__'
-        ? null
-        : new Set(visibleSensors.map(c => c.code));
-
+      // Usar pre-agregación en lugar de recorrer appState.records completo
       let totalScopeRecords = 0;
       let incidentsCount = 0;
-      for (let i = 0; i < appState.records.length; i++) {
-        const r = appState.records[i];
-        if (sysCodes && !sysCodes.has(r.sensor)) continue;
-        totalScopeRecords++;
-        if (r.flag === 'F' || r.flag === 'N') incidentsCount++;
+      if (appState.selectedSystem === '__ALL__') {
+        for (const q of appState.qualityBySystem.values()) {
+          totalScopeRecords += q.total;
+          incidentsCount += q.N + q.F;
+        }
+      } else {
+        const q = appState.qualityBySystem.get(appState.selectedSystem);
+        if (q) {
+          totalScopeRecords = q.total;
+          incidentsCount = q.N + q.F;
+        }
       }
 
       document.getElementById('kpi-registros-filtrados').textContent = filteredCount.toLocaleString('es-ES');
@@ -1848,7 +1872,6 @@
       document.getElementById('kpi-incidencias').textContent = `${incidentsCount.toLocaleString('es-ES')} flags F/N`;
       document.getElementById('kpi-outliers-eliminados').textContent = `${totalOutliersRemoved.toLocaleString('es-ES')} outliers filtrados`;
 
-      // Estadísticos de la serie principal (primer sensor seleccionado)
       const primaryCode = selectedArray[0];
       const primaryPoints = primaryCode ? (activeSeriesMap.get(primaryCode) || []) : [];
       const primaryCat = primaryCode ? appState.catalogMap.get(primaryCode) : null;
@@ -1861,8 +1884,7 @@
         const stats = computeSeriesStats(primaryPoints.map(p => p.val));
         document.getElementById('kpi-ultimo-valor').textContent = lastPt.val.toFixed(2);
         document.getElementById('kpi-unidad').textContent = unit || '';
-        document.getElementById('kpi-min-max').textContent =
-          `Mín: ${stats.min.toFixed(2)} | Máx: ${stats.max.toFixed(2)}`;
+        document.getElementById('kpi-min-max').textContent = `Mín: ${stats.min.toFixed(2)} | Máx: ${stats.max.toFixed(2)}`;
         document.getElementById('kpi-ultima-fecha').textContent = formatDateES(lastPt.date);
       } else {
         document.getElementById('kpi-ultimo-valor').textContent = '—';
@@ -1872,9 +1894,6 @@
       }
     }
 
-    /**
-     * Sincroniza los selectores de color visibles en el panel lateral y referencia
-     */
     function syncColorInputsUI() {
       document.querySelectorAll('.sensor-color-picker').forEach((input, idx) => {
         const code = input.dataset.sensorColor;
@@ -1883,9 +1902,6 @@
       syncRefColorInput();
     }
 
-    /**
-     * Habilita o deshabilita los controles de escala del eje derecho según haya variable de referencia
-     */
     function syncScaleInputsUI() {
       const hasRef = appState.referenceSensor && appState.referenceSensor !== '__NONE__';
       const box = document.getElementById('y-right-scale-box');
@@ -1895,22 +1911,18 @@
       minIn.disabled = !hasRef;
       maxIn.disabled = !hasRef;
       box.classList.toggle('opacity-50', !hasRef);
+      if (document.activeElement !== minIn) {
+        minIn.value = appState.yRightMin !== null ? appState.yRightMin : '';
+      }
+      if (document.activeElement !== maxIn) {
+        maxIn.value = appState.yRightMax !== null ? appState.yRightMax : '';
+      }
     }
-
-    const LEFT_AXIS_SLOTS = [
-      { id: 'y', label: 'Y1' },
-      { id: 'y_left_2', label: 'Y2' },
-      { id: 'y_left_3', label: 'Y3' },
-      { id: 'y_left_4', label: 'Y4' }
-    ];
 
     function getSensorLeftAxis(sensorCode) {
       return appState.sensorLeftAxis[sensorCode] || 'y';
     }
 
-    /**
-     * Renderiza los controles de rango (Auto mín -> Auto máx) para cada eje izquierdo activo (Y1..Y4)
-     */
     function renderLeftScaleControls(selectedArray) {
       const container = document.getElementById('left-scales-controls');
       if (!container) return;
@@ -1927,7 +1939,6 @@
         return;
       }
 
-      // Determinar qué ejes izquierdos están en uso y qué sensores/color tienen asociados
       const activeAxes = [];
       LEFT_AXIS_SLOTS.forEach(slot => {
         const sensorsInAxis = selectedArray.filter(code => getSensorLeftAxis(code) === slot.id);
@@ -1951,13 +1962,13 @@
         box.style.borderLeftWidth = '3px';
         box.style.borderLeftColor = ax.color;
         box.innerHTML = `
-          <span class="text-[11px] font-bold font-mono" style="color: ${ax.color}">
-            Escala ${ax.label}${ax.units ? ` (${ax.units})` : ''}:
+          <span class="text-[11px] font-bold font-mono" style="color: ${escapeHtml(ax.color)}">
+            Escala ${escapeHtml(ax.label)}${ax.units ? ` (${escapeHtml(ax.units)})` : ''}:
           </span>
-          <input type="number" step="any" data-axis-bound="min" value="${bounds.min !== null ? bounds.min : ''}" placeholder="Auto mín"
+          <input type="number" step="any" data-axis-bound="min" value="${bounds.min !== null ? escapeHtml(bounds.min) : ''}" placeholder="Auto mín"
             class="w-20 rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-[11px] font-mono text-slate-800 focus:border-sky-500 focus:outline-none" />
           <span class="text-slate-400">→</span>
-          <input type="number" step="any" data-axis-bound="max" value="${bounds.max !== null ? bounds.max : ''}" placeholder="Auto máx"
+          <input type="number" step="any" data-axis-bound="max" value="${bounds.max !== null ? escapeHtml(bounds.max) : ''}" placeholder="Auto máx"
             class="w-20 rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-[11px] font-mono text-slate-800 focus:border-sky-500 focus:outline-none" />
         `;
         box.querySelectorAll('input').forEach(inp => {
@@ -1967,16 +1978,13 @@
             const num = raw === '' ? null : Number(raw);
             if (!appState.leftScalesBounds[ax.id]) appState.leftScalesBounds[ax.id] = { min: null, max: null };
             appState.leftScalesBounds[ax.id][boundKey] = (num !== null && isFinite(num)) ? num : null;
-            refreshDashboard();
+            debouncedRefresh();
           });
         });
         container.appendChild(box);
       });
     }
 
-    /**
-     * Renderiza la barra interactiva de muestras de color y selector de eje izquierdo por variable activa
-     */
     function renderActiveColorsBar(selectedArray) {
       const container = document.getElementById('active-series-swatches');
       if (!container) return;
@@ -1993,12 +2001,14 @@
         const color = getSensorColor(code, idx);
         const cat = appState.catalogMap.get(code);
         const currentAxis = getSensorLeftAxis(code);
+        const safeCode = escapeHtml(code);
+        const safeDesc = escapeHtml(cat ? cat.description : '');
         const pill = document.createElement('div');
         pill.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-sky-400 shadow-2xs transition';
         pill.title = `Personalizar color y escala izquierda de ${code}${cat ? ' — ' + cat.description : ''}`;
         pill.innerHTML = `
-          <input type="color" value="${color}" class="w-3.5 h-3.5 cursor-pointer shrink-0 series-color-input" />
-          <span class="font-mono text-[11px] font-semibold text-slate-700">${code}</span>
+          <input type="color" value="${escapeHtml(color)}" class="w-3.5 h-3.5 cursor-pointer shrink-0 series-color-input" />
+          <span class="font-mono text-[11px] font-semibold text-slate-700" title="${safeDesc}">${safeCode}</span>
           <select class="series-axis-select text-[10px] font-mono font-bold bg-slate-100 text-slate-700 rounded px-1 py-0.2 border border-slate-200 focus:outline-none cursor-pointer"
             title="Asignar escala vertical izquierda (Y1 a Y4)">
             ${LEFT_AXIS_SLOTS.map(s => `<option value="${s.id}" ${currentAxis === s.id ? 'selected' : ''}>${s.label}</option>`).join('')}
@@ -2006,7 +2016,7 @@
         `;
         pill.querySelector('.series-color-input').addEventListener('input', (e) => {
           appState.customColors[code] = e.target.value;
-          refreshDashboard();
+          debouncedRefresh();
         });
         pill.querySelector('.series-axis-select').addEventListener('change', (e) => {
           appState.sensorLeftAxis[code] = e.target.value;
@@ -2023,20 +2033,17 @@
         pill.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-white border border-dashed border-slate-300 hover:border-sky-400 cursor-pointer transition';
         pill.title = `Cambiar color de variable de referencia (${refCat ? refCat.description : refCode})`;
         pill.innerHTML = `
-          <input type="color" value="${refColor}" class="w-3.5 h-3.5 cursor-pointer shrink-0" />
-          <span class="font-mono text-[11px] font-medium text-slate-600">[Y Der] ${refCode}</span>
+          <input type="color" value="${escapeHtml(refColor)}" class="w-3.5 h-3.5 cursor-pointer shrink-0" />
+          <span class="font-mono text-[11px] font-medium text-slate-600">[Y Der] ${escapeHtml(refCode)}</span>
         `;
         pill.querySelector('input').addEventListener('input', (e) => {
           appState.customColors[refCode] = e.target.value;
-          refreshDashboard();
+          debouncedRefresh();
         });
         container.appendChild(pill);
       }
     }
 
-    /**
-     * GRÁFICA 1: SERIE TEMPORAL CON MÚLTIPLES EJES IZQUIERDOS Y EJE DERECHO
-     */
     function buildSeriesDataWithGaps(pts, includeMeta = false) {
       const maxGapMs = (typeof appState.maxGapDays === 'number' && appState.maxGapDays > 0)
         ? appState.maxGapDays * 86400000
@@ -2064,7 +2071,6 @@
       const datasets = [];
       let totalRenderedPoints = 0;
 
-      // Datasets de sensores seleccionados (asignados a Y1, Y2, Y3 o Y4 en el lado izquierdo)
       selectedArray.forEach((code, idx) => {
         const pts = activeSeriesMap.get(code) || [];
         const color = getSensorColor(code, idx);
@@ -2087,7 +2093,6 @@
         });
       });
 
-      // Dataset de Variable de Referencia (Eje Y Derecho)
       const hasRef = appState.referenceSensor !== '__NONE__' && refPoints.length > 0;
       let refLabel = '';
       if (hasRef) {
@@ -2118,7 +2123,6 @@
       document.getElementById('timeseries-points-info').textContent =
         `${totalRenderedPoints.toLocaleString('es-ES')} puntos renderizados`;
 
-      // Construir dinámicamente las escalas izquierdas activas (estilo técnico coloreado)
       const scalesConfig = {
         x: {
           type: 'time',
@@ -2131,8 +2135,6 @@
       const activeLeftSlots = LEFT_AXIS_SLOTS.filter(slot =>
         selectedArray.some(code => getSensorLeftAxis(code) === slot.id)
       );
-
-      // Si no hay sensores seleccionados, mantener eje 'y' base vacío
       const slotsToRender = activeLeftSlots.length > 0 ? activeLeftSlots : [LEFT_AXIS_SLOTS[0]];
 
       slotsToRender.forEach((slot, slotIdx) => {
@@ -2164,11 +2166,7 @@
             font: { family: 'JetBrains Mono', size: 10, weight: 'bold' },
             color: axisColor
           },
-          border: {
-            display: true,
-            color: axisColor,
-            width: 2
-          },
+          border: { display: true, color: axisColor, width: 2 },
           grid: {
             drawOnChartArea: isFirstLeft,
             color: '#f1f5f9',
@@ -2182,7 +2180,6 @@
         };
       });
 
-      // Eje Y Derecho (Variable de Referencia)
       scalesConfig.y1 = {
         type: 'linear',
         position: 'right',
@@ -2243,22 +2240,10 @@
       });
     }
 
-    // Paleta extendida de alto contraste para múltiples campañas (fechas)
-    const CAMPAIGN_COLORS = [
-      '#e11d48', '#2563eb', '#16a34a', '#f59e0b', '#c026d3',
-      '#06b6d4', '#65a30d', '#7f1d1d', '#1e1b4b', '#dc2626',
-      '#0284c7', '#22c55e', '#ea580c', '#9333ea', '#0d9488',
-      '#4f46e5', '#be123c', '#0369a1', '#b45309', '#3f6212'
-    ];
-
-    /**
-     * GRÁFICA ESPECIAL «POR CAMPAÑA» (Topografía: sensores en eje X, una línea por fecha de campaña)
-     */
     function renderCampaignChart(selectedArray, activeSeriesMap) {
       const card = document.getElementById('campaign-chart-card');
       if (!card) return;
 
-      // Mostrar únicamente cuando el subsistema sea Movimientos horizontales o Movimientos verticales
       const isTopo = isTopographySubsystem(appState.selectedSystem);
       card.classList.toggle('hidden', !isTopo);
       if (!isTopo) {
@@ -2279,13 +2264,11 @@
       const reverseX = Boolean(appState.campaignReverseX);
       const showMarkers = Boolean(appState.campaignShowMarkers);
 
-      // Ordenar sensores del eje X por código (ascendente o descendente según toggle)
       const xSensors = [...selectedArray].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
       if (reverseX) xSensors.reverse();
 
       const xLabels = xSensors.map(code => formatSensorLegendLabel(code, appState.campaignLegendMode));
 
-      // Agrupar observaciones por fecha de campaña (día)
       const campaignsMap = new Map();
       xSensors.forEach(code => {
         const pts = activeSeriesMap.get(code) || [];
@@ -2300,13 +2283,11 @@
 
       const sortedCampaigns = [...campaignsMap.values()].sort((a, b) => a.ts - b.ts);
 
-      // Actualizar contadores en la cabecera y pie de la tarjeta
       const badgeEl = document.getElementById('campaign-badge-info');
       const infoEl = document.getElementById('campaign-sensors-info');
       if (badgeEl) badgeEl.textContent = `${sortedCampaigns.length} campañas`;
       if (infoEl) infoEl.textContent = `${xSensors.length} sensores en eje X`;
 
-      // Unidad para el título del eje Y
       const primaryCat = xSensors.length ? appState.catalogMap.get(xSensors[0]) : null;
       const unitLabel = primaryCat
         ? (appState.magnitude === 'medida' ? primaryCat.unitMedida : primaryCat.unitLectura)
@@ -2380,19 +2361,13 @@
                 font: { family: 'JetBrains Mono', size: 10, weight: 'bold' },
                 color: '#475569'
               },
-              ticks: {
-                font: { family: 'JetBrains Mono', size: 10 },
-                color: '#334155'
-              }
+              ticks: { font: { family: 'JetBrains Mono', size: 10 }, color: '#334155' }
             }
           }
         }
       });
     }
 
-    /**
-     * GRÁFICA 2: DIAGRAMA DE DISPERSIÓN + REGRESIÓN LINEAL (R²)
-     */
     function renderScatterChart(selectedArray, activeSeriesMap, refPoints) {
       const ctx = document.getElementById('chart-scatter').getContext('2d');
       if (appState.charts.scatter) {
@@ -2402,7 +2377,6 @@
       const primaryCode = selectedArray[0];
       const yPoints = primaryCode ? (activeSeriesMap.get(primaryCode) || []) : [];
 
-      // Emparejar por fecha (YYYY-MM-DD) entre referencia (X) y sensor principal (Y)
       const refByDay = new Map();
       refPoints.forEach(p => refByDay.set(p.dayKey, p.val));
 
@@ -2415,7 +2389,6 @@
         });
       }
 
-      // Calcular regresión lineal por mínimos cuadrados: y = m*x + b
       let regressionLine = [];
       let r2Text = 'R² = —';
       let eqText = 'Requiere variable de referencia y sensor seleccionado';
@@ -2426,11 +2399,9 @@
         let minX = Infinity, maxX = -Infinity;
 
         pairs.forEach(pt => {
-          sumX += pt.x;
-          sumY += pt.y;
+          sumX += pt.x; sumY += pt.y;
           sumXY += pt.x * pt.y;
-          sumX2 += pt.x * pt.x;
-          sumY2 += pt.y * pt.y;
+          sumX2 += pt.x * pt.x; sumY2 += pt.y * pt.y;
           if (pt.x < minX) minX = pt.x;
           if (pt.x > maxX) maxX = pt.x;
         });
@@ -2527,33 +2498,23 @@
       });
     }
 
-    /**
-     * GRÁFICA 3: INVENTARIO Y CALIDAD DE DATOS POR SUBSISTEMA (FLAGS M, N, F)
-     */
     function renderQualityChart() {
       const ctx = document.getElementById('chart-quality').getContext('2d');
       if (appState.charts.quality) {
         appState.charts.quality.destroy();
       }
 
-      const systems = [...new Set(appState.catalog.map(c => c.sistema))];
+      const systems = [...appState.qualityBySystem.keys()];
       const countsM = [], countsN = [], countsF = [];
       let totalM = 0, totalN = 0, totalF = 0;
 
+      // Usar estadísticas pre-agregadas durante ingestMatrixData
       systems.forEach(sys => {
-        const codes = new Set(appState.catalog.filter(c => c.sistema === sys).map(c => c.code));
-        let m = 0, n = 0, f = 0;
-        for (let i = 0; i < appState.records.length; i++) {
-          const r = appState.records[i];
-          if (!codes.has(r.sensor)) continue;
-          if (r.flag === 'N') n++;
-          else if (r.flag === 'F') f++;
-          else m++;
-        }
-        countsM.push(m);
-        countsN.push(n);
-        countsF.push(f);
-        totalM += m; totalN += n; totalF += f;
+        const q = appState.qualityBySystem.get(sys) || { M: 0, N: 0, F: 0 };
+        countsM.push(q.M);
+        countsN.push(q.N);
+        countsF.push(q.F);
+        totalM += q.M; totalN += q.N; totalF += q.F;
       });
 
       const pctValid = appState.records.length
@@ -2591,33 +2552,48 @@
 
     /**
      * ============================================================================
-     * 6. TABLAS INFERIORES Y EXPORTACIÓN CSV
+     * 6. TABLAS INFERIORES Y EXPORTACIÓN CSV COMPLETA DESDE MEMORIA
      * ============================================================================
      */
 
-    function renderStatsTable() {
-      const tbody = document.getElementById('tbody-stats');
+    function getFilteredStatsRows() {
       const sensors = appState.selectedSystem === '__ALL__'
         ? appState.catalog
         : appState.catalog.filter(c => c.sistema === appState.selectedSystem);
+      const { startTs, endTs } = getDateBoundsTs();
 
-      tbody.innerHTML = '';
-      sensors.forEach(s => {
+      return sensors.map(s => {
         const { points } = getFilteredSeriesForSensor(s.code);
         const allSensorRecs = appState.recordsBySensor.get(s.code) || [];
-        const anomalousCount = allSensorRecs.filter(r => r.flag === 'F' || r.flag === 'N').length;
-        const pctAnom = allSensorRecs.length ? ((anomalousCount / allSensorRecs.length) * 100).toFixed(1) : '0.0';
-
+        // Calcular % Flag F/N respetando la misma ventana temporal activa
+        let totalInWindow = 0;
+        let anomalousInWindow = 0;
+        for (let i = 0; i < allSensorRecs.length; i++) {
+          const r = allSensorRecs[i];
+          if (r.ts < startTs || r.ts > endTs) continue;
+          totalInWindow++;
+          if (r.flag === 'F' || r.flag === 'N') anomalousInWindow++;
+        }
+        const pctAnom = totalInWindow ? ((anomalousInWindow / totalInWindow) * 100).toFixed(1) : '0.0';
         const stats = computeSeriesStats(points.map(p => p.val));
         const unit = appState.magnitude === 'medida' ? s.unitMedida : s.unitLectura;
-        const fmt = (v) => v !== null && v !== undefined ? v.toFixed(2) : '—';
+        return { sensor: s, stats, unit, pctAnom };
+      });
+    }
 
+    function renderStatsTable() {
+      const tbody = document.getElementById('tbody-stats');
+      const rows = getFilteredStatsRows();
+      const fmt = (v) => v !== null && v !== undefined ? v.toFixed(2) : '—';
+
+      tbody.innerHTML = '';
+      rows.forEach(({ sensor: s, stats, unit, pctAnom }) => {
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50 transition';
         tr.innerHTML = `
-          <td class="py-2 px-3 font-mono font-semibold text-sky-700 whitespace-nowrap">${s.code}</td>
-          <td class="py-2 px-3 text-slate-700 max-w-xs truncate" title="${s.description}">${s.description}</td>
-          <td class="py-2 px-3 text-slate-500 whitespace-nowrap">${s.sistema}</td>
+          <td class="py-2 px-3 font-mono font-semibold text-sky-700 whitespace-nowrap">${escapeHtml(s.code)}</td>
+          <td class="py-2 px-3 text-slate-700 max-w-xs truncate" title="${escapeHtml(s.description)}">${escapeHtml(s.description)}</td>
+          <td class="py-2 px-3 text-slate-500 whitespace-nowrap">${escapeHtml(s.sistema)}</td>
           <td class="py-2 px-3 font-mono text-right">${stats.n}</td>
           <td class="py-2 px-3 font-mono text-right">${fmt(stats.min)}</td>
           <td class="py-2 px-3 font-mono text-right text-slate-500">${fmt(stats.p25)}</td>
@@ -2626,8 +2602,8 @@
           <td class="py-2 px-3 font-mono text-right text-slate-500">${fmt(stats.p75)}</td>
           <td class="py-2 px-3 font-mono text-right">${fmt(stats.max)}</td>
           <td class="py-2 px-3 font-mono text-right text-slate-500">${fmt(stats.std)}</td>
-          <td class="py-2 px-3 font-mono text-slate-600">${unit || '—'}</td>
-          <td class="py-2 px-3 font-mono text-right ${parseFloat(pctAnom) > 5 ? 'text-rose-600 font-bold' : 'text-slate-500'}">${pctAnom}%</td>
+          <td class="py-2 px-3 font-mono text-slate-600">${escapeHtml(unit || '—')}</td>
+          <td class="py-2 px-3 font-mono text-right ${parseFloat(pctAnom) > 5 ? 'text-rose-600 font-bold' : 'text-slate-500'}">${escapeHtml(pctAnom)}%</td>
         `;
         tbody.appendChild(tr);
       });
@@ -2636,8 +2612,7 @@
     function getFilteredRecordsForTable() {
       const query = document.getElementById('records-search').value.trim().toLowerCase();
       const onlyIncidents = document.getElementById('filter-only-incidents').checked;
-      const startTs = appState.dateStart ? parseFlexibleDate(appState.dateStart + ' 00:00:00')?.getTime() : -Infinity;
-      const endTs = appState.dateEnd ? parseFlexibleDate(appState.dateEnd + ' 23:59:59')?.getTime() : Infinity;
+      const { startTs, endTs } = getDateBoundsTs();
 
       const sysCodes = appState.selectedSystem === '__ALL__'
         ? null
@@ -2664,8 +2639,7 @@
 
     function renderRecordsTable() {
       const filtered = getFilteredRecordsForTable();
-      const obsTotal = appState.records.filter(r => r.obs || r.flag !== 'M').length;
-      document.getElementById('tab-obs-count').textContent = obsTotal.toLocaleString('es-ES');
+      document.getElementById('tab-obs-count').textContent = appState.totalIncidentsAll.toLocaleString('es-ES');
 
       const totalPages = Math.max(1, Math.ceil(filtered.length / appState.recordsPageSize));
       if (appState.recordsPage > totalPages) appState.recordsPage = totalPages;
@@ -2692,29 +2666,33 @@
         const tr = document.createElement('tr');
         tr.className = isIncident ? 'bg-amber-50/40 hover:bg-amber-50/80' : 'hover:bg-slate-50';
         tr.innerHTML = `
-          <td class="py-2 px-3 font-mono whitespace-nowrap text-slate-600">${r.dateStr}</td>
-          <td class="py-2 px-3 font-mono font-semibold text-slate-800 whitespace-nowrap">${r.sensor}</td>
-          <td class="py-2 px-3 text-slate-600 max-w-xs truncate">${cat ? cat.description : '—'}</td>
-          <td class="py-2 px-3 font-mono text-right text-slate-600">${r.lectura !== null ? r.lectura.toFixed(3) + ' ' + r.uLectura : '—'}</td>
-          <td class="py-2 px-3 font-mono text-right font-semibold text-slate-900">${r.medida !== null ? r.medida.toFixed(2) + ' ' + r.uMedida : '—'}</td>
-          <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded border font-mono text-[11px] font-bold ${flagBadge}">${r.flag}</span></td>
-          <td class="py-2 px-3 text-center font-mono text-slate-500">${r.flagManip}</td>
-          <td class="py-2 px-3 text-slate-700">${r.obs ? `<span class="text-amber-900 font-medium">${r.obs}</span>` : '<span class="text-slate-300">—</span>'}</td>
+          <td class="py-2 px-3 font-mono whitespace-nowrap text-slate-600">${escapeHtml(r.dateStr)}</td>
+          <td class="py-2 px-3 font-mono font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(r.sensor)}</td>
+          <td class="py-2 px-3 text-slate-600 max-w-xs truncate">${escapeHtml(cat ? cat.description : '—')}</td>
+          <td class="py-2 px-3 font-mono text-right text-slate-600">${r.lectura !== null ? escapeHtml(r.lectura.toFixed(3) + ' ' + r.uLectura) : '—'}</td>
+          <td class="py-2 px-3 font-mono text-right font-semibold text-slate-900">${r.medida !== null ? escapeHtml(r.medida.toFixed(2) + ' ' + r.uMedida) : '—'}</td>
+          <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded border font-mono text-[11px] font-bold ${flagBadge}">${escapeHtml(r.flag)}</span></td>
+          <td class="py-2 px-3 text-center font-mono text-slate-500">${escapeHtml(r.flagManip)}</td>
+          <td class="py-2 px-3 text-slate-700">${r.obs ? `<span class="text-amber-900 font-medium">${escapeHtml(r.obs)}</span>` : '<span class="text-slate-300">—</span>'}</td>
         `;
         tbody.appendChild(tr);
       });
     }
 
-    function renderCatalogTable() {
-      const query = document.getElementById('catalog-search').value.trim().toLowerCase();
-      document.getElementById('tab-cat-count').textContent = appState.catalog.length;
-
-      const items = appState.catalog.filter(c =>
+    function getFilteredCatalogItems() {
+      const query = document.getElementById('catalog-search').value.trim();
+      return appState.catalog.filter(c =>
         !query ||
-        c.code.toLowerCase().includes(query) ||
-        c.description.toLowerCase().includes(query) ||
-        c.sistema.toLowerCase().includes(query)
+        matchesWildcardQuery(c.code, query) ||
+        matchesWildcardQuery(c.description, query) ||
+        matchesWildcardQuery(c.sistema, query) ||
+        matchesWildcardQuery(`${c.code} ${c.description}`, query)
       );
+    }
+
+    function renderCatalogTable() {
+      document.getElementById('tab-cat-count').textContent = appState.catalog.length;
+      const items = getFilteredCatalogItems();
 
       const tbody = document.getElementById('tbody-catalog');
       tbody.innerHTML = '';
@@ -2722,12 +2700,12 @@
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50';
         tr.innerHTML = `
-          <td class="py-2 px-3 font-mono font-semibold text-sky-700 whitespace-nowrap">${c.code}</td>
-          <td class="py-2 px-3 text-slate-800">${c.description}</td>
-          <td class="py-2 px-3 text-slate-600">${c.sistema}</td>
-          <td class="py-2 px-3 text-slate-500">${c.presa} ${c.rio ? '(' + c.rio + ')' : ''}</td>
-          <td class="py-2 px-3 font-mono text-slate-600">${c.fechaMin || '—'}</td>
-          <td class="py-2 px-3 font-mono text-slate-600">${c.fechaMax || '—'}</td>
+          <td class="py-2 px-3 font-mono font-semibold text-sky-700 whitespace-nowrap">${escapeHtml(c.code)}</td>
+          <td class="py-2 px-3 text-slate-800">${escapeHtml(c.description)}</td>
+          <td class="py-2 px-3 text-slate-600">${escapeHtml(c.sistema)}</td>
+          <td class="py-2 px-3 text-slate-500">${escapeHtml(c.presa)} ${c.rio ? '(' + escapeHtml(c.rio) + ')' : ''}</td>
+          <td class="py-2 px-3 font-mono text-slate-600">${escapeHtml(c.fechaMin || '—')}</td>
+          <td class="py-2 px-3 font-mono text-slate-600">${escapeHtml(c.fechaMax || '—')}</td>
           <td class="py-2 px-3 font-mono text-right font-semibold">${c.count.toLocaleString('es-ES')}</td>
         `;
         tbody.appendChild(tr);
@@ -2735,37 +2713,53 @@
     }
 
     /**
-     * Exporta la pestaña activa a CSV descargable
+     * Exporta la pestaña activa íntegra directamente desde los datos en memoria (sin truncar por paginación)
      */
     function exportActiveTabToCSV() {
-      let tableId = 'tbody-stats';
-      let headers = ['Sensor', 'Descripcion', 'Sistema', 'N', 'Minimo', 'P25', 'Mediana', 'Media', 'P75', 'Maximo', 'DesvEst', 'Unidad', 'Pct_Flag_FN'];
+      const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      let headers = [];
+      let dataRows = [];
       let fileName = 'resumen_estadistico_auscultacion.csv';
 
-      if (appState.activeTab === 'records') {
-        tableId = 'tbody-records';
-        headers = ['Fecha', 'Sensor', 'Descripcion', 'Lectura', 'Medida', 'Flag', 'FlagManip', 'Observaciones'];
+      if (appState.activeTab === 'stats') {
+        headers = ['Sensor', 'Descripcion', 'Sistema', 'N', 'Minimo', 'P25', 'Mediana', 'Media', 'P75', 'Maximo', 'DesvEst', 'Unidad', 'Pct_Flag_FN'];
+        const fmt = (v) => v !== null && v !== undefined ? v.toFixed(2) : '';
+        dataRows = getFilteredStatsRows().map(({ sensor: s, stats, unit, pctAnom }) => [
+          s.code, s.description, s.sistema, stats.n,
+          fmt(stats.min), fmt(stats.p25), fmt(stats.median), fmt(stats.mean),
+          fmt(stats.p75), fmt(stats.max), fmt(stats.std), unit || '', `${pctAnom}%`
+        ]);
+      } else if (appState.activeTab === 'records') {
+        headers = ['Fecha', 'Sensor', 'Descripcion', 'Lectura', 'UnidadLectura', 'Medida', 'UnidadMedida', 'Flag', 'FlagManip', 'Observaciones'];
         fileName = 'registros_auscultacion.csv';
+        dataRows = getFilteredRecordsForTable().map(r => {
+          const cat = appState.catalogMap.get(r.sensor);
+          return [
+            r.dateStr, r.sensor, cat ? cat.description : '',
+            r.lectura !== null ? r.lectura.toFixed(3) : '', r.uLectura,
+            r.medida !== null ? r.medida.toFixed(2) : '', r.uMedida,
+            r.flag, r.flagManip, r.obs
+          ];
+        });
       } else if (appState.activeTab === 'catalog') {
-        tableId = 'tbody-catalog';
-        headers = ['NombreSensor', 'Descripcion', 'Sistema', 'PresaRio', 'FechaMin', 'FechaMax', 'Registros'];
+        headers = ['NombreSensor', 'Descripcion', 'Sistema', 'Presa', 'Rio', 'FechaMin', 'FechaMax', 'Registros'];
         fileName = 'catalogo_sensores.csv';
+        dataRows = getFilteredCatalogItems().map(c => [
+          c.code, c.description, c.sistema, c.presa, c.rio, c.fechaMin || '', c.fechaMax || '', c.count
+        ]);
       }
 
-      const rows = [headers.join(';')];
-      document.querySelectorAll(`#${tableId} tr`).forEach(tr => {
-        const cols = [...tr.querySelectorAll('td')].map(td => `"${td.textContent.trim().replace(/"/g, '""')}"`);
-        rows.push(cols.join(';'));
-      });
+      const lines = [headers.map(csvCell).join(';')];
+      dataRows.forEach(cols => lines.push(cols.map(csvCell).join(';')));
 
-      const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = fileName;
       a.click();
       URL.revokeObjectURL(url);
-      showToast(`Exportado: ${fileName}`, 'success');
+      showToast(`Exportado: ${fileName} (${dataRows.length.toLocaleString('es-ES')} filas)`, 'success');
     }
 
     /**
@@ -2774,7 +2768,6 @@
      * ============================================================================
      */
     function bindEvents() {
-      // Carga de archivos (Input + Drag & Drop)
       const fileInput = document.getElementById('file-input');
       fileInput.addEventListener('change', (e) => {
         if (e.target.files && e.target.files[0]) {
@@ -2802,11 +2795,9 @@
         }
       });
 
-      // Botones Demo
       document.getElementById('btn-load-demo').addEventListener('click', loadDemoZufreData);
       document.getElementById('btn-load-demo-hero').addEventListener('click', loadDemoZufreData);
 
-      // Subsistema y búsqueda de sensores
       document.getElementById('filter-sistema').addEventListener('change', (e) => {
         appState.selectedSystem = e.target.value;
         renderSensorChecklist(true);
@@ -2834,7 +2825,6 @@
         refreshDashboard();
       });
 
-      // Fechas y presets
       document.getElementById('filter-date-start').addEventListener('change', (e) => {
         appState.dateStart = e.target.value;
         refreshDashboard();
@@ -2873,7 +2863,6 @@
         });
       });
 
-      // Magnitud (Medida vs Lectura)
       const btnMed = document.getElementById('btn-mag-medida');
       const btnLec = document.getElementById('btn-mag-lectura');
       btnMed.addEventListener('click', () => {
@@ -2891,7 +2880,6 @@
         refreshDashboard();
       });
 
-      // Flags y Switch Outliers
       ['M', 'N', 'F'].forEach(flag => {
         document.getElementById(`flag-${flag}`).addEventListener('change', (e) => {
           appState.flags[flag] = e.target.checked;
@@ -2904,7 +2892,6 @@
         refreshDashboard();
       });
 
-      // Variable de referencia Eje Y derecho y Reset Zoom
       document.querySelectorAll('.legend-mode-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           appState.legendMode = btn.dataset.legendMode;
@@ -2966,7 +2953,7 @@
         const raw = e.target.value.trim();
         const num = raw === '' ? null : Number(raw);
         appState.maxGapDays = (num !== null && isFinite(num) && num > 0) ? num : null;
-        refreshDashboard();
+        debouncedRefresh();
       });
 
       document.getElementById('ref-sensor-select').addEventListener('change', (e) => {
@@ -2978,7 +2965,7 @@
       document.getElementById('ref-sensor-color').addEventListener('input', (e) => {
         if (appState.referenceSensor && appState.referenceSensor !== '__NONE__') {
           appState.customColors[appState.referenceSensor] = e.target.value;
-          refreshDashboard();
+          debouncedRefresh();
         }
       });
 
@@ -2994,10 +2981,8 @@
         }
       });
 
-      // Guardar configuración completa del gráfico en JSON
       document.getElementById('btn-save-chart-config').addEventListener('click', saveChartConfiguration);
 
-      // Leer configuración desde archivo JSON
       const configFileInput = document.getElementById('input-load-chart-config');
       document.getElementById('btn-load-chart-config').addEventListener('click', () => {
         openChartConfigurationPicker(configFileInput);
@@ -3009,24 +2994,21 @@
         }
       });
 
-      // Controles manuales de límites de escala Y Derecha
       const bindScaleInput = (id, stateKey) => {
         document.getElementById(id).addEventListener('input', (e) => {
           const raw = e.target.value.trim();
           const num = raw === '' ? null : Number(raw);
           appState[stateKey] = (num !== null && isFinite(num)) ? num : null;
-          refreshDashboard();
+          debouncedRefresh();
         });
       };
       bindScaleInput('y-right-min', 'yRightMin');
       bindScaleInput('y-right-max', 'yRightMax');
 
-      // Campo multilínea de Observaciones del gráfico
       document.getElementById('chart-observations').addEventListener('input', (e) => {
         appState.chartObservations = e.target.value;
       });
 
-      // Separar automáticamente los sensores activos en distintos ejes izquierdos según su unidad
       document.getElementById('btn-auto-assign-axes').addEventListener('click', () => {
         const selectedArray = [...appState.selectedSensors];
         const unitToSlot = new Map();
@@ -3048,12 +3030,7 @@
       });
 
       document.getElementById('btn-reset-scales').addEventListener('click', () => {
-        appState.leftScalesBounds = {
-          y: { min: null, max: null },
-          y_left_2: { min: null, max: null },
-          y_left_3: { min: null, max: null },
-          y_left_4: { min: null, max: null }
-        };
+        appState.leftScalesBounds = getDefaultLeftScalesBounds();
         appState.yRightMin = null;
         appState.yRightMax = null;
         document.getElementById('y-right-min').value = '';
@@ -3061,7 +3038,6 @@
         refreshDashboard();
       });
 
-      // Restablecer filtros
       document.getElementById('btn-reset-filters').addEventListener('click', () => {
         const startInput = document.getElementById('filter-date-start');
         const endInput = document.getElementById('filter-date-end');
@@ -3079,7 +3055,6 @@
         showToast('Filtros restablecidos al estado inicial.', 'info');
       });
 
-      // Pestañas inferiores
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const target = btn.dataset.tab;
@@ -3097,7 +3072,6 @@
         });
       });
 
-      // Búsqueda y paginación en tablas
       document.getElementById('records-search').addEventListener('input', () => {
         appState.recordsPage = 1;
         renderRecordsTable();
@@ -3186,8 +3160,8 @@
         appState.selectedSystem === '__ALL__' ? 'Todos los subsistemas' : appState.selectedSystem
       );
 
-      const fmtDateForName = (iso) => iso ? iso.replace(/-/g, '-') : 'aaaa-mm-dd';
-      const ventanaPart = `DE ${fmtDateForName(appState.dateStart)} Hasta ${fmtDateForName(appState.dateEnd)}`;
+      // Eliminado .replace(/-/g, '-') redundante
+      const ventanaPart = `DE ${appState.dateStart || 'aaaa-mm-dd'} Hasta ${appState.dateEnd || 'aaaa-mm-dd'}`;
 
       const fileName = appState.loadedConfigFileName
         ? appState.loadedConfigFileName
@@ -3195,7 +3169,6 @@
 
       const jsonContent = JSON.stringify(configPayload, null, 2);
 
-      // Si el navegador soporta File System Access API, abrir la misma carpeta/ruta donde se cargó el archivo
       if (window.showSaveFilePicker) {
         try {
           const pickerOptions = {
@@ -3249,7 +3222,6 @@
           throw new Error('El archivo JSON no tiene una estructura válida de configuración.');
         }
 
-        // 1. Subsistema
         const sysSelect = document.getElementById('filter-sistema');
         const availableSystems = new Set([...sysSelect.options].map(o => o.value));
         if (cfg.selectedSystem && availableSystems.has(cfg.selectedSystem)) {
@@ -3260,12 +3232,10 @@
           sysSelect.value = '__ALL__';
         }
 
-        // 2. Señales seleccionadas (filtrando las que existan en el catálogo cargado)
         const validCodes = cfg.selectedSensors.filter(code => appState.catalogMap.has(code));
         appState.selectedSensors = new Set(validCodes);
         const missingCount = cfg.selectedSensors.length - validCodes.length;
 
-        // 3. Variable de referencia (Eje Y derecho)
         const refSelect = document.getElementById('ref-sensor-select');
         if (cfg.referenceSensor && cfg.referenceSensor !== '__NONE__' && appState.catalogMap.has(cfg.referenceSensor)) {
           if (![...refSelect.options].some(o => o.value === cfg.referenceSensor)) {
@@ -3282,7 +3252,6 @@
           refSelect.value = '__NONE__';
         }
 
-        // 4. Ventana temporal
         if (typeof cfg.dateStart === 'string') {
           appState.dateStart = cfg.dateStart;
           document.getElementById('filter-date-start').value = cfg.dateStart;
@@ -3292,7 +3261,6 @@
           document.getElementById('filter-date-end').value = cfg.dateEnd;
         }
 
-        // 5. Magnitud ('medida' | 'lectura')
         if (cfg.magnitude === 'medida' || cfg.magnitude === 'lectura') {
           appState.magnitude = cfg.magnitude;
           const btnMed = document.getElementById('btn-mag-medida');
@@ -3306,7 +3274,6 @@
           }
         }
 
-        // 6. Flags y filtro de espurios
         if (cfg.flags && typeof cfg.flags === 'object') {
           appState.flags = {
             M: Boolean(cfg.flags.M),
@@ -3321,7 +3288,6 @@
         appState.filterOutliers = Boolean(cfg.filterOutliers);
         document.getElementById('toggle-outliers').checked = appState.filterOutliers;
 
-        // 7. Marcadores y modo de leyenda
         appState.showPointMarkers = Boolean(cfg.showPointMarkers);
         document.getElementById('toggle-point-markers').checked = appState.showPointMarkers;
 
@@ -3338,9 +3304,34 @@
           });
         }
 
-        // 8. Colores personalizados, ejes izquierdos (Y1..Y4) y límites de escalas
+        // Restauración completa de colores, ejes izquierdos (Y1..Y4), límites y maxGapDays
         appState.customColors = (cfg.customColors && typeof cfg.customColors === 'object') ? { ...cfg.customColors } : {};
-        // 9. Observaciones del gráfico y configuración de gráfica Por Campaña
+        appState.sensorLeftAxis = (cfg.sensorLeftAxis && typeof cfg.sensorLeftAxis === 'object') ? { ...cfg.sensorLeftAxis } : {};
+
+        const restoredBounds = getDefaultLeftScalesBounds();
+        if (cfg.leftScalesBounds && typeof cfg.leftScalesBounds === 'object') {
+          LEFT_AXIS_SLOTS.forEach(slot => {
+            const b = cfg.leftScalesBounds[slot.id];
+            if (b && typeof b === 'object') {
+              restoredBounds[slot.id] = {
+                min: (b.min !== null && b.min !== undefined && isFinite(Number(b.min))) ? Number(b.min) : null,
+                max: (b.max !== null && b.max !== undefined && isFinite(Number(b.max))) ? Number(b.max) : null
+              };
+            }
+          });
+        }
+        appState.leftScalesBounds = restoredBounds;
+
+        appState.yRightMin = (cfg.yRightMin !== null && cfg.yRightMin !== undefined && isFinite(Number(cfg.yRightMin))) ? Number(cfg.yRightMin) : null;
+        appState.yRightMax = (cfg.yRightMax !== null && cfg.yRightMax !== undefined && isFinite(Number(cfg.yRightMax))) ? Number(cfg.yRightMax) : null;
+        document.getElementById('y-right-min').value = appState.yRightMin !== null ? appState.yRightMin : '';
+        document.getElementById('y-right-max').value = appState.yRightMax !== null ? appState.yRightMax : '';
+
+        appState.maxGapDays = (cfg.maxGapDays !== null && cfg.maxGapDays !== undefined && isFinite(Number(cfg.maxGapDays)) && Number(cfg.maxGapDays) > 0)
+          ? Number(cfg.maxGapDays)
+          : null;
+        document.getElementById('max-gap-days').value = appState.maxGapDays !== null ? appState.maxGapDays : '';
+
         appState.chartObservations = typeof cfg.chartObservations === 'string' ? cfg.chartObservations : '';
         document.getElementById('chart-observations').value = appState.chartObservations;
 
@@ -3362,7 +3353,7 @@
         document.getElementById('toggle-campaign-markers').checked = appState.campaignShowMarkers;
         appState.campaignObservations = typeof cfg.campaignObservations === 'string' ? cfg.campaignObservations : '';
         document.getElementById('campaign-observations').value = appState.campaignObservations;
-        // Registrar y mostrar el nombre del archivo de configuración cargado y guardar su handle/ruta
+
         appState.loadedConfigFileName = file.name;
         appState.loadedConfigFileHandle = fileHandle;
         ['badge-loaded-config-main', 'badge-loaded-config-campaign'].forEach(id => {
@@ -3373,7 +3364,6 @@
           }
         });
 
-        // Reconstruir lista lateral y refrescar dashboard completo
         renderSensorChecklist(false);
         refreshDashboard();
 
