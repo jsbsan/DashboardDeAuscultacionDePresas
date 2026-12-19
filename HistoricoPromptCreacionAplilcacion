@@ -1,0 +1,24 @@
+v15
+Analiza este archivo excel, se trata de datos de sensores de auscultación, dime como esta organizado
+CREA UN PROGRAMA EN HTML QUE CARQUE ARCHIVOS SIMILARES, Y QUE PUEDA MOSTRAR LOS DATOS, GRAFICAS DE LOS MISMOS, OSEA UN DASHBOARD GENERICO
+Mejora: quitar marcas y elegir colores
+Mejora: opcional poner en la leyenda de la gráfica: solo nombre del sensor, solo definición del sensor o ambos
+Mejora: por defecto, mostrar todos los valores (incluido los espurios)
+Mejora: en la gráfica que sea posible modificar el valor inicial y final de las escalas (tanto izquierda como derecha)
+Mejora: admitir varias escalas según unidades en el lado izquierdo de la gráfica.
+Mejora: añadir botones para guardar la configuración de fechas, colores, escalas, etc.
+Mejora: botón de guardar y abrir configuración de gráfico
+Mejora: cambiamos la estructura del nombre del fichero: El nombre del archivo de la configuración de gráfico que se guarde debe de ser con la siguiente estructura: Presa-Subsistema de Auscultación-Ventana temporal con el formato "DE aaaa-mm-dd Hasta aaaa-mm-dd"
+Mejora: Añade un nuevo campo de "Observaciones" donde el usuario podra escribir varias lineas de texto. Estas Observaciones estaran en la aplicación debajo del gráfico, y se guardarán también en la configuración del gráfico.
+Mejora: Si en la serie de datos no hay valores durante un tiempo (a definir por el usuario el numero de dias), la linea de la gráfica no será continua. Te adjunto ejemplo de pantallazo de como sale ahora, y otro pantallazo de como quiero que salga. Este dato definido tambien se guardará en la configuración del gráfico
+Mejora: Para los movimientos verticales y horizontales de topografía, además de la gráfica temporal que tienes incluida en la aplicación, tienen una gráfica especial llamada "Por Campaña", donde en el eje X se representa los distintos sensores de topografía y en el eje Y se presenta sus valores por cada campaña. Cada Campaña (fecha de toma de datos) se dibuja con mismo color. Te adjunto ejemplo. Inclúyela en la aplicación.
+Quiero que añadas a esta gráfica "Por Campaña", las opciones de: 1) Leyenda: nombre, descripción o ambos. (por defecto pon descripción). y 2) Poder Guardar y Cargar la configuración. 3) Esta solo gráfica solo se mostrará en la pagina web cuando el subsistema de auscultación sea el de Movimientos horizontales (topografía) y Movimientos Verticales, sino se oculta. 4) Añadir un campo de observaciones que también se guardará en la configuración.
+Errores: 1) la grafica se muestra vacía de datos en los subsistemas de auscultación "Movimientos horizontales (Topografía)" y "Movimientos verticales" y 2) si el subsistema de auscultación es "Movimientos horizontales (Péndulos") no se debe mostrar el KPI Cards de Gráfica «Por Campaña» (Topografía)
+Mejora: si he cargado un archivo de configuración de gráfica, se debe de mostrar el nombre en algún kpi (por ejemplo junto al titulo de observaciones). Si se guarda, se propone el mismo nombre que cargo.
+Mejora: Cuando abras una configuración, guarda en alguna variable (no hace falta que la muestres) también la ruta, para cuando le des a guardar la configuración uses esa ruta para abrir la carpeta por defecto a guardar
+Mejora: si hay valor en la opción "cortar lineas (días)", que se guarde tambien en el archivo de configuración de la gráfica
+---
+
+v17
+*Pendiente en nueva version a actualizar:*
+Mejora: al filtrar sensores, que admita valores comodin ("?" y "*"). Por ejemplo si pongo "ccn-?? y", que se muestre en el filtro los sensores "ccn-01", "ccn-02","ccn-15","ccn-16"
