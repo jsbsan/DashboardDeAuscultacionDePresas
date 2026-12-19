@@ -1,0 +1,3871 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Auscultación de Presas — Dashboard Analítico</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- SheetJS (xlsx) para lectura de Excel binario / XLSX / CSV -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <!-- Chart.js + Adaptador de Fechas + Plugin Zoom -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            scada: {
+              950: '#090d16',
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#334155',
+              600: '#475569',
+              accent: '#0284c7',
+              teal: '#0d9488',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .dark-scroll::-webkit-scrollbar-track { background: #0f172a; }
+    .dark-scroll::-webkit-scrollbar-thumb { background: #334155; }
+    input[type="color"] {
+      -webkit-appearance: none;
+      appearance: none;
+      border: none;
+      padding: 0;
+      background: transparent;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch {
+      border: 1px solid rgba(15, 23, 42, 0.22);
+      border-radius: 9999px;
+    }
+    input[type="color"]::-moz-color-swatch {
+      border: 1px solid rgba(15, 23, 42, 0.22);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased selection:bg-sky-600 selection:text-white">
+
+  <!-- Contenedor Notificaciones Toast -->
+  <div id="toast-container" aria-live="polite" role="status" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-md pointer-events-none"></div>
+
+  <!-- Overlay de carga -->
+  <div id="loading-overlay" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden flex-col items-center justify-center text-white p-6">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-6 max-w-md w-full shadow-2xl text-center">
+      <div class="w-12 h-12 border-4 border-sky-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+      <h3 id="loading-title" class="text-lg font-semibold text-white">Procesando archivo de auscultación...</h3>
+      <p id="loading-subtitle" class="text-sm text-slate-300 mt-1">Analizando catálogo de instrumentos y series temporales</p>
+      <div class="w-full bg-slate-700 rounded-full h-2 mt-4 overflow-hidden">
+        <div id="loading-bar" class="bg-sky-500 h-2 rounded-full transition-all duration-300" style="width: 25%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra Superior SCADA -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-sky-600/20 border border-sky-500/40 p-2 rounded-xl text-sky-400">
+          <i data-lucide="activity" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">AUSCULTACIÓN DE PRESAS</h1>
+            <span id="badge-version" class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-teal-500/20 text-teal-300 border border-teal-500/40">
+              v36
+            </span>
+            <span id="badge-format" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-slate-800 text-sky-300 border border-slate-700">
+              SIN ARCHIVO
+            </span>
+          </div>
+          <p id="header-subtitle" class="text-xs text-slate-400 truncate max-w-md sm:max-w-xl">
+            Plataforma genérica de análisis estructural e hidrostático (Ofiteco / CHG / XML-XLS / XLSX / CSV)
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-load-demo" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+          <i data-lucide="database" class="w-4 h-4 text-teal-400"></i>
+          <span>Cargar Demo (Presa de Zufre E62)</span>
+        </button>
+
+        <label for="file-input"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition cursor-pointer">
+          <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+          <span>Cargar Excel / XML (.xls, .xlsx, .csv)</span>
+        </label>
+        <input id="file-input" type="file" accept=".xls,.xlsx,.xlsm,.xml,.csv,.txt" class="hidden" />
+      </div>
+    </div>
+  </header>
+
+  <!-- Zona de Bienvenida / Dropzone inicial -->
+  <section id="dropzone-section" class="max-w-[1600px] mx-auto px-4 pt-6">
+    <div id="dropzone"
+      class="bg-white border-2 border-dashed border-slate-300 hover:border-sky-500 rounded-2xl p-8 sm:p-12 text-center transition-all cursor-pointer shadow-sm group">
+      <div class="w-16 h-16 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mx-auto mb-4 group-hover:scale-105 transition-transform border border-sky-100">
+        <i data-lucide="file-spreadsheet" class="w-8 h-8"></i>
+      </div>
+      <h2 class="text-xl font-bold text-slate-900">Arrastra aquí tu archivo de históricos de auscultación</h2>
+      <p class="text-sm text-slate-500 max-w-2xl mx-auto mt-2">
+        Compatible de forma nativa con informes <span class="font-mono text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">XML Spreadsheet 2003 (.xls)</span> de Ofiteco / Confederaciones Hidrográficas (como <span class="font-mono text-slate-700">HistoricosDatosZufre.xls</span>), libros <span class="font-mono text-slate-700">.xlsx</span> estándar y ficheros <span class="font-mono text-slate-700">.csv</span>. Todo el procesamiento se realiza localmente en tu navegador.
+      </p>
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <button type="button" onclick="document.getElementById('file-input').click()"
+          class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold shadow-sm transition inline-flex items-center gap-2">
+          <i data-lucide="folder-open" class="w-4 h-4"></i>
+          Seleccionar archivo del equipo
+        </button>
+        <button type="button" id="btn-load-demo-hero"
+          class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition inline-flex items-center gap-2">
+          <i data-lucide="play" class="w-4 h-4 text-teal-400"></i>
+          Probar con datos reales simulados de Zufre (E62)
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTENIDO PRINCIPAL DEL DASHBOARD -->
+  <main id="dashboard-content" class="hidden max-w-[1600px] mx-auto px-4 py-5 space-y-5">
+
+    <!-- 1. TARJETAS KPI SUPERIORES -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Infraestructura / Informe</span>
+            <h3 id="kpi-presa" class="text-base font-bold text-slate-900 mt-0.5 leading-snug">—</h3>
+          </div>
+          <div class="p-2 rounded-xl bg-slate-100 text-slate-600">
+            <i data-lucide="landmark" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span id="kpi-cuenca" class="truncate">Cuenca: —</span>
+          <span id="kpi-fecha-informe" class="font-mono text-[11px] bg-slate-100 px-2 py-0.5 rounded text-slate-700">—</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Instrumentación Activa</span>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <h3 id="kpi-sensores-activos" class="text-2xl font-bold font-mono text-slate-900">0</h3>
+              <span id="kpi-sensores-total" class="text-xs font-mono text-slate-500">/ 0 en catálogo</span>
+            </div>
+          </div>
+          <div class="p-2 rounded-xl bg-sky-50 text-sky-600">
+            <i data-lucide="cpu" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+          <span id="kpi-sistema-actual" class="text-slate-600 font-medium truncate">Todos los subsistemas</span>
+          <span id="kpi-rango-global" class="font-mono text-[11px] text-slate-500">—</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Registros en Vista</span>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <h3 id="kpi-registros-filtrados" class="text-2xl font-bold font-mono text-slate-900">0</h3>
+              <span id="kpi-registros-total" class="text-xs font-mono text-slate-500">/ 0 totales</span>
+            </div>
+          </div>
+          <div class="p-2 rounded-xl bg-teal-50 text-teal-600">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+          <span id="kpi-incidencias" class="text-amber-700 font-medium">0 flags F/N</span>
+          <span id="kpi-outliers-eliminados" class="font-mono text-[11px] text-slate-500">0 outliers filtrados</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Serie Principal (Último Valor)</span>
+            <div class="flex items-baseline gap-1.5 mt-0.5">
+              <h3 id="kpi-ultimo-valor" class="text-2xl font-bold font-mono text-sky-700 truncate">—</h3>
+              <span id="kpi-unidad" class="text-xs font-mono font-semibold text-slate-500"></span>
+            </div>
+          </div>
+          <div class="p-2 rounded-xl bg-indigo-50 text-indigo-600 shrink-0">
+            <i data-lucide="trending-up" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-mono text-slate-600">
+          <span id="kpi-min-max">Mín: — | Máx: —</span>
+          <span id="kpi-ultima-fecha" class="text-slate-400">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. LAYOUT PRINCIPAL -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- PANEL LATERAL DE CONTROLES -->
+      <aside class="lg:col-span-3 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 space-y-4 lg:sticky lg:top-[68px]">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+          <div class="flex items-center gap-2">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-sky-600"></i>
+            <h2 class="text-sm font-bold text-slate-900">Parámetros de Consulta</h2>
+          </div>
+          <button id="btn-reset-filters" type="button" class="text-xs text-sky-600 hover:text-sky-800 font-medium cursor-pointer">
+            Restablecer
+          </button>
+        </div>
+
+        <div>
+          <label for="filter-sistema" class="block text-xs font-semibold text-slate-700 mb-1">1. Subsistema de Auscultación</label>
+          <select id="filter-sistema"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800 focus:border-sky-500 focus:bg-white focus:outline-none">
+            <option value="__ALL__">Todos los subsistemas</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-semibold text-slate-700">2. Instrumentos / Sensores</label>
+            <span id="selected-sensors-count" class="text-[11px] font-mono bg-sky-100 text-sky-800 px-1.5 py-0.5 rounded font-semibold">0 sel.</span>
+          </div>
+          <div class="relative mb-1.5">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5"></i>
+            <input id="sensor-search" type="text" placeholder="Buscar código, perfil o comodines (? y *)..."
+              title="Soporta comodines: ? (un carácter) y * (cualquier secuencia). Con comodines coincide el código completo salvo * al principio o al final. Ej: ccn-??"
+              class="w-full rounded-xl border border-slate-300 pl-8 pr-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none" />
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1 px-0.5">
+            <button type="button" id="btn-select-top4" class="hover:text-sky-600 font-medium cursor-pointer">Sel. primeros 4</button>
+            <button type="button" id="btn-clear-sensors" class="hover:text-rose-600 font-medium cursor-pointer">Limpiar selección</button>
+          </div>
+          <div id="sensor-list-container"
+            class="max-h-56 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 bg-slate-50/50">
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">Sugerencia: Selecciona hasta 6 sensores simultáneos para comparar series limpias.</p>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100">
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">3. Ventana Temporal</label>
+          <div class="grid grid-cols-2 gap-2 mb-2">
+            <div>
+              <span class="block text-[10px] text-slate-500 mb-0.5">Desde</span>
+              <input id="filter-date-start" type="date"
+                class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-mono text-slate-800 focus:border-sky-500 focus:outline-none" />
+            </div>
+            <div>
+              <span class="block text-[10px] text-slate-500 mb-0.5">Hasta</span>
+              <input id="filter-date-end" type="date"
+                class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-mono text-slate-800 focus:border-sky-500 focus:outline-none" />
+            </div>
+          </div>
+          <div class="grid grid-cols-4 gap-1">
+            <button type="button" data-range="all" class="date-preset-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-sky-600 text-white cursor-pointer">Todo</button>
+            <button type="button" data-range="5y" class="date-preset-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">5 años</button>
+            <button type="button" data-range="3y" class="date-preset-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">3 años</button>
+            <button type="button" data-range="1y" class="date-preset-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">1 año</button>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">4. Magnitud a Representar</label>
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+              <button type="button" id="btn-mag-medida"
+                class="py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-sky-700 shadow-sm transition cursor-pointer">
+                Medida (Ing.)
+              </button>
+              <button type="button" id="btn-mag-lectura"
+                class="py-1.5 px-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                Lectura (Bruta)
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">5. Validación de Flags</label>
+            <div class="flex flex-wrap gap-2">
+              <label class="inline-flex items-center gap-1.5 text-xs bg-emerald-50 border border-emerald-200 text-emerald-800 px-2.5 py-1 rounded-lg cursor-pointer">
+                <input type="checkbox" id="flag-M" checked class="rounded text-emerald-600 focus:ring-0" />
+                <span class="font-mono font-bold">M</span> Válido
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs bg-amber-50 border border-amber-200 text-amber-800 px-2.5 py-1 rounded-lg cursor-pointer">
+                <input type="checkbox" id="flag-N" class="rounded text-amber-600 focus:ring-0" />
+                <span class="font-mono font-bold">N</span> No tomado
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs bg-rose-50 border border-rose-200 text-rose-800 px-2.5 py-1 rounded-lg cursor-pointer">
+                <input type="checkbox" id="flag-F" class="rounded text-rose-600 focus:ring-0" />
+                <span class="font-mono font-bold">F</span> Fallo/Rango
+              </label>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+            <label class="flex items-center justify-between cursor-pointer">
+              <div>
+                <span class="block text-xs font-semibold text-slate-800">Depurar valores espurios</span>
+                <span class="block text-[10px] text-slate-500">Filtro estadístico IQR (3.0×RIC)</span>
+              </div>
+              <input type="checkbox" id="toggle-outliers" class="sr-only peer" />
+              <div class="relative w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-sky-600"></div>
+            </label>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ÁREA PRINCIPAL DE GRÁFICAS Y ANÁLISIS -->
+      <div class="lg:col-span-9 space-y-5">
+
+        <!-- GRÁFICA 1: SERIE TEMPORAL -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span>
+                <h2 class="text-base font-bold text-slate-900">Evolución Temporal y Correlación Hidrostática</h2>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Eje izquierdo: sensores seleccionados (Y1..Y4) · Eje derecho: variable externa de referencia (Nivel de Embalse / Precipitación)
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl p-1"
+                title="Formato de etiquetas en la leyenda">
+                <!-- Corregido: text-slate-500 en lugar de text-slate-50 -->
+                <span class="text-[11px] font-semibold text-slate-500 pl-1.5 pr-0.5">Leyenda:</span>
+                <button type="button" data-legend-mode="code"
+                  class="legend-mode-btn px-2 py-0.5 rounded-lg text-[11px] font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                  Nombre
+                </button>
+                <button type="button" data-legend-mode="description"
+                  class="legend-mode-btn px-2 py-0.5 rounded-lg text-[11px] font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                  Descripción
+                </button>
+                <button type="button" data-legend-mode="both"
+                  class="legend-mode-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-white text-sky-700 shadow-sm transition cursor-pointer">
+                  Ambos
+                </button>
+              </div>
+
+              <label class="inline-flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 cursor-pointer select-none hover:bg-slate-100 transition"
+                title="Mostrar u ocultar los círculos en cada medida">
+                <input type="checkbox" id="toggle-point-markers" class="sr-only peer" />
+                <div class="relative w-7 h-4 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-sky-600"></div>
+                <span class="text-[11px] font-semibold text-slate-700">Marcadores</span>
+              </label>
+
+              <label class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1 text-[11px] font-semibold text-slate-700"
+                title="Interrumpir la línea si no hay datos durante más de N días">
+                <span>Cortar línea (días):</span>
+                <input type="number" id="max-gap-days" min="1" step="1" placeholder="No"
+                  class="w-14 rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-[11px] font-mono text-slate-800 focus:border-sky-500 focus:outline-none" />
+              </label>
+
+              <div class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1">
+                <span class="text-[11px] font-semibold text-slate-600">Ref. Y Der:</span>
+                <select id="ref-sensor-select"
+                  class="bg-transparent text-xs font-medium text-slate-800 focus:outline-none max-w-[160px]">
+                  <option value="__NONE__">Ninguno</option>
+                </select>
+                <input type="color" id="ref-sensor-color" value="#94a3b8"
+                  class="w-4 h-4 cursor-pointer shrink-0"
+                  title="Elegir color de la variable de referencia (Eje Y derecho)" />
+              </div>
+
+              <button type="button" id="btn-reset-zoom"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+                title="Restablecer zoom">
+                <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
+                <span>Zoom</span>
+              </button>
+
+              <div class="inline-flex items-center gap-1.5 border-l border-slate-200 pl-2">
+                <button type="button" id="btn-save-chart-config"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition cursor-pointer"
+                  title="Guardar todos los parámetros de configuración actual del gráfico en un archivo JSON">
+                  <i data-lucide="save" class="w-3.5 h-3.5 text-emerald-600"></i>
+                  <span>Guardar config.</span>
+                </button>
+                <button type="button" id="btn-load-chart-config"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition cursor-pointer"
+                  title="Leer y aplicar una configuración guardada (.json)">
+                  <i data-lucide="folder-up" class="w-3.5 h-3.5 text-indigo-600"></i>
+                  <span>Cargar config.</span>
+                </button>
+                <input type="file" id="input-load-chart-config" accept=".json,application/json" class="hidden" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3 bg-slate-50/80 border border-slate-200/80 rounded-xl px-3 py-2">
+            <div id="active-series-swatches" class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="text-[11px] text-slate-400">Selecciona sensores para personalizar sus colores y escalas</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="btn-auto-assign-axes"
+                class="text-[11px] font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2 py-1 rounded-lg transition cursor-pointer">
+                Separar por unidad
+              </button>
+              <button type="button" id="btn-reset-colors"
+                class="text-[11px] font-medium text-slate-500 hover:text-slate-800 px-2 py-1 rounded-lg hover:bg-slate-200/60 transition cursor-pointer">
+                Restablecer colores
+              </button>
+            </div>
+          </div>
+
+          <div class="relative w-full h-[340px] sm:h-[390px]">
+            <canvas id="chart-timeseries"></canvas>
+          </div>
+
+          <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div id="left-scales-controls" class="flex flex-wrap items-center gap-2"></div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div id="y-right-scale-box" class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1 opacity-50">
+                <span class="text-[11px] font-semibold text-slate-600">Escala Y Der:</span>
+                <input type="number" id="y-right-min" step="any" disabled placeholder="Auto mín"
+                  class="w-20 rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-[11px] font-mono text-slate-800 focus:border-sky-500 focus:outline-none" />
+                <span class="text-slate-400">→</span>
+                <input type="number" id="y-right-max" step="any" disabled placeholder="Auto máx"
+                  class="w-20 rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-[11px] font-mono text-slate-800 focus:border-sky-500 focus:outline-none" />
+              </div>
+              <button type="button" id="btn-reset-scales"
+                class="text-[11px] font-medium text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2.5 py-1 rounded-xl transition cursor-pointer">
+                Auto escalas
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-2 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+            <span>Usa la rueda del ratón o arrastra sobre la gráfica para hacer zoom · Shift + arrastrar para desplazar</span>
+            <span id="timeseries-points-info" class="font-mono">0 puntos renderizados</span>
+          </div>
+
+          <div class="mt-3 pt-3 border-t border-slate-100">
+            <label for="chart-observations" class="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-700 mb-1.5">
+              <i data-lucide="file-text" class="w-3.5 h-3.5 text-sky-600"></i>
+              <span>Observaciones</span>
+              <span id="badge-loaded-config-main" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200"></span>
+              <span class="text-[11px] font-normal text-slate-400">(Se incluyen al guardar y cargar la configuración)</span>
+            </label>
+            <textarea id="chart-observations" rows="3"
+              placeholder="Escribe aquí notas técnicas, interpretaciones o incidencias relevantes del gráfico..."
+              class="w-full rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none resize-y transition"></textarea>
+          </div>
+        </div>
+
+        <!-- GRÁFICA ESPECIAL: POR CAMPAÑA -->
+        <div id="campaign-chart-card" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-violet-600"></span>
+                <h2 class="text-base font-bold text-slate-900">Gráfica «Por Campaña» (Topografía)</h2>
+                <span id="campaign-badge-info" class="text-[11px] font-mono bg-violet-50 text-violet-800 border border-violet-200 px-2 py-0.5 rounded-lg font-semibold">
+                  0 campañas
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Eje X: sensores seleccionados · Eje Y: valores de cada campaña (cada fecha se dibuja con un color distinto)
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl p-1"
+                title="Formato de etiquetas de los sensores en el eje X">
+                <span class="text-[11px] font-semibold text-slate-500 pl-1.5 pr-0.5">Leyenda:</span>
+                <button type="button" data-campaign-legend-mode="code"
+                  class="campaign-legend-mode-btn px-2 py-0.5 rounded-lg text-[11px] font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                  Nombre
+                </button>
+                <button type="button" data-campaign-legend-mode="description"
+                  class="campaign-legend-mode-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-white text-violet-700 shadow-sm transition cursor-pointer">
+                  Descripción
+                </button>
+                <button type="button" data-campaign-legend-mode="both"
+                  class="campaign-legend-mode-btn px-2 py-0.5 rounded-lg text-[11px] font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                  Ambos
+                </button>
+              </div>
+
+              <label class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 cursor-pointer select-none hover:bg-slate-100 transition text-[11px] font-semibold text-slate-700"
+                title="Invertir el orden de los sensores en el eje X">
+                <input type="checkbox" id="toggle-campaign-reverse-x" class="rounded text-violet-600 focus:ring-0" />
+                <span>Invertir eje X</span>
+              </label>
+
+              <label class="inline-flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 cursor-pointer select-none hover:bg-slate-100 transition"
+                title="Mostrar u ocultar los círculos en cada punto de la campaña">
+                <input type="checkbox" id="toggle-campaign-markers" class="sr-only peer" />
+                <div class="relative w-7 h-4 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-violet-600"></div>
+                <span class="text-[11px] font-semibold text-slate-700">Marcadores</span>
+              </label>
+
+              <div class="inline-flex items-center gap-1.5 border-l border-slate-200 pl-2">
+                <button type="button" id="btn-save-campaign-config"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition cursor-pointer"
+                  title="Guardar la configuración de la gráfica Por Campaña en un archivo JSON">
+                  <i data-lucide="save" class="w-3.5 h-3.5 text-emerald-600"></i>
+                  <span>Guardar config.</span>
+                </button>
+                <button type="button" id="btn-load-campaign-config"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition cursor-pointer"
+                  title="Leer y aplicar una configuración guardada (.json) de la gráfica Por Campaña">
+                  <i data-lucide="folder-up" class="w-3.5 h-3.5 text-indigo-600"></i>
+                  <span>Cargar config.</span>
+                </button>
+                <input type="file" id="input-load-campaign-config" accept=".json,application/json" class="hidden" />
+              </div>
+            </div>
+          </div>
+
+          <div class="relative w-full h-[320px] sm:h-[360px]">
+            <canvas id="chart-campaign"></canvas>
+          </div>
+          <div class="mt-2 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+            <span>Haz clic en cualquier fecha de la leyenda superior para ocultar o mostrar esa campaña</span>
+            <span id="campaign-sensors-info" class="font-mono">0 sensores en eje X</span>
+            <div id="campaign-color-controls" class="flex flex-wrap items-center gap-1.5 max-h-28 overflow-y-auto pr-1" aria-label="Color y visibilidad de cada campaña de topografía"></div>
+          </div>
+
+          <div class="mt-3 pt-3 border-t border-slate-100">
+            <label for="campaign-observations" class="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-700 mb-1.5">
+              <i data-lucide="file-text" class="w-3.5 h-3.5 text-violet-600"></i>
+              <span>Observaciones</span>
+              <span id="badge-loaded-config-campaign" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200"></span>
+              <span class="text-[11px] font-normal text-slate-400">(Se incluyen al guardar y cargar la configuración)</span>
+            </label>
+            <textarea id="campaign-observations" rows="3"
+              placeholder="Escribe aquí notas técnicas, interpretaciones o incidencias relevantes de la gráfica Por Campaña..."
+              class="w-full rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none resize-y transition"></textarea>
+          </div>
+        </div>
+
+        <!-- GRÁFICA 2 Y GRÁFICA 3 -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+          <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
+                    <h2 class="text-sm sm:text-base font-bold text-slate-900">Correlación Hidrostática (Dispersión & Regresión)</h2>
+                  </div>
+                  <p id="scatter-subtitle" class="text-xs text-slate-500 mt-0.5">
+                    Cruce diario entre variable de referencia (X) y primer sensor seleccionado (Y)
+                  </p>
+                </div>
+                <div id="regression-badge" class="bg-teal-50 border border-teal-200 text-teal-900 px-2.5 py-1 rounded-xl text-xs font-mono font-semibold">
+                  R² = —
+                </div>
+              </div>
+              <div class="relative w-full h-[270px]">
+                <canvas id="chart-scatter"></canvas>
+              </div>
+            </div>
+            <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+              <span id="regression-equation">y = —</span>
+              <label class="inline-flex items-center gap-1">Tolerancia emparejado (días)
+                <input id="scatter-tolerance-days" type="number" min="0" max="365" step="0.5" value="1"
+                  class="w-16 rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-[11px] font-mono text-slate-800 focus:border-teal-500 focus:outline-none"
+                  title="Distancia máxima en días entre una lectura de referencia y una del sensor para emparejarlas; cada lectura se usa una sola vez" />
+              </label>
+              <span id="scatter-pairs-count">0 pares coincidentes</span>
+            </div>
+          </div>
+
+          <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                    <h2 class="text-sm sm:text-base font-bold text-slate-900">Inventario y Calidad del Registro</h2>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">Distribución de observaciones por subsistema y flag</p>
+                </div>
+              </div>
+              <div class="relative w-full h-[270px]">
+                <canvas id="chart-quality"></canvas>
+              </div>
+            </div>
+            <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+              <span>Incluye registros con Flag M, N y F</span>
+              <span id="quality-summary-text" class="font-mono font-medium text-slate-700">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PESTAÑAS INFERIORES -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <div class="border-b border-slate-200 bg-slate-50/80 px-4 pt-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1 overflow-x-auto">
+              <button type="button" data-tab="stats"
+                class="tab-btn px-3.5 py-2 text-xs font-semibold rounded-t-xl border-b-2 border-sky-600 text-sky-700 bg-white cursor-pointer whitespace-nowrap">
+                Resumen Estadístico por Sensor
+              </button>
+              <button type="button" data-tab="records"
+                class="tab-btn px-3.5 py-2 text-xs font-medium rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-slate-900 cursor-pointer whitespace-nowrap">
+                Registro de Datos e Incidencias (<span id="tab-obs-count">0</span> obs.)
+              </button>
+              <button type="button" data-tab="catalog"
+                class="tab-btn px-3.5 py-2 text-xs font-medium rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-slate-900 cursor-pointer whitespace-nowrap">
+                Catálogo Maestro de Sensores (<span id="tab-cat-count">0</span>)
+              </button>
+            </div>
+
+            <div class="pb-2 flex items-center gap-2">
+              <button type="button" id="btn-export-csv"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-white transition cursor-pointer">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span id="btn-export-csv-label">Exportar Estadísticas (CSV)</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="tab-panel-stats" class="p-4">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 bg-slate-50">
+                    <th class="py-2.5 px-3 font-semibold">Sensor</th>
+                    <th class="py-2.5 px-3 font-semibold">Descripción</th>
+                    <th class="py-2.5 px-3 font-semibold">Sistema</th>
+                    <th class="py-2.5 px-3 font-semibold text-right">N</th>
+                    <th class="py-2.5 px-3 font-semibold text-right">Mínimo</th>
+                    <th class="py-2.5 px-3 font-semibold text-right">P25</th>
+                    <th class="py-2.5 px-3 font-semibold text-right">Mediana</th>
+                    <th class="py-2.5 px-3 font-semibold text-right">Media</th>
+                    <th class="py-2.5 px-3 font-semibold text-right">P75</th>
+                    <th class="py-2.5 px-3 font-semibold text-right">Máximo</th>
+                    <th class="py-2.5 px-3 font-semibold text-right">Desv. Est.</th>
+                    <th class="py-2.5 px-3 font-semibold">Unidad</th>
+                    <th class="py-2.5 px-3 font-semibold text-right">% Flag F/N</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-stats" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="tab-panel-records" class="hidden p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="relative w-64">
+                  <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5"></i>
+                  <input id="records-search" type="text" placeholder="Filtrar por sensor u observación..."
+                    class="w-full rounded-xl border border-slate-300 pl-8 pr-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none" />
+                </div>
+                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl cursor-pointer">
+                  <input type="checkbox" id="filter-only-incidents" class="rounded text-amber-600 focus:ring-0" />
+                  <span>Solo incidencias (Flag F/N o con Observaciones)</span>
+                </label>
+              </div>
+              <div class="flex items-center gap-2 text-xs text-slate-600">
+                <span id="records-page-info" class="font-mono">Página 1 de 1</span>
+                <button type="button" id="btn-prev-page" class="px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-100 disabled:opacity-40 cursor-pointer">Anterior</button>
+                <button type="button" id="btn-next-page" class="px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-100 disabled:opacity-40 cursor-pointer">Siguiente</button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 bg-slate-50">
+                    <th class="py-2.5 px-3 font-semibold">Fecha / Hora</th>
+                    <th class="py-2.5 px-3 font-semibold">Sensor</th>
+                    <th class="py-2.5 px-3 font-semibold">Descripción</th>
+                    <th class="py-2.5 px-3 font-semibold text-right">Lectura</th>
+                    <th class="py-2.5 px-3 font-semibold text-right">Medida</th>
+                    <th class="py-2.5 px-3 font-semibold text-center">Flag</th>
+                    <th class="py-2.5 px-3 font-semibold text-center">Manip.</th>
+                    <th class="py-2.5 px-3 font-semibold">Observaciones</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-records" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="tab-panel-catalog" class="hidden p-4 space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div class="relative w-72">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5"></i>
+                <input id="catalog-search" type="text" placeholder="Buscar en catálogo de sensores..."
+                  class="w-full rounded-xl border border-slate-300 pl-8 pr-3 py-1.5 text-xs focus:border-sky-500 focus:outline-none" />
+              </div>
+              <span class="text-xs text-slate-500">Bloque 1 extraído del informe</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 bg-slate-50">
+                    <th class="py-2.5 px-3 font-semibold">Nombre Sensor</th>
+                    <th class="py-2.5 px-3 font-semibold">Descripción</th>
+                    <th class="py-2.5 px-3 font-semibold">Sistema</th>
+                    <th class="py-2.5 px-3 font-semibold">Presa / Río</th>
+                    <th class="py-2.5 px-3 font-semibold font-mono">Fecha Mínima</th>
+                    <th class="py-2.5 px-3 font-semibold font-mono">Fecha Máxima</th>
+                    <th class="py-2.5 px-3 font-semibold text-right">Registros</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-catalog" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * SISTEMA GENÉRICO DE AUSCULTACIÓN DE PRESAS (OFITECO / CHG / XLSX / CSV)
+     * Versión auditada: XSS-safe, persistencia JSON íntegra, exportación CSV
+     * completa en memoria, pre-agregación de flags y debouncing de renderizado.
+     * ============================================================================
+     */
+
+    const SERIES_COLORS = [
+      '#0284c7', '#0d9488', '#d97706', '#7c3aed',
+      '#e11d48', '#2563eb', '#059669', '#ea580c'
+    ];
+
+    const LEFT_AXIS_SLOTS = [
+      { id: 'y', label: 'Y1' },
+      { id: 'y_left_2', label: 'Y2' },
+      { id: 'y_left_3', label: 'Y3' },
+      { id: 'y_left_4', label: 'Y4' }
+    ];
+
+    const CAMPAIGN_COLORS = [
+      '#e11d48', '#2563eb', '#16a34a', '#f59e0b', '#c026d3',
+      '#06b6d4', '#65a30d', '#7f1d1d', '#1e1b4b', '#dc2626',
+      '#0284c7', '#22c55e', '#ea580c', '#9333ea', '#0d9488',
+      '#4f46e5', '#be123c', '#0369a1', '#b45309', '#3f6212'
+    ];
+
+    function getDefaultLeftScalesBounds() {
+      return {
+        y: { min: null, max: null },
+        y_left_2: { min: null, max: null },
+        y_left_3: { min: null, max: null },
+        y_left_4: { min: null, max: null }
+      };
+    }
+
+    const appState = {
+      metadata: {
+        fechaInforme: '—',
+        presa: 'Presa sin identificar',
+        cuenca: '—',
+        rio: '—',
+        formato: '—',
+        nombreArchivo: ''
+      },
+      catalog: [],
+      catalogMap: new Map(),
+      records: [],
+      recordsBySensor: new Map(),
+      // Pre-agregación para evitar recorridos O(N) en cada cambio de filtro
+      qualityBySystem: new Map(), // Map<sistema, { M, N, F, total, incidents }>
+      selectedSystem: '__ALL__',
+      selectedSensors: new Set(),
+      referenceSensor: '__NONE__',
+      dateStart: '',
+      dateEnd: '',
+      magnitude: 'medida',
+      flags: { M: true, N: false, F: false },
+      filterOutliers: false,
+      showPointMarkers: false,
+      legendMode: 'both',
+      customColors: Object.create(null),
+      sensorLeftAxis: Object.create(null),
+      leftScalesBounds: getDefaultLeftScalesBounds(),
+      yRightMin: null,
+      yRightMax: null,
+      maxGapDays: null,
+      chartObservations: '',
+      loadedConfigFileName: '',
+      loadedConfigFileHandle: null,
+      campaignLegendMode: 'description',
+      campaignReverseX: false,
+      campaignShowMarkers: false,
+      campaignObservations: '',
+      scatterToleranceDays: 1,
+      campaignColors: Object.create(null),
+      hiddenCampaigns: new Set(),
+      _campaignControlsSig: '',
+      _lastCampaigns: [],
+      activeTab: 'stats',
+      recordsPage: 1,
+      recordsPageSize: 50,
+      _seriesCache: new Map(),
+      _dataVersion: 0,
+      _qualityCacheKey: '',
+      _qualityCacheVal: null,
+      _statsCacheKey: '',
+      _statsCacheVal: null,
+      _selectedIndex: new Map(),
+      _uploadSeq: 0,
+      charts: {
+        timeseries: null,
+        campaign: null,
+        scatter: null,
+        quality: null
+      }
+    };
+
+    /**
+     * Escapa caracteres HTML peligrosos para prevenir inyección XSS al usar innerHTML
+     */
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Utilidad debounce para evitar re-renderizados costosos durante arrastres o tecleo continuo
+     */
+    function debounce(fn, wait = 180) {
+      let timer = null;
+      return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), wait);
+      };
+    }
+
+    const debouncedRefresh = debounce(() => refreshDashboard(), 180);
+
+    /**
+     * Evalúa si un texto coincide con una consulta de búsqueda que admite
+     * comodines (? = un carácter cualquiera, * = cualquier secuencia de caracteres).
+     * Insensible a mayúsculas/minúsculas. Colapsa múltiples '*' consecutivos.
+     */
+    function matchesWildcardQuery(text, query) {
+      const q = String(query || '').trim().toLowerCase().replace(/\*+/g, '*');
+      if (!q) return true;
+      const target = String(text || '').toLowerCase();
+
+      // Si no hay comodines, búsqueda por subcadena estándar
+      if (!q.includes('*') && !q.includes('?')) {
+        return target.includes(q);
+      }
+
+      // Escapar caracteres especiales de RegExp excepto ? y *
+      const escaped = q.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+      // Con comodines, coincidencia del código completo; solo un * inicial/final
+      // abre ese extremo (aclaración de Julio, 18-dic-2026).
+      const regexPattern = '^' + escaped
+        .replace(/\*/g, '.*')
+        .replace(/\?/g, '.') + '$';
+      try {
+        const regex = new RegExp(regexPattern, 'i');
+        return regex.test(target);
+      } catch {
+        return target.includes(q);
+      }
+    }
+
+    /**
+     * Valida que un color tenga formato hexadecimal #rrggbb para evitar inyección CSS
+     */
+    function sanitizeHexColor(color, fallback = '#0284c7') {
+      const s = String(color || '').trim();
+      return /^#[0-9a-fA-F]{6}$/.test(s) ? s : fallback;
+    }
+
+    function formatSensorLegendLabel(sensorCode, modeOverride = null) {
+      const cat = appState.catalogMap.get(sensorCode);
+      const desc = cat && cat.description ? cat.description : sensorCode;
+      const mode = modeOverride || appState.legendMode;
+      if (mode === 'code') return sensorCode;
+      if (mode === 'description') return desc;
+      return `${sensorCode} · ${desc}`;
+    }
+
+    function isTopographySubsystem(systemName) {
+      if (!systemName || systemName === '__ALL__') return false;
+      const n = String(systemName).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      if (n.includes('pendulo')) return false;
+      return n.includes('movimientos horizontales') || n.includes('movimientos verticales');
+    }
+
+    function getSensorColor(sensorCode, fallbackIndex = 0) {
+      if (appState.customColors && appState.customColors[sensorCode]) {
+        return sanitizeHexColor(appState.customColors[sensorCode], '#0284c7');
+      }
+      if (sensorCode === appState.referenceSensor) {
+        return '#94a3b8';
+      }
+      const idxInSelected = appState._selectedIndex && appState._selectedIndex.has(sensorCode)
+        ? appState._selectedIndex.get(sensorCode) : -1;
+      const idx = idxInSelected !== -1 ? idxInSelected : fallbackIndex;
+      return SERIES_COLORS[Math.abs(idx) % SERIES_COLORS.length];
+    }
+
+    function hexToRgba(hex, alpha = 1) {
+      const clean = String(hex || '#0284c7').replace('#', '');
+      if (clean.length !== 6) return `rgba(2, 132, 199, ${alpha})`;
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Si el CDN de iconos falla, la app debe seguir siendo usable.
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        try { lucide.createIcons(); } catch (e) { console.warn('Lucide no disponible:', e); }
+      }
+      bindEvents();
+    });
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-slate-900 border-slate-700 text-white',
+        success: 'bg-emerald-900 border-emerald-700 text-emerald-50',
+        warning: 'bg-amber-900 border-amber-700 text-amber-50',
+        error: 'bg-rose-900 border-rose-700 text-rose-50'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto border px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2.5 transition-all duration-300 ${colors[type] || colors.info}`;
+      const span = document.createElement('span');
+      span.textContent = String(message ?? '');
+      el.appendChild(span);
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 4200);
+    }
+
+    function setLoading(visible, title = '', subtitle = '', progress = 30) {
+      const overlay = document.getElementById('loading-overlay');
+      if (!visible) {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+        return;
+      }
+      document.getElementById('loading-title').textContent = title;
+      document.getElementById('loading-subtitle').textContent = subtitle;
+      document.getElementById('loading-bar').style.width = `${progress}%`;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    /**
+     * ============================================================================
+     * 1. PARSER MULTI-FORMATO (XML SPREADSHEET 2003 DE OFITECO + SHEETJS)
+     * ============================================================================
+     */
+
+    const XML_ENTITY_MAP = {
+      '&amp;': '&',
+      '&lt;': '<',
+      '&gt;': '>',
+      '&quot;': '"',
+      '&apos;': "'",
+      '&#39;': "'",
+      '&nbsp;': ' '
+    };
+    function decodeEntities(str) {
+      if (!str || typeof str !== 'string') return str || '';
+      if (!str.includes('&')) return str.trim();
+      return str
+        .replace(/&(amp|lt|gt|quot|apos|nbsp|#39);/gi, (m) => XML_ENTITY_MAP[m.toLowerCase()] || m)
+        .replace(/&#(\d+);/g, (_, dec) => {
+          const code = parseInt(dec, 10);
+          return (code >= 0 && code <= 0x10FFFF && !(code >= 0xD800 && code <= 0xDFFF)) ? String.fromCodePoint(code) : '';
+        })
+        .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => {
+          const code = parseInt(hex, 16);
+          return (code >= 0 && code <= 0x10FFFF && !(code >= 0xD800 && code <= 0xDFFF)) ? String.fromCodePoint(code) : '';
+        })
+        .trim();
+    }
+
+    function makeLocalDateChecked(year, month, day, hour = 0, minute = 0, second = 0) {
+      if (![year, month, day, hour, minute, second].every(Number.isInteger)) return null;
+      if (year < 1900 || year > 2200 || month < 1 || month > 12 || day < 1 || day > 31 ||
+          hour < 0 || hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 59) return null;
+      const d = new Date(year, month - 1, day, hour, minute, second);
+      // Rechaza desbordes silenciosos tipo 31/02 -> 03/03.
+      if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day ||
+          d.getHours() !== hour || d.getMinutes() !== minute || d.getSeconds() !== second) return null;
+      return d;
+    }
+
+    function parseFlexibleDate(raw) {
+      if (raw === null || raw === undefined || raw === '') return null;
+      if (raw instanceof Date && !isNaN(raw)) return raw;
+      if (typeof raw === 'number') {
+        if (!isFinite(raw) || raw < 20000 || raw > 200000) return null;
+        const utcDays = Math.floor(raw - 25569);
+        const utcValue = utcDays * 86400;
+        const dateInfo = new Date(utcValue * 1000);
+        const fractionalDay = raw - Math.floor(raw) + 0.0000001;
+        let totalSeconds = Math.floor(86400 * fractionalDay);
+        const seconds = totalSeconds % 60;
+        totalSeconds -= seconds;
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor(totalSeconds / 60) % 60;
+        return new Date(dateInfo.getUTCFullYear(), dateInfo.getUTCMonth(), dateInfo.getUTCDate(), hours, minutes, seconds);
+      }
+      const s = String(raw).trim();
+      if (!s) return null;
+
+      const euMatch = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
+if(euMatch) {
+        let year = parseInt(euMatch[3], 10);
+        if (year < 100) year += 2000;
+        return makeLocalDateChecked(year, parseInt(euMatch[2], 10), parseInt(euMatch[1], 10),
+          euMatch[4] ? parseInt(euMatch[4], 10) : 0,
+          euMatch[5] ? parseInt(euMatch[5], 10) : 0,
+          euMatch[6] ? parseInt(euMatch[6], 10) : 0);
+      }
+
+      const isoMatch = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})(?:[T\s](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
+      if (isoMatch) {
+        return makeLocalDateChecked(parseInt(isoMatch[1], 10), parseInt(isoMatch[2], 10), parseInt(isoMatch[3], 10),
+          isoMatch[4] ? parseInt(isoMatch[4], 10) : 0,
+          isoMatch[5] ? parseInt(isoMatch[5], 10) : 0,
+          isoMatch[6] ? parseInt(isoMatch[6], 10) : 0);
+      }
+
+      const fallback = new Date(s);
+      return isNaN(fallback.getTime()) ? null : fallback;
+    }
+
+    function formatDateES(date, includeTime = false) {
+      if (!date || !(date instanceof Date) || isNaN(date)) return '—';
+      const dd = String(date.getDate()).padStart(2, '0');
+      const mm = String(date.getMonth() + 1).padStart(2, '0');
+      const yyyy = date.getFullYear();
+      if (!includeTime) return `${dd}/${mm}/${yyyy}`;
+      const hh = String(date.getHours()).padStart(2, '0');
+      const mi = String(date.getMinutes()).padStart(2, '0');
+      return `${dd}/${mm}/${yyyy} ${hh}:${mi}`;
+    }
+
+    function formatDateISO(date) {
+      if (!date || !(date instanceof Date) || isNaN(date)) return '';
+      const dd = String(date.getDate()).padStart(2, '0');
+      const mm = String(date.getMonth() + 1).padStart(2, '0');
+      const yyyy = date.getFullYear();
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function parseNumericValue(val) {
+      if (val === null || val === undefined || val === '') return null;
+      if (typeof val === 'number') return isFinite(val) ? val : null;
+      const cleaned = String(val).trim().replace(/\s+/g, '');
+      if (!cleaned) return null;
+      let normalized = cleaned;
+      if (cleaned.includes(',') && cleaned.includes('.')) {
+        if (cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')) {
+          normalized = cleaned.replace(/\./g, '').replace(',', '.');
+        } else {
+          normalized = cleaned.replace(/,/g, '');
+        }
+      } else if (cleaned.includes(',')) {
+        normalized = cleaned.replace(',', '.');
+      }
+      if (!/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(normalized)) return null;
+      const num = Number(normalized);
+      return isFinite(num) ? num : null;
+    }
+
+    const MAX_SPREADSHEET_ROWS = 2000000;
+    const MAX_SPREADSHEET_COLS = 512;
+    function parseSpreadsheetML(xmlText) {
+      // Eliminar comentarios XML para evitar falsos positivos con etiquetas <Row> o <Cell> comentadas
+      const cleanXml = xmlText.replace(/<!--[\s\S]*?-->/g, '');
+      const rows = [];
+      const rowRegex = /<Row\b[^>]*>([\s\S]*?)<\/Row>/gi;
+      const cellRegex = /<Cell\b([^>]*)(?:\/>|>([\s\S]*?)<\/Cell>)/gi;
+      const indexAttrRegex = /ss:Index\s*=\s*["'](\d+)["']/i;
+      const dataRegex = /<Data\b[^>]*>([\s\S]*?)<\/Data>/i;
+
+      let rowMatch;
+      while ((rowMatch = rowRegex.exec(cleanXml)) !== null) {
+        if (rows.length >= MAX_SPREADSHEET_ROWS) throw new Error('El XML supera el máximo de filas admitido.');
+        const rowContent = rowMatch[1];
+        const rowArr = [];
+        let colIndex = 0;
+
+        cellRegex.lastIndex = 0;
+        let cellMatch;
+        while ((cellMatch = cellRegex.exec(rowContent)) !== null) {
+          const attrs = cellMatch[1] || '';
+          const inner = cellMatch[2] || '';
+
+          const idxMatch = indexAttrRegex.exec(attrs);
+          if (idxMatch) {
+            colIndex = parseInt(idxMatch[1], 10) - 1;
+          }
+          if (!Number.isInteger(colIndex) || colIndex < 0 || colIndex >= MAX_SPREADSHEET_COLS) continue;
+
+          const dataMatch = dataRegex.exec(inner);
+          const rawVal = dataMatch ? decodeEntities(dataMatch[1]) : '';
+          rowArr[colIndex] = rawVal;
+          colIndex++;
+        }
+        rows.push(rowArr);
+      }
+      return rows;
+    }
+
+    const MAX_DATA_FILE_BYTES = 200 * 1024 * 1024;
+    async function handleFileUpload(file) {
+      if (!file) return;
+      if (file.size > MAX_DATA_FILE_BYTES) {
+        showToast('Archivo demasiado grande (máximo 200 MB).', 'error');
+        return;
+      }
+      const uploadSeq = ++appState._uploadSeq;
+      setLoading(true, `Leyendo "${file.name}"...`, `Tamaño: ${(file.size / (1024 * 1024)).toFixed(2)} MB`, 20);
+      await new Promise(r => setTimeout(r, 40));
+      if (uploadSeq !== appState._uploadSeq) return; // una carga más reciente manda
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const headerBytes = new Uint8Array(buffer.slice(0, 1024));
+        const headerText = new TextDecoder('utf-8', { fatal: false }).decode(headerBytes).trim();
+
+        let matrix = [];
+        let detectedFormat = 'Excel / SheetJS';
+
+        if (
+          headerText.startsWith('<?xml') ||
+          headerText.includes('urn:schemas-microsoft-com:office:spreadsheet') ||
+          headerText.includes('<Workbook')
+        ) {
+          setLoading(true, 'Decodificando XML Spreadsheet 2003...', 'Extrayendo celdas y respetando índices dispersos (ss:Index)', 45);
+          await new Promise(r => setTimeout(r, 30));
+
+          const encodingMatch = headerText.match(/encoding=["']([^"']+)["']/i);
+          const encoding = encodingMatch ? encodingMatch[1] : 'utf-8';
+          let fullText;
+          try {
+            fullText = new TextDecoder(encoding).decode(buffer);
+          } catch {
+            fullText = new TextDecoder('utf-8').decode(buffer);
+          }
+
+          matrix = parseSpreadsheetML(fullText);
+          detectedFormat = 'XML Spreadsheet 2003 (Ofiteco)';
+        } else {
+          setLoading(true, 'Procesando libro tabular con SheetJS...', 'Convirtiendo hojas de cálculo a matriz estructurada', 45);
+          await new Promise(r => setTimeout(r, 30));
+
+          if (typeof XLSX === 'undefined') throw new Error('La librería de Excel (SheetJS) no se ha cargado; revisa la conexión.');
+          const workbook = XLSX.read(buffer, { type: 'array', cellDates: false });
+          const targetSheetName =
+            workbook.SheetNames.find(n => n.toLowerCase().includes('hist')) ||
+            workbook.SheetNames[0];
+          const sheet = workbook.Sheets[targetSheetName];
+          matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+          detectedFormat = file.name.toLowerCase().endsWith('.csv')
+            ? 'CSV Tabular'
+            : `Libro Excel (${targetSheetName})`;
+        }
+
+        setLoading(true, 'Estructurando catálogo y series temporales...', 'Indexando sensores, flags e incidencias', 75);
+        await new Promise(r => setTimeout(r, 30));
+
+        if (uploadSeq !== appState._uploadSeq) return;
+        ingestMatrixData(matrix, detectedFormat, file.name);
+        setLoading(false);
+        showToast(`Archivo cargado: ${appState.catalog.length} sensores y ${appState.records.length.toLocaleString('es-ES')} registros.`, 'success');
+      } catch (err) {
+        console.error(err);
+        setLoading(false);
+        showToast(`Error al procesar el archivo: ${err.message}`, 'error');
+      }
+    }
+
+    function ingestMatrixData(matrix, formatLabel, fileName) {
+      if (!matrix || matrix.length < 3) {
+        throw new Error('El archivo no contiene suficientes filas para extraer datos.');
+      }
+
+      const norm = (v) => String(v || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+      let fechaInforme = '—';
+      let catalogHeaderIdx = -1;
+      let dataHeaderIdx = -1;
+
+      for (let i = 0; i < matrix.length; i++) {
+        const row = matrix[i] || [];
+        const normRow = row.map(norm);
+
+        if (i < 10) {
+          const fIdx = normRow.findIndex(c => c.includes('fecha del informe') || c.includes('fecha informe'));
+          if (fIdx !== -1 && row[fIdx + 1]) {
+            fechaInforme = String(row[fIdx + 1]).trim();
+          }
+        }
+
+        if (
+          catalogHeaderIdx === -1 &&
+          normRow.some(c => c === 'nombre sensor' || c === 'sensor' || c === 'codigo') &&
+          normRow.some(c => c === 'sistema' || c === 'descripcion')
+        ) {
+          catalogHeaderIdx = i;
+          continue;
+        }
+
+        if (
+          dataHeaderIdx === -1 &&
+          normRow.includes('fecha') &&
+          normRow.includes('sensor') &&
+          (normRow.includes('medida') || normRow.includes('lectura'))
+        ) {
+          dataHeaderIdx = i;
+          break;
+        }
+      }
+
+      if (dataHeaderIdx === -1) {
+        throw new Error('No se encontró la cabecera de datos (columnas Fecha, Sensor, Lectura, Medida).');
+      }
+
+      const catalog = [];
+      const catalogMap = new Map();
+
+      if (catalogHeaderIdx !== -1 && catalogHeaderIdx < dataHeaderIdx) {
+        const catHeaders = (matrix[catalogHeaderIdx] || []).map(norm);
+        const colIdx = {
+          nombre: catHeaders.findIndex(c => c.includes('nombre') || c === 'sensor' || c === 'codigo'),
+          desc: catHeaders.findIndex(c => c.includes('descrip')),
+          cuenca: catHeaders.findIndex(c => c.includes('cuenca')),
+          rio: catHeaders.findIndex(c => c === 'rio'),
+          presa: catHeaders.findIndex(c => c.includes('presa')),
+          sistema: catHeaders.findIndex(c => c.includes('sistema')),
+          fMin: catHeaders.findIndex(c => c.includes('minima') || c.includes('inicio')),
+          fMax: catHeaders.findIndex(c => c.includes('maxima') || c.includes('fin'))
+        };
+
+        for (let i = catalogHeaderIdx + 1; i < dataHeaderIdx; i++) {
+          const r = matrix[i];
+          if (!r || !r[colIdx.nombre]) continue;
+          const code = String(r[colIdx.nombre]).trim();
+          if (!code || norm(code) === 'nombre sensor' || catalogMap.has(code)) continue;
+
+          const item = {
+            code,
+            description: colIdx.desc !== -1 ? String(r[colIdx.desc] || code).trim() : code,
+            cuenca: colIdx.cuenca !== -1 ? String(r[colIdx.cuenca] || '').trim() : '',
+            rio: colIdx.rio !== -1 ? String(r[colIdx.rio] || '').trim() : '',
+            presa: colIdx.presa !== -1 ? String(r[colIdx.presa] || '').trim() : '',
+            sistema: colIdx.sistema !== -1 ? String(r[colIdx.sistema] || 'Sin clasificar').trim() : 'General',
+            fechaMin: colIdx.fMin !== -1 ? String(r[colIdx.fMin] || '').trim() : '',
+            fechaMax: colIdx.fMax !== -1 ? String(r[colIdx.fMax] || '').trim() : '',
+            unitMedida: '',
+            unitLectura: '',
+            count: 0
+          };
+          catalog.push(item);
+          catalogMap.set(code, item);
+        }
+      }
+
+      const dataHeaders = (matrix[dataHeaderIdx] || []).map(norm);
+      const dCol = {
+        fecha: dataHeaders.indexOf('fecha'),
+        sensor: dataHeaders.indexOf('sensor'),
+        lectura: dataHeaders.findIndex(c => c === 'lectura'),
+        uLectura: dataHeaders.findIndex(c => c.includes('unidades de lectura') || c.includes('unidad lectura')),
+        medida: dataHeaders.findIndex(c => c === 'medida'),
+        uMedida: dataHeaders.findIndex(c => c.includes('unidades de medida') || c.includes('unidad medida')),
+        flag: dataHeaders.findIndex(c => c === 'flag'),
+        flagManip: dataHeaders.findIndex(c => c.includes('manip')),
+        obs: dataHeaders.findIndex(c => c.includes('observ'))
+      };
+
+      const records = [];
+      const recordsBySensor = new Map();
+      const qualityBySystem = new Map();
+      let minTimestamp = Infinity;
+      let maxTimestamp = -Infinity;
+
+      for (let i = dataHeaderIdx + 1; i < matrix.length; i++) {
+        const r = matrix[i];
+        if (!r || r.length === 0) continue;
+
+        const sensorCode = r[dCol.sensor] ? String(r[dCol.sensor]).trim() : '';
+        if (!sensorCode) continue;
+
+        const dateObj = parseFlexibleDate(r[dCol.fecha]);
+        if (!dateObj) continue;
+
+        const ts = dateObj.getTime();
+        if (ts < minTimestamp) minTimestamp = ts;
+        if (ts > maxTimestamp) maxTimestamp = ts;
+
+        const lectura = dCol.lectura !== -1 ? parseNumericValue(r[dCol.lectura]) : null;
+        const medida = dCol.medida !== -1 ? parseNumericValue(r[dCol.medida]) : null;
+        const uLectura = dCol.uLectura !== -1 ? String(r[dCol.uLectura] || '').trim() : '';
+        const uMedida = dCol.uMedida !== -1 ? String(r[dCol.uMedida] || '').trim() : '';
+        const flag = dCol.flag !== -1 ? String(r[dCol.flag] || 'M').trim().toUpperCase() : 'M';
+        const flagManip = dCol.flagManip !== -1 ? String(r[dCol.flagManip] || 'NC').trim().toUpperCase() : 'NC';
+        const obs = dCol.obs !== -1 ? String(r[dCol.obs] || '').trim() : '';
+
+        if (!catalogMap.has(sensorCode)) {
+          const autoItem = {
+            code: sensorCode,
+            description: sensorCode,
+            cuenca: '',
+            rio: '',
+            presa: '',
+            sistema: 'General',
+            fechaMin: '',
+            fechaMax: '',
+            unitMedida: uMedida,
+            unitLectura: uLectura,
+            count: 0
+          };
+          catalog.push(autoItem);
+          catalogMap.set(sensorCode, autoItem);
+        }
+
+        const catEntry = catalogMap.get(sensorCode);
+        catEntry.count++;
+        if (uMedida && !catEntry.unitMedida) catEntry.unitMedida = uMedida;
+        if (uLectura && !catEntry.unitLectura) catEntry.unitLectura = uLectura;
+
+        const normalizedFlag = flag || 'M';
+        if (!qualityBySystem.has(catEntry.sistema)) {
+          qualityBySystem.set(catEntry.sistema, { M: 0, N: 0, F: 0, total: 0, incidents: 0 });
+        }
+        const qStat = qualityBySystem.get(catEntry.sistema);
+        qStat.total++;
+        if (normalizedFlag === 'N') qStat.N++;
+        else if (normalizedFlag === 'F') qStat.F++;
+        else qStat.M++;
+
+        if (obs || normalizedFlag === 'F' || normalizedFlag === 'N') {
+          qStat.incidents++;
+        }
+
+        const rec = {
+          id: records.length,
+          date: dateObj,
+          ts,
+          dateStr: formatDateES(dateObj, true),
+          dayKey: formatDateISO(dateObj),
+          sensor: sensorCode,
+          lectura,
+          uLectura,
+          medida,
+          uMedida,
+          flag: normalizedFlag,
+          flagManip: flagManip || 'NC',
+          obs
+        };
+
+        records.push(rec);
+        if (!recordsBySensor.has(sensorCode)) {
+          recordsBySensor.set(sensorCode, []);
+        }
+        recordsBySensor.get(sensorCode).push(rec);
+      }
+
+      if (records.length === 0) {
+        throw new Error('No se pudieron extraer registros temporales válidos del archivo.');
+      }
+
+      for (const [, list] of recordsBySensor) {
+        list.sort((a, b) => a.ts - b.ts);
+      }
+      records.sort((a, b) => a.ts - b.ts || a.sensor.localeCompare(b.sensor));
+
+      const sampleCat = catalog.find(c => c.presa) || catalog[0] || {};
+      appState.metadata = {
+        fechaInforme,
+        presa: sampleCat.presa || fileName.replace(/\.[^/.]+$/, ''),
+        cuenca: sampleCat.cuenca || 'No especificada',
+        rio: sampleCat.rio || 'No especificado',
+        formato: formatLabel,
+        nombreArchivo: fileName
+      };
+
+      appState.catalog = catalog;
+      appState.catalogMap = catalogMap;
+      appState.records = records;
+      appState.recordsBySensor = recordsBySensor;
+      appState.qualityBySystem = qualityBySystem;
+
+      const minDate = new Date(minTimestamp);
+      const maxDate = new Date(maxTimestamp);
+      appState.dateStart = formatDateISO(minDate);
+      appState.dateEnd = formatDateISO(maxDate);
+
+      appState._dataVersion++;
+      appState._qualityCacheKey = ''; appState._statsCacheKey = '';
+      if (appState._seriesCache) appState._seriesCache.clear();
+      _tableRecordsCacheKey = '';
+      _tableRecordsCacheVal = [];
+      // Reiniciar estado de vista y personalización para el nuevo archivo
+      resetViewStateOnNewFile();
+      initializeDashboardUI(minDate, maxDate);
+    }
+
+    function resetViewStateOnNewFile() {
+      appState.customColors = Object.create(null);
+      appState.sensorLeftAxis = Object.create(null);
+      appState.leftScalesBounds = getDefaultLeftScalesBounds();
+      appState.yRightMin = null;
+      appState.yRightMax = null;
+      appState.maxGapDays = null;
+      appState.chartObservations = '';
+      appState.campaignObservations = '';
+      appState.scatterToleranceDays = 1;
+      appState.campaignColors = Object.create(null);
+      appState.hiddenCampaigns = new Set();
+      appState._campaignControlsSig = '';
+      appState.loadedConfigFileName = '';
+      appState.loadedConfigFileHandle = null;
+      appState.filterOutliers = false;
+      appState.flags = { M: true, N: false, F: false };
+      appState.magnitude = 'medida';
+      appState.legendMode = 'both';
+      appState.showPointMarkers = false;
+      appState.campaignLegendMode = 'description';
+      appState.campaignReverseX = false;
+      appState.campaignShowMarkers = false;
+      appState.recordsPage = 1;
+      if (appState._seriesCache) appState._seriesCache.clear();
+
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      const setChk = (id, c) => { const el = document.getElementById(id); if (el) el.checked = c; };
+
+      setVal('y-right-min', '');
+      setVal('y-right-max', '');
+      setVal('max-gap-days', '');
+      setVal('scatter-tolerance-days', '1');
+      setVal('chart-observations', '');
+      setVal('campaign-observations', '');
+      setVal('sensor-search', '');
+      setVal('records-search', '');
+      setVal('catalog-search', '');
+      setChk('toggle-outliers', false);
+      setChk('toggle-point-markers', false);
+      setChk('toggle-campaign-reverse-x', false);
+      setChk('toggle-campaign-markers', false);
+      setChk('filter-only-incidents', false);
+      setChk('flag-M', true);
+      setChk('flag-N', false);
+      setChk('flag-F', false);
+
+      // Restaurar botones de Magnitud
+      updateMagnitudeButtons('medida');
+
+      // Restaurar botones de Leyenda principal y Por Campaña
+      updateLegendModeButtons('.legend-mode-btn', 'legendMode', 'both', 'text-sky-700');
+      updateLegendModeButtons('.campaign-legend-mode-btn', 'campaignLegendMode', 'description', 'text-violet-700');
+
+      // Restaurar preset de fecha a "Todo"
+      syncDatePresetButtons('all');
+
+      setLoadedConfigBadge('');
+    }
+
+    function setLoadedConfigBadge(fileName) {
+      ['badge-loaded-config-main', 'badge-loaded-config-campaign'].forEach(id => {
+        const badge = document.getElementById(id);
+        if (!badge) return;
+        if (fileName) {
+          badge.textContent = `Config: ${fileName}`;
+          badge.classList.remove('hidden');
+        } else {
+          badge.textContent = '';
+          badge.classList.add('hidden');
+        }
+      });
+    }
+
+    function updateMagnitudeButtons(activeMag) {
+      const btnMed = document.getElementById('btn-mag-medida');
+      const btnLec = document.getElementById('btn-mag-lectura');
+      if (!btnMed || !btnLec) return;
+      const activeCls = 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-sky-700 shadow-sm transition cursor-pointer';
+      const inactiveCls = 'py-1.5 px-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      btnMed.className = activeMag === 'medida' ? activeCls : inactiveCls;
+      btnLec.className = activeMag === 'lectura' ? activeCls : inactiveCls;
+    }
+
+    function updateLegendModeButtons(selector, dataKey, activeMode, activeTextClass) {
+      document.querySelectorAll(selector).forEach(b => {
+        const isActive = b.dataset[dataKey] === activeMode;
+        b.classList.toggle('bg-white', isActive);
+        b.classList.toggle(activeTextClass, isActive);
+        b.classList.toggle('shadow-sm', isActive);
+        b.classList.toggle('font-semibold', isActive);
+        b.classList.toggle('text-slate-600', !isActive);
+        b.classList.toggle('font-medium', !isActive);
+      });
+    }
+
+    function syncDatePresetButtons(activeRange = null) {
+      document.querySelectorAll('.date-preset-btn').forEach(b => {
+        const isActive = activeRange && b.dataset.range === activeRange;
+        b.classList.toggle('bg-sky-600', isActive);
+        b.classList.toggle('text-white', isActive);
+        b.classList.toggle('bg-slate-100', !isActive);
+        b.classList.toggle('text-slate-700', !isActive);
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 2. GENERADOR DE DATOS DEMO REALISTAS (PRESA DE ZUFRE - CÓDIGO E62)
+     * ============================================================================
+     */
+    function loadDemoZufreData() {
+      setLoading(true, 'Generando dataset de demostración (Presa de Zufre E62)...', 'Simulando 5 subsistemas: Variables exteriores, Subpresiones, Filtraciones y Topografía', 50);
+
+      setTimeout(() => {
+        const meta = [
+          ['Fecha del Informe', '10/12/2026 09:07:23'],
+          [],
+          ['Nombre sensor', 'Descripción', 'Cuenca', 'Rio', 'Presa', 'Sistema', 'Fecha mínima', 'Fecha máxima'],
+          ['E062MNE0001', 'Nivel de embalse', 'Guadalquivir', 'Rivera de Huelva', 'ZUFRE', 'Variables exteriores', '01/01/2009', '20/10/2026'],
+          ['E062TPM0001P', 'Precipitación diaria', 'Guadalquivir', 'Rivera de Huelva', 'ZUFRE', 'Variables exteriores', '01/01/2009', '20/10/2026'],
+          ['E062TPM0001T', 'Temperatura media ambiente', 'Guadalquivir', 'Rivera de Huelva', 'ZUFRE', 'Variables exteriores', '27/01/2017', '20/10/2026'],
+          ['E062SUB001PH', 'Piezómetro 001 Perfil A-A (Presión punta)', 'Guadalquivir', 'Rivera de Huelva', 'ZUFRE', 'Subpresiones y Presiones Intersticiales', '15/01/2009', '16/03/2026'],
+          ['E062SUB001CP', 'Piezómetro 001 Perfil A-A (Cota piezométrica)', 'Guadalquivir', 'Rivera de Huelva', 'ZUFRE', 'Subpresiones y Presiones Intersticiales', '15/01/2009', '16/03/2026'],
+          ['E062SUB001RU', 'Piezómetro 001 Perfil A-A (Coeficiente RU)', 'Guadalquivir', 'Rivera de Huelva', 'ZUFRE', 'Subpresiones y Presiones Intersticiales', '15/01/2009', '16/03/2026'],
+          ['E062SUB004CP', 'Piezómetro 004 Perfil B-B (Cota piezométrica)', 'Guadalquivir', 'Rivera de Huelva', 'ZUFRE', 'Subpresiones y Presiones Intersticiales', '15/01/2009', '16/03/2026'],
+          ['E062SUB007CP', 'Piezómetro 007 Perfil C-C (Cota piezométrica)', 'Guadalquivir', 'Rivera de Huelva', 'ZUFRE', 'Subpresiones y Presiones Intersticiales', '15/01/2009', '16/03/2026'],
+          ['E062AFO01', 'Aforador Margen Derecha (MD)', 'Guadalquivir', 'Rivera de Huelva', 'ZUFRE', 'Filtraciones', '15/01/2009', '16/03/2026'],
+          ['E062AFO02', 'Aforador Margen Izquierda (MI)', 'Guadalquivir', 'Rivera de Huelva', 'ZUFRE', 'Filtraciones', '15/01/2009', '16/03/2026'],
+          ['E062AFO03', 'Aforador Margen Derecha Inferior (MDI)', 'Guadalquivir', 'Rivera de Huelva', 'ZUFRE', 'Filtraciones', '15/01/2009', '16/03/2026'],
+          ['E062AFOT', 'Caudal Total de Filtraciones', 'Guadalquivir', 'Rivera de Huelva', 'ZUFRE', 'Filtraciones', '15/01/2009', '16/03/2026'],
+          ['E062MACOLX01', 'Hito Coronación CCN-01 Desplazamiento X', 'Guadalquivir', 'Rivera de Huelva', 'ZUFRE', 'Movimientos horizontales', '12/12/2019', '28/04/2026'],
+          ['E062MACOLY01', 'Hito Coronación CCN-01 Desplazamiento Y', 'Guadalquivir', 'Rivera de Huelva', 'ZUFRE', 'Movimientos horizontales', '12/12/2019', '28/04/2026'],
+          ['E062MACOLX07', 'Hito Coronación CCN-07 Central Desp. X', 'Guadalquivir', 'Rivera de Huelva', 'ZUFRE', 'Movimientos horizontales', '12/12/2019', '28/04/2026'],
+          ['E062MABNC07', 'Nivelación Coronación BNC07 Central', 'Guadalquivir', 'Rivera de Huelva', 'ZUFRE', 'Movimientos verticales', '12/12/2019', '28/04/2026'],
+          ['Fecha', 'Sensor', 'Lectura', 'Unidades de Lectura', 'Medida', 'Unidades de Medida', 'Flag', 'Flag Manipulación', 'Observaciones']
+        ];
+
+        const start = new Date(2016, 0, 15, 8, 0, 0);
+        const end = new Date(2026, 2, 16, 8, 0, 0);
+        let step = 0;
+
+        for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 14)) {
+          step++;
+          const dateStr = formatDateES(d, true);
+          const yearFrac = (d.getMonth() + d.getDate() / 30) / 12;
+          const seasonal = Math.sin(yearFrac * 2 * Math.PI - 0.8);
+          const multiYear = Math.sin(step * 0.045) * 4.5;
+
+          const embalse = +(243.5 + seasonal * 7.8 + multiYear).toFixed(2);
+          const lluvia = seasonal > 0.3 && step % 3 === 0 ? +(12 + Math.abs(seasonal) * 28).toFixed(1) : 0;
+          const temp = +(18.5 - seasonal * 8.2 + (Math.random() - 0.5) * 1.5).toFixed(1);
+
+          meta.push([dateStr, 'E062MNE0001', embalse, 'm.s.n.m.', embalse, 'm.s.n.m.', 'M', 'NC', '']);
+          meta.push([dateStr, 'E062TPM0001P', lluvia, 'l/m2', lluvia, 'l/m2', 'M', 'NC', '']);
+          if (d >= new Date(2017, 0, 27)) {
+            meta.push([dateStr, 'E062TPM0001T', temp, 'ºC', temp, 'ºC', 'M', 'NC', '']);
+          }
+
+          const isCovid = d.getFullYear() === 2020 && (d.getMonth() === 2 || d.getMonth() === 3);
+          const isNoLight = d.getFullYear() === 2023 && d.getMonth() === 7 && step % 2 === 0;
+
+          if (isCovid) {
+            meta.push([dateStr, 'E062SUB001CP', '', 'm.s.n.m.', '', 'm.s.n.m.', 'N', 'NC', 'Interrupción campaña por confinamiento COVID-19']);
+            meta.push([dateStr, 'E062AFOT', '', 'l/min', '', 'l/min', 'N', 'NC', 'Interrupción campaña por confinamiento COVID-19']);
+            continue;
+          }
+
+          const cargaH = Math.max(0, embalse - 210);
+          const presBar = +(cargaH * 0.042 + (Math.random() - 0.5) * 0.05).toFixed(3);
+          const presMca = +(presBar * 10.197).toFixed(2);
+          const cotaP1 = +(210 + presMca).toFixed(2);
+          const cotaP4 = +(213.5 + cargaH * 0.36 + (Math.random() - 0.5) * 0.3).toFixed(2);
+          const cotaP7 = +(215.2 + cargaH * 0.31 + (Math.random() - 0.5) * 0.25).toFixed(2);
+
+          let ruVal = +(presMca / Math.max(1, cargaH)).toFixed(3);
+          let ruFlag = 'M';
+          let ruObs = '';
+          if (step === 95) {
+            ruVal = 2867.5;
+            ruFlag = 'F';
+            ruObs = 'Pico anómalo de cálculo en gabinete';
+          }
+
+          meta.push([dateStr, 'E062SUB001PH', presBar, 'bar', presMca, 'm.c.a.', 'M', 'NC', '']);
+          meta.push([dateStr, 'E062SUB001CP', presBar, 'bar', cotaP1, 'm.s.n.m.', 'M', 'NC', '']);
+          meta.push([dateStr, 'E062SUB001RU', '', '', ruVal, '%', ruFlag, 'NC', ruObs]);
+          meta.push([dateStr, 'E062SUB004CP', +(presBar * 0.85).toFixed(3), 'bar', cotaP4, 'm.s.n.m.', 'M', 'NC', '']);
+          meta.push([dateStr, 'E062SUB007CP', +(presBar * 0.78).toFixed(3), 'bar', cotaP7, 'm.s.n.m.', 'M', 'NC', '']);
+
+          const q1 = +(Math.max(1.2, Math.pow(Math.max(0, embalse - 228), 1.35) * 0.42 + (Math.random() - 0.5) * 0.4)).toFixed(2);
+          const q2 = +(Math.max(0.8, Math.pow(Math.max(0, embalse - 230), 1.28) * 0.31 + (Math.random() - 0.5) * 0.3)).toFixed(2);
+          const q3 = isNoLight ? null : +(Math.max(0.4, (embalse - 225) * 0.22 + (Math.random() - 0.5) * 0.2)).toFixed(2);
+          const qTot = isNoLight ? null : +(q1 + q2 + q3).toFixed(2);
+
+          meta.push([dateStr, 'E062AFO01', +(q1 / 120).toFixed(4), 'm', q1, 'l/min', 'M', 'NC', '']);
+          meta.push([dateStr, 'E062AFO02', +(q2 / 120).toFixed(4), 'm', q2, 'l/min', 'M', 'NC', '']);
+          if (isNoLight) {
+            meta.push([dateStr, 'E062AFO03', '', 'm', '', 'l/min', 'F', 'NC', 'Falta de iluminación en galería inundable']);
+            meta.push([dateStr, 'E062AFOT', '', 'm', '', 'l/min', 'F', 'NC', 'Sin totalizar por falta de lectura en AFO03']);
+          } else {
+            meta.push([dateStr, 'E062AFO03', +(q3 / 120).toFixed(4), 'm', q3, 'l/min', 'M', 'NC', '']);
+            meta.push([dateStr, 'E062AFOT', '', 'm', qTot, 'l/min', 'M', 'NC', '']);
+          }
+
+          if (d >= new Date(2019, 11, 1) && step % 6 === 0) {
+            const dx01 = +((embalse - 242) * 0.28 - seasonal * 1.4 + (Math.random() - 0.5) * 0.35).toFixed(2);
+            const dy01 = +(seasonal * 0.65 + (Math.random() - 0.5) * 0.25).toFixed(2);
+            const dx07 = +((embalse - 242) * 0.46 - seasonal * 2.1 + (Math.random() - 0.5) * 0.4).toFixed(2);
+            const dz07 = +(seasonal * 1.35 + (Math.random() - 0.5) * 0.3).toFixed(2);
+
+            meta.push([dateStr, 'E062MACOLX01', +(dx01 / 1000).toFixed(5), 'm', dx01, 'mm', 'M', 'NC', '']);
+            meta.push([dateStr, 'E062MACOLY01', +(dy01 / 1000).toFixed(5), 'm', dy01, 'mm', 'M', 'NC', '']);
+            meta.push([dateStr, 'E062MACOLX07', +(dx07 / 1000).toFixed(5), 'm', dx07, 'mm', 'M', 'NC', '']);
+            meta.push([dateStr, 'E062MABNC07', +(dz07 / 1000).toFixed(5), 'm', dz07, 'mm', 'M', 'NC', '']);
+          }
+        }
+
+        ingestMatrixData(meta, 'Demo Simulada XML-XLS (Zufre E62)', 'HistoricosDatosZufre_Demo.xls');
+        setLoading(false);
+        showToast('Datos de demostración de Presa de Zufre (E62) cargados correctamente.', 'success');
+      }, 60);
+    }
+
+    /**
+     * ============================================================================
+     * 3. INICIALIZACIÓN Y GESTIÓN DE INTERFAZ Y FILTROS
+     * ============================================================================
+     */
+
+    function initializeDashboardUI(minDate, maxDate) {
+      document.getElementById('dropzone-section').classList.add('hidden');
+      document.getElementById('dashboard-content').classList.remove('hidden');
+
+      const badgeFormat = document.getElementById('badge-format');
+      badgeFormat.textContent = appState.metadata.formato;
+      badgeFormat.classList.remove('hidden');
+
+      document.getElementById('header-subtitle').textContent =
+        `${appState.metadata.nombreArchivo} · ${appState.records.length.toLocaleString('es-ES')} observaciones`;
+
+      document.getElementById('kpi-presa').textContent = `${appState.metadata.presa} (${appState.metadata.rio})`;
+      document.getElementById('kpi-cuenca').textContent = `Cuenca: ${appState.metadata.cuenca}`;
+      document.getElementById('kpi-fecha-informe').textContent = `Inf: ${appState.metadata.fechaInforme}`;
+      document.getElementById('kpi-rango-global').textContent = `${formatDateES(minDate)} → ${formatDateES(maxDate)}`;
+
+      const startInput = document.getElementById('filter-date-start');
+      const endInput = document.getElementById('filter-date-end');
+      startInput.min = appState.dateStart;
+      startInput.max = appState.dateEnd;
+      startInput.value = appState.dateStart;
+      endInput.min = appState.dateStart;
+      endInput.max = appState.dateEnd;
+      endInput.value = appState.dateEnd;
+
+      const systems = [...new Set(appState.catalog.map(c => c.sistema))].filter(Boolean);
+      const sysSelect = document.getElementById('filter-sistema');
+      sysSelect.innerHTML = `<option value="__ALL__">Todos los subsistemas (${appState.catalog.length})</option>`;
+      systems.forEach(sys => {
+        const count = appState.catalog.filter(c => c.sistema === sys).length;
+        const opt = document.createElement('option');
+        opt.value = sys;
+        opt.textContent = `${sys} (${count})`;
+        sysSelect.appendChild(opt);
+      });
+
+      const refSelect = document.getElementById('ref-sensor-select');
+      refSelect.innerHTML = `<option value="__NONE__">Ninguno</option>`;
+      const extSensors = appState.catalog.filter(c =>
+        c.sistema.toLowerCase().includes('exterior') ||
+        c.code.includes('MNE') ||
+        c.code.includes('TPM')
+      );
+      const otherSensors = appState.catalog.filter(c => !extSensors.includes(c));
+      if (extSensors.length > 0) {
+        const grpExt = document.createElement('optgroup');
+        grpExt.label = 'Variables exteriores / Referencia';
+        extSensors.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s.code;
+          opt.textContent = `${s.description} (${s.code})`;
+          grpExt.appendChild(opt);
+        });
+        refSelect.appendChild(grpExt);
+      }
+      if (otherSensors.length > 0) {
+        const grpAll = document.createElement('optgroup');
+        grpAll.label = 'Otros sensores del catálogo';
+        otherSensors.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s.code;
+          opt.textContent = `${s.description} (${s.code})`;
+          grpAll.appendChild(opt);
+        });
+        refSelect.appendChild(grpAll);
+      }
+
+      const candidateRefs = extSensors.length > 0 ? extSensors : appState.catalog;
+      const defaultRef = candidateRefs.find(s => s.code.includes('MNE') || s.description.toLowerCase().includes('embalse'));
+      if (defaultRef) {
+        appState.referenceSensor = defaultRef.code;
+        refSelect.value = defaultRef.code;
+      } else {
+        appState.referenceSensor = '__NONE__';
+      }
+      syncRefColorInput();
+
+      const preferredSys = systems.find(s => s.toLowerCase().includes('filtrac')) ||
+                           systems.find(s => s.toLowerCase().includes('subpres')) ||
+                           '__ALL__';
+      appState.selectedSystem = preferredSys;
+      sysSelect.value = preferredSys;
+
+      renderSensorChecklist(true);
+      refreshDashboard();
+    }
+
+    function syncRefColorInput() {
+      const refColorInput = document.getElementById('ref-sensor-color');
+      if (!refColorInput) return;
+      if (!appState.referenceSensor || appState.referenceSensor === '__NONE__') {
+        refColorInput.disabled = true;
+        refColorInput.classList.add('opacity-40', 'cursor-not-allowed');
+        refColorInput.value = '#94a3b8';
+      } else {
+        refColorInput.disabled = false;
+        refColorInput.classList.remove('opacity-40', 'cursor-not-allowed');
+        refColorInput.value = getSensorColor(appState.referenceSensor);
+      }
+    }
+
+    function renderSensorChecklist(autoSelectInitial = false) {
+      appState._selectedIndex = new Map([...appState.selectedSensors].map((code, i) => [code, i]));
+      const container = document.getElementById('sensor-list-container');
+      const query = document.getElementById('sensor-search').value.trim();
+
+      const filteredCatalog = appState.catalog.filter(s => {
+        const matchSys = appState.selectedSystem === '__ALL__' || s.sistema === appState.selectedSystem;
+        const matchQuery = !query ||
+          matchesWildcardQuery(s.code, query) ||
+          matchesWildcardQuery(s.description, query) ||
+          matchesWildcardQuery(`${s.code} ${s.description}`, query);
+        return matchSys && matchQuery;
+      });
+
+      if (autoSelectInitial) {
+        appState.selectedSensors.clear();
+        filteredCatalog
+          .filter(s => s.code !== appState.referenceSensor)
+          .slice(0, 3)
+          .forEach(s => appState.selectedSensors.add(s.code));
+      }
+
+      container.innerHTML = '';
+      if (filteredCatalog.length === 0) {
+        container.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center">No hay sensores que coincidan</div>`;
+        updateSelectedCount();
+        return;
+      }
+
+      const checklistFrag = document.createDocumentFragment();
+      filteredCatalog.forEach((s, idx) => {
+        const isChecked = appState.selectedSensors.has(s.code);
+        const unit = appState.magnitude === 'medida' ? s.unitMedida : s.unitLectura;
+        const currentColor = getSensorColor(s.code, idx);
+        const safeCode = escapeHtml(s.code);
+        const safeDesc = escapeHtml(s.description);
+        const safeUnit = escapeHtml(unit || '');
+        const row = document.createElement('div');
+        row.className = `flex items-start gap-2 p-2 text-xs transition hover:bg-sky-50/70 ${isChecked ? 'bg-sky-50/90' : ''}`;
+        row.innerHTML = `
+          <label class="flex items-start gap-2 min-w-0 flex-1 cursor-pointer">
+            <input type="checkbox" value="${safeCode}" ${isChecked ? 'checked' : ''}
+              class="mt-0.5 rounded text-sky-600 focus:ring-0 sensor-checkbox" />
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-mono font-semibold text-slate-800 truncate">${safeCode}</span>
+                <span class="text-[10px] font-mono text-slate-500 shrink-0">${safeUnit}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 truncate" title="${safeDesc}">${safeDesc}</p>
+            </div>
+          </label>
+          <input type="color" value="${escapeHtml(currentColor)}" data-sensor-color="${safeCode}"
+            class="mt-0.5 w-4 h-4 cursor-pointer shrink-0 sensor-color-picker"
+            title="Elegir color para ${safeCode}" />
+        `;
+        row.querySelector('.sensor-checkbox').addEventListener('change', (e) => {
+          if (e.target.checked) {
+            appState.selectedSensors.add(s.code);
+          } else {
+            appState.selectedSensors.delete(s.code);
+          }
+          row.classList.toggle('bg-sky-50/90', e.target.checked);
+          updateSelectedCount();
+          refreshDashboard();
+        });
+        row.querySelector('.sensor-color-picker').addEventListener('input', (e) => {
+          appState.customColors[s.code] = e.target.value;
+          if (!appState.selectedSensors.has(s.code)) {
+            appState.selectedSensors.add(s.code);
+            row.querySelector('.sensor-checkbox').checked = true;
+            row.classList.add('bg-sky-50/90');
+            updateSelectedCount();
+          }
+          if (s.code === appState.referenceSensor) {
+            syncRefColorInput();
+          }
+          debouncedRefresh();
+        });
+        checklistFrag.appendChild(row);
+      });
+      container.appendChild(checklistFrag);
+
+      updateSelectedCount();
+    }
+
+    function updateSelectedCount() {
+      document.getElementById('selected-sensors-count').textContent = `${appState.selectedSensors.size} sel.`;
+    }
+
+    /**
+     * ============================================================================
+     * 4. MOTOR DE FILTRADO, LIMPIEZA DE OUTLIERS (IQR) Y ESTADÍSTICA
+     * ============================================================================
+     */
+
+    function getQuantile(sortedArr, q) {
+      if (!sortedArr.length) return null;
+      const pos = (sortedArr.length - 1) * q;
+      const base = Math.floor(pos);
+      const rest = pos - base;
+      if (sortedArr[base + 1] !== undefined) {
+        return sortedArr[base] + rest * (sortedArr[base + 1] - sortedArr[base]);
+      }
+      return sortedArr[base];
+    }
+
+    function computeSeriesStats(values) {
+      if (!values || values.length === 0) {
+        return { n: 0, min: null, p25: null, median: null, mean: null, p75: null, max: null, std: null };
+      }
+      const sorted = [...values].sort((a, b) => a - b);
+      const n = sorted.length;
+      const sum = sorted.reduce((acc, v) => acc + v, 0);
+      const mean = sum / n;
+      const variance = sorted.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / n;
+      return {
+        n,
+        min: sorted[0],
+        p25: getQuantile(sorted, 0.25),
+        median: getQuantile(sorted, 0.5),
+        mean,
+        p75: getQuantile(sorted, 0.75),
+        max: sorted[n - 1],
+        std: Math.sqrt(variance)
+      };
+    }
+
+    function getDateBoundsTs() {
+      const startTs = appState.dateStart ? parseFlexibleDate(appState.dateStart + ' 00:00:00')?.getTime() : -Infinity;
+      const endTs = appState.dateEnd ? parseFlexibleDate(appState.dateEnd + ' 23:59:59')?.getTime() : Infinity;
+      return { startTs, endTs };
+    }
+
+    /**
+     * Calcula los conteos de calidad (M, N, F, total) por subsistema.
+     * Si la ventana temporal coincide con el rango completo, usa la pre-agregación O(1);
+     * si el usuario ha filtrado fechas, calcula sobre los registros dentro de la ventana.
+     */
+    function getQualityBySystemInWindow() {
+      const startInput = document.getElementById('filter-date-start');
+      const endInput = document.getElementById('filter-date-end');
+      const isFullRange =
+        (!appState.dateStart || appState.dateStart <= (startInput?.min || '')) &&
+        (!appState.dateEnd || appState.dateEnd >= (endInput?.max || ''));
+
+      if (isFullRange) {
+        return appState.qualityBySystem;
+      }
+      const qualityKey = `${appState._dataVersion}|${appState.dateStart}|${appState.dateEnd}`;
+      if (qualityKey === appState._qualityCacheKey && appState._qualityCacheVal) {
+        return appState._qualityCacheVal;
+      }
+
+      const { startTs, endTs } = getDateBoundsTs();
+      const map = new Map();
+      for (const sys of appState.qualityBySystem.keys()) {
+        map.set(sys, { M: 0, N: 0, F: 0, total: 0, incidents: 0 });
+      }
+
+      for (let i = 0; i < appState.records.length; i++) {
+        const r = appState.records[i];
+        if (r.ts < startTs || r.ts > endTs) continue;
+        const cat = appState.catalogMap.get(r.sensor);
+        const sys = cat ? cat.sistema : 'General';
+        if (!map.has(sys)) {
+          map.set(sys, { M: 0, N: 0, F: 0, total: 0, incidents: 0 });
+        }
+        const q = map.get(sys);
+        q.total++;
+        if (r.flag === 'N') q.N++;
+        else if (r.flag === 'F') q.F++;
+        else q.M++;
+        if (r.obs || r.flag === 'F' || r.flag === 'N') q.incidents++;
+      }
+      appState._qualityCacheKey = qualityKey;
+      appState._qualityCacheVal = map;
+      return map;
+    }
+
+    const SERIES_CACHE_MAX_SIZE = 120;
+
+    function setSeriesCache(key, value) {
+      if (!appState._seriesCache) return;
+      if (appState._seriesCache.has(key)) {
+        appState._seriesCache.delete(key);
+      } else if (appState._seriesCache.size >= SERIES_CACHE_MAX_SIZE) {
+        const oldestKey = appState._seriesCache.keys().next().value;
+        appState._seriesCache.delete(oldestKey);
+      }
+      appState._seriesCache.set(key, value);
+    }
+
+    function getFilteredSeriesForSensor(sensorCode) {
+      const cacheKey = `${appState._dataVersion}|${sensorCode}|${appState.dateStart}|${appState.dateEnd}|${appState.magnitude}|${appState.flags.M?1:0}${appState.flags.N?1:0}${appState.flags.F?1:0}|${appState.filterOutliers?1:0}`;
+      if (appState._seriesCache && appState._seriesCache.has(cacheKey)) {
+        const cached = appState._seriesCache.get(cacheKey);
+        appState._seriesCache.delete(cacheKey);
+        appState._seriesCache.set(cacheKey, cached);
+        return cached;
+      }
+
+      const rawList = appState.recordsBySensor.get(sensorCode) || [];
+      const { startTs, endTs } = getDateBoundsTs();
+      const magKey = appState.magnitude;
+
+      const candidatePoints = [];
+      for (let i = 0; i < rawList.length; i++) {
+        const r = rawList[i];
+        if (r.ts < startTs || r.ts > endTs) continue;
+        const flagAllowed =
+          (r.flag === 'M' && appState.flags.M) ||
+          (r.flag === 'N' && appState.flags.N) ||
+          (r.flag === 'F' && appState.flags.F) ||
+          (!['M', 'N', 'F'].includes(r.flag) && appState.flags.M);
+        if (!flagAllowed) continue;
+
+        const val = r[magKey];
+        if (val === null || val === undefined || isNaN(val)) continue;
+        candidatePoints.push({ ...r, val });
+      }
+
+      if (!appState.filterOutliers || candidatePoints.length < 8) {
+        const res = { points: candidatePoints, outliersRemoved: 0 };
+        setSeriesCache(cacheKey, res);
+        return res;
+      }
+
+      const vals = candidatePoints.map(p => p.val).sort((a, b) => a - b);
+      const q1 = getQuantile(vals, 0.25);
+      const q3 = getQuantile(vals, 0.75);
+      const iqr = q3 - q1;
+
+      if (iqr === 0) {
+        const res = { points: candidatePoints, outliersRemoved: 0 };
+        setSeriesCache(cacheKey, res);
+        return res;
+      }
+
+      const lowerFence = q1 - 3.0 * iqr;
+      const upperFence = q3 + 3.0 * iqr;
+      const cleanPoints = candidatePoints.filter(p => p.val >= lowerFence && p.val <= upperFence);
+
+      const res = {
+        points: cleanPoints,
+        outliersRemoved: candidatePoints.length - cleanPoints.length
+      };
+      setSeriesCache(cacheKey, res);
+      return res;
+    }
+
+    /**
+     * ============================================================================
+     * 5. ACTUALIZACIÓN GLOBAL DEL DASHBOARD
+     * ============================================================================
+     */
+    function refreshDashboard() {
+      const selectedArray = [...appState.selectedSensors];
+      appState._selectedIndex = new Map(selectedArray.map((code, i) => [code, i]));
+      let totalOutliersRemoved = 0;
+
+      const activeSeriesMap = new Map();
+      selectedArray.forEach(code => {
+        const res = getFilteredSeriesForSensor(code);
+        activeSeriesMap.set(code, res.points);
+        totalOutliersRemoved += res.outliersRemoved;
+      });
+
+      let refPoints = [];
+      if (appState.referenceSensor && appState.referenceSensor !== '__NONE__') {
+        const refRes = getFilteredSeriesForSensor(appState.referenceSensor);
+        refPoints = refRes.points;
+      }
+
+      updateKPIs(selectedArray, activeSeriesMap, totalOutliersRemoved);
+      renderActiveColorsBar(selectedArray);
+      renderLeftScaleControls(selectedArray);
+      syncColorInputsUI();
+      syncScaleInputsUI();
+
+      if (typeof Chart !== 'undefined') {
+        renderTimeSeriesChart(selectedArray, activeSeriesMap, refPoints);
+        renderCampaignChart(selectedArray, activeSeriesMap);
+        renderScatterChart(selectedArray, activeSeriesMap, refPoints);
+        renderQualityChart();
+      } else if (!appState._chartWarned) {
+        appState._chartWarned = true;
+        showToast('Chart.js no se ha cargado (sin conexión a CDN): se muestran datos y tablas sin gráficas.', 'warning');
+      }
+
+      appState.recordsPage = 1;
+      // Solo se renderiza la pestaña visible; las demás se pintan al abrirlas.
+      document.getElementById('tab-cat-count').textContent = appState.catalog.length;
+      if (appState.activeTab === 'records') renderRecordsTable();
+      else if (appState.activeTab === 'catalog') renderCatalogTable();
+      else renderStatsTable();
+    }
+
+    function updateKPIs(selectedArray, activeSeriesMap, totalOutliersRemoved) {
+      const visibleSensors = appState.selectedSystem === '__ALL__'
+        ? appState.catalog
+        : appState.catalog.filter(c => c.sistema === appState.selectedSystem);
+
+      document.getElementById('kpi-sensores-activos').textContent = selectedArray.length.toLocaleString('es-ES');
+      document.getElementById('kpi-sensores-total').textContent = `/ ${visibleSensors.length} en vista (${appState.catalog.length} cat.)`;
+      document.getElementById('kpi-sistema-actual').textContent =
+        appState.selectedSystem === '__ALL__' ? 'Todos los subsistemas' : appState.selectedSystem;
+
+      let filteredCount = 0;
+      activeSeriesMap.forEach(pts => { filteredCount += pts.length; });
+
+      // Usar conteos respetando la ventana temporal activa (pre-agregados si es rango completo)
+      const qualityMap = getQualityBySystemInWindow();
+      let totalScopeRecords = 0;
+      let incidentsCount = 0;
+      if (appState.selectedSystem === '__ALL__') {
+        for (const q of qualityMap.values()) {
+          totalScopeRecords += q.total;
+          incidentsCount += q.N + q.F;
+        }
+      } else {
+        const q = qualityMap.get(appState.selectedSystem);
+        if (q) {
+          totalScopeRecords = q.total;
+          incidentsCount = q.N + q.F;
+        }
+      }
+
+      document.getElementById('kpi-registros-filtrados').textContent = filteredCount.toLocaleString('es-ES');
+      document.getElementById('kpi-registros-total').textContent = `/ ${totalScopeRecords.toLocaleString('es-ES')} en subsistema`;
+      document.getElementById('kpi-incidencias').textContent = `${incidentsCount.toLocaleString('es-ES')} flags F/N`;
+      document.getElementById('kpi-outliers-eliminados').textContent = `${totalOutliersRemoved.toLocaleString('es-ES')} outliers filtrados`;
+
+      const primaryCode = selectedArray[0];
+      const primaryPoints = primaryCode ? (activeSeriesMap.get(primaryCode) || []) : [];
+      const primaryCat = primaryCode ? appState.catalogMap.get(primaryCode) : null;
+      const unit = primaryCat
+        ? (appState.magnitude === 'medida' ? primaryCat.unitMedida : primaryCat.unitLectura)
+        : '';
+
+      if (primaryPoints.length > 0) {
+        const lastPt = primaryPoints[primaryPoints.length - 1];
+        const stats = computeSeriesStats(primaryPoints.map(p => p.val));
+        document.getElementById('kpi-ultimo-valor').textContent = lastPt.val.toFixed(2);
+        document.getElementById('kpi-unidad').textContent = unit || '';
+        document.getElementById('kpi-min-max').textContent = `Mín: ${stats.min.toFixed(2)} | Máx: ${stats.max.toFixed(2)}`;
+        document.getElementById('kpi-ultima-fecha').textContent = formatDateES(lastPt.date);
+      } else {
+        document.getElementById('kpi-ultimo-valor').textContent = '—';
+        document.getElementById('kpi-unidad').textContent = '';
+        document.getElementById('kpi-min-max').textContent = 'Mín: — | Máx: —';
+        document.getElementById('kpi-ultima-fecha').textContent = '—';
+      }
+    }
+
+    function syncColorInputsUI() {
+      document.querySelectorAll('.sensor-color-picker').forEach((input, idx) => {
+        const code = input.dataset.sensorColor;
+        if (code) input.value = getSensorColor(code, idx);
+      });
+      syncRefColorInput();
+    }
+
+    function syncScaleInputsUI() {
+      const hasRef = appState.referenceSensor && appState.referenceSensor !== '__NONE__';
+      const box = document.getElementById('y-right-scale-box');
+      const minIn = document.getElementById('y-right-min');
+      const maxIn = document.getElementById('y-right-max');
+      if (!box || !minIn || !maxIn) return;
+      minIn.disabled = !hasRef;
+      maxIn.disabled = !hasRef;
+      box.classList.toggle('opacity-50', !hasRef);
+      if (document.activeElement !== minIn) {
+        minIn.value = appState.yRightMin !== null ? appState.yRightMin : '';
+      }
+      if (document.activeElement !== maxIn) {
+        maxIn.value = appState.yRightMax !== null ? appState.yRightMax : '';
+      }
+    }
+
+    function normalizedBounds(min, max) {
+      if (min !== null && min !== undefined && max !== null && max !== undefined && min > max) {
+        return { min: max, max: min };
+      }
+      return { min: min ?? null, max: max ?? null };
+    }
+
+    function getSensorLeftAxis(sensorCode) {
+      return appState.sensorLeftAxis[sensorCode] || 'y';
+    }
+
+    function renderLeftScaleControls(selectedArray) {
+      const container = document.getElementById('left-scales-controls');
+      if (!container) return;
+
+      // Si el usuario está escribiendo dentro de uno de estos inputs, no reconstruir el DOM para no perder el foco
+      const activeEl = document.activeElement;
+      if (activeEl && container.contains(activeEl) && activeEl.tagName === 'INPUT') {
+        return;
+      }
+
+      if (selectedArray.length === 0) {
+        container.innerHTML = `
+          <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1 opacity-50">
+            <span class="text-[11px] font-semibold text-sky-700">Escala Y1 Izq:</span>
+            <input type="number" disabled placeholder="Auto mín" class="w-20 rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-[11px] font-mono" />
+            <span class="text-slate-400">→</span>
+            <input type="number" disabled placeholder="Auto máx" class="w-20 rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-[11px] font-mono" />
+          </div>
+        `;
+        return;
+      }
+
+      const activeAxes = [];
+      LEFT_AXIS_SLOTS.forEach(slot => {
+        const sensorsInAxis = selectedArray.filter(code => getSensorLeftAxis(code) === slot.id);
+        if (sensorsInAxis.length > 0) {
+          const primaryCode = sensorsInAxis[0];
+          const primaryIdx = selectedArray.indexOf(primaryCode);
+          const color = sanitizeHexColor(getSensorColor(primaryCode, primaryIdx));
+          const units = [...new Set(sensorsInAxis.map(c => {
+            const cat = appState.catalogMap.get(c);
+            return cat ? (appState.magnitude === 'medida' ? cat.unitMedida : cat.unitLectura) : '';
+          }).filter(Boolean))].join(', ');
+          activeAxes.push({ ...slot, sensorsInAxis, color, units });
+        }
+      });
+
+      container.innerHTML = '';
+      activeAxes.forEach(ax => {
+        const bounds = appState.leftScalesBounds[ax.id] || { min: null, max: null };
+        const box = document.createElement('div');
+        box.className = 'flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1';
+        box.style.borderLeftWidth = '3px';
+        box.style.borderLeftColor = ax.color;
+        box.innerHTML = `
+          <span class="text-[11px] font-bold font-mono" style="color: ${escapeHtml(ax.color)}">
+            Escala ${escapeHtml(ax.label)}${ax.units ? ` (${escapeHtml(ax.units)})` : ''}:
+          </span>
+          <input type="number" step="any" data-axis-bound="min" value="${bounds.min !== null ? escapeHtml(bounds.min) : ''}" placeholder="Auto mín"
+            class="w-20 rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-[11px] font-mono text-slate-800 focus:border-sky-500 focus:outline-none" />
+          <span class="text-slate-400">→</span>
+          <input type="number" step="any" data-axis-bound="max" value="${bounds.max !== null ? escapeHtml(bounds.max) : ''}" placeholder="Auto máx"
+            class="w-20 rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-[11px] font-mono text-slate-800 focus:border-sky-500 focus:outline-none" />
+        `;
+        box.querySelectorAll('input').forEach(inp => {
+          inp.addEventListener('input', (e) => {
+            const boundKey = e.target.dataset.axisBound;
+            const raw = e.target.value.trim();
+            const num = raw === '' ? null : Number(raw);
+            if (!appState.leftScalesBounds[ax.id]) appState.leftScalesBounds[ax.id] = { min: null, max: null };
+            appState.leftScalesBounds[ax.id][boundKey] = (num !== null && isFinite(num)) ? num : null;
+            debouncedRefresh();
+          });
+        });
+        container.appendChild(box);
+      });
+    }
+
+    function renderActiveColorsBar(selectedArray) {
+      const container = document.getElementById('active-series-swatches');
+      if (!container) return;
+
+      // Proteger foco si el usuario interactúa con un selector de color o eje
+      const activeEl = document.activeElement;
+      if (activeEl && container.contains(activeEl) && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'SELECT')) {
+        return;
+      }
+
+      const hasRef = appState.referenceSensor && appState.referenceSensor !== '__NONE__';
+      if (selectedArray.length === 0 && !hasRef) {
+        container.innerHTML = `<span class="text-[11px] text-slate-400">Selecciona sensores para personalizar sus colores y escalas</span>`;
+        return;
+      }
+
+      container.innerHTML = `<span class="text-[11px] font-semibold text-slate-500 mr-1">Series y Ejes Izq:</span>`;
+
+      selectedArray.forEach((code, idx) => {
+        const color = getSensorColor(code, idx);
+        const cat = appState.catalogMap.get(code);
+        const currentAxis = getSensorLeftAxis(code);
+        const safeCode = escapeHtml(code);
+        const safeDesc = escapeHtml(cat ? cat.description : '');
+        const pill = document.createElement('div');
+        pill.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-white border border-slate-200 hover:border-sky-400 shadow-sm transition';
+        pill.title = `Personalizar color y escala izquierda de ${code}${cat ? ' — ' + cat.description : ''}`;
+        pill.innerHTML = `
+          <input type="color" value="${escapeHtml(color)}" class="w-3.5 h-3.5 cursor-pointer shrink-0 series-color-input" />
+          <span class="font-mono text-[11px] font-semibold text-slate-700" title="${safeDesc}">${safeCode}</span>
+          <select class="series-axis-select text-[10px] font-mono font-bold bg-slate-100 text-slate-700 rounded px-1 py-0.5 border border-slate-200 focus:outline-none cursor-pointer"
+            title="Asignar escala vertical izquierda (Y1 a Y4)">
+            ${LEFT_AXIS_SLOTS.map(s => `<option value="${s.id}" ${currentAxis === s.id ? 'selected' : ''}>${s.label}</option>`).join('')}
+          </select>
+        `;
+        pill.querySelector('.series-color-input').addEventListener('input', (e) => {
+          appState.customColors[code] = e.target.value;
+          debouncedRefresh();
+        });
+        pill.querySelector('.series-axis-select').addEventListener('change', (e) => {
+          appState.sensorLeftAxis[code] = e.target.value;
+          refreshDashboard();
+        });
+        container.appendChild(pill);
+      });
+
+      if (hasRef) {
+        const refCode = appState.referenceSensor;
+        const refColor = getSensorColor(refCode);
+        const refCat = appState.catalogMap.get(refCode);
+        const pill = document.createElement('label');
+        pill.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-white border border-dashed border-slate-300 hover:border-sky-400 cursor-pointer transition';
+        pill.title = `Cambiar color de variable de referencia (${refCat ? refCat.description : refCode})`;
+        pill.innerHTML = `
+          <input type="color" value="${escapeHtml(refColor)}" class="w-3.5 h-3.5 cursor-pointer shrink-0" />
+          <span class="font-mono text-[11px] font-medium text-slate-600">[Y Der] ${escapeHtml(refCode)}</span>
+        `;
+        pill.querySelector('input').addEventListener('input', (e) => {
+          appState.customColors[refCode] = e.target.value;
+          debouncedRefresh();
+        });
+        container.appendChild(pill);
+      }
+    }
+
+    const MAX_RENDER_POINTS_PER_SERIES = 4000;
+    function decimateRenderedPoints(data, maxPoints = MAX_RENDER_POINTS_PER_SERIES) {
+      if (!Array.isArray(data) || data.length <= maxPoints) return data;
+      const stride = Math.ceil(data.length / maxPoints);
+      const out = [];
+      for (let i = 0; i < data.length; i += stride) out.push(data[i]);
+      if (out[out.length - 1] !== data[data.length - 1]) out.push(data[data.length - 1]);
+      return out;
+    }
+
+    function buildSeriesDataWithGaps(pts, includeMeta = false) {
+      const maxGapMs = (typeof appState.maxGapDays === 'number' && appState.maxGapDays > 0)
+        ? appState.maxGapDays * 86400000
+        : null;
+      const out = [];
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        if (maxGapMs !== null && i > 0) {
+          const prevTs = pts[i - 1].ts;
+          if (p.ts - prevTs > maxGapMs) {
+            out.push({ x: prevTs + 1, y: null });
+          }
+        }
+        out.push(includeMeta ? { x: p.ts, y: p.val, flag: p.flag, obs: p.obs } : { x: p.ts, y: p.val });
+      }
+      return decimateRenderedPoints(out);
+    }
+
+    function renderTimeSeriesChart(selectedArray, activeSeriesMap, refPoints) {
+      const canvas = document.getElementById('chart-timeseries');
+      const ctx = canvas.getContext('2d');
+
+      const datasets = [];
+      let totalRenderedPoints = 0;
+
+      selectedArray.forEach((code, idx) => {
+        const pts = activeSeriesMap.get(code) || [];
+        const color = getSensorColor(code, idx);
+        const axisId = getSensorLeftAxis(code);
+        totalRenderedPoints += pts.length;
+        const radius = appState.showPointMarkers ? (pts.length > 500 ? 2 : 3) : 0;
+
+        datasets.push({
+          label: formatSensorLegendLabel(code),
+          data: buildSeriesDataWithGaps(pts, true),
+          borderColor: color,
+          backgroundColor: hexToRgba(color, 0.14),
+          borderWidth: 2,
+          pointRadius: radius,
+          pointHitRadius: 8,
+          pointHoverRadius: 5,
+          tension: 0.15,
+          spanGaps: false,
+          yAxisID: axisId
+        });
+      });
+
+      const hasRef = appState.referenceSensor !== '__NONE__' && refPoints.length > 0;
+      let refLabel = '';
+      if (hasRef) {
+        const refCat = appState.catalogMap.get(appState.referenceSensor);
+        const refUnit = appState.magnitude === 'medida' ? (refCat?.unitMedida || '') : (refCat?.unitLectura || '');
+        const baseRefName = formatSensorLegendLabel(appState.referenceSensor);
+        refLabel = refUnit ? `${baseRefName} (${refUnit})` : baseRefName;
+        const isPrecip = appState.referenceSensor.includes('P') && refUnit.includes('l/m');
+        const refColor = getSensorColor(appState.referenceSensor);
+
+        datasets.push({
+          label: `[Ref] ${refLabel}`,
+          data: isPrecip ? refPoints.map(p => ({ x: p.ts, y: p.val })) : buildSeriesDataWithGaps(refPoints, false),
+          type: isPrecip ? 'bar' : 'line',
+          borderColor: refColor,
+          backgroundColor: isPrecip ? hexToRgba(refColor, 0.4) : hexToRgba(refColor, 0.14),
+          borderWidth: isPrecip ? 1 : 1.75,
+          borderDash: isPrecip ? [] : [5, 4],
+          fill: !isPrecip,
+          pointRadius: (!isPrecip && appState.showPointMarkers && refPoints.length <= 400) ? 2 : 0,
+          pointHitRadius: 8,
+          pointHoverRadius: 4,
+          spanGaps: false,
+          yAxisID: 'y1'
+        });
+      }
+
+      document.getElementById('timeseries-points-info').textContent =
+        `${totalRenderedPoints.toLocaleString('es-ES')} puntos renderizados`;
+
+      const scalesConfig = {
+        x: {
+          type: 'time',
+          time: { tooltipFormat: 'dd/MM/yyyy' },
+          grid: { color: '#f1f5f9' },
+          ticks: { font: { family: 'JetBrains Mono', size: 10 }, color: '#64748b' }
+        }
+      };
+
+      const activeLeftSlots = LEFT_AXIS_SLOTS.filter(slot =>
+        selectedArray.some(code => getSensorLeftAxis(code) === slot.id)
+      );
+      const slotsToRender = activeLeftSlots.length > 0 ? activeLeftSlots : [LEFT_AXIS_SLOTS[0]];
+
+      slotsToRender.forEach((slot, slotIdx) => {
+        const sensorsInSlot = selectedArray.filter(code => getSensorLeftAxis(code) === slot.id);
+        const primaryCode = sensorsInSlot[0];
+        const primaryIdx = primaryCode ? selectedArray.indexOf(primaryCode) : 0;
+        const axisColor = primaryCode ? getSensorColor(primaryCode, primaryIdx) : '#0284c7';
+
+        const unitsList = [...new Set(sensorsInSlot.map(c => {
+          const cat = appState.catalogMap.get(c);
+          return cat ? (appState.magnitude === 'medida' ? cat.unitMedida : cat.unitLectura) : '';
+        }).filter(Boolean))];
+        const axisTitle = unitsList.length > 0
+          ? `${slot.label} (${unitsList.join(' / ')})`
+          : slot.label;
+
+        const bounds = normalizedBounds(...(() => { const b = appState.leftScalesBounds[slot.id] || { min: null, max: null }; return [b.min, b.max]; })());
+        const isFirstLeft = slotIdx === 0;
+
+        const isCompactViewport = window.innerWidth < 1024;
+        scalesConfig[slot.id] = {
+          type: 'linear',
+          position: 'left',
+          display: true,
+          min: bounds.min !== null ? bounds.min : undefined,
+          max: bounds.max !== null ? bounds.max : undefined,
+          title: {
+            display: sensorsInSlot.length > 0 && (!isCompactViewport || isFirstLeft),
+            text: axisTitle,
+            font: { family: 'JetBrains Mono', size: isCompactViewport ? 9 : 10, weight: 'bold' },
+            color: axisColor
+          },
+          border: { display: true, color: axisColor, width: 2 },
+          grid: {
+            drawOnChartArea: isFirstLeft,
+            color: '#f1f5f9',
+            tickColor: axisColor,
+            tickLength: isCompactViewport ? 4 : 6
+          },
+          ticks: {
+            maxTicksLimit: isCompactViewport ? 5 : 8,
+            padding: isCompactViewport ? 2 : 4,
+            font: { family: 'JetBrains Mono', size: isCompactViewport ? 9 : 10, weight: '600' },
+            color: axisColor
+          }
+        };
+      });
+
+      scalesConfig.y1 = {
+        type: 'linear',
+        position: 'right',
+        display: hasRef,
+        min: normalizedBounds(appState.yRightMin, appState.yRightMax).min ?? undefined,
+        max: normalizedBounds(appState.yRightMin, appState.yRightMax).max ?? undefined,
+        title: {
+          display: hasRef,
+          text: refLabel,
+          font: { family: 'JetBrains Mono', size: 10 },
+          color: appState.referenceSensor !== '__NONE__' ? getSensorColor(appState.referenceSensor) : '#64748b'
+        },
+        grid: { drawOnChartArea: false },
+        ticks: {
+          font: { family: 'JetBrains Mono', size: 10 },
+          color: appState.referenceSensor !== '__NONE__' ? getSensorColor(appState.referenceSensor) : '#64748b'
+        }
+      };
+
+      if (appState.charts.timeseries) {
+        const ch = appState.charts.timeseries;
+        ch.data.datasets = datasets;
+        ch.options.scales = scalesConfig;
+        ch.update('none');
+      } else {
+        appState.charts.timeseries = new Chart(ctx, {
+          type: 'line',
+          data: { datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'nearest', axis: 'x', intersect: false },
+            plugins: {
+              legend: {
+                position: 'top',
+                labels: { boxWidth: 12, usePointStyle: true, font: { family: 'Inter', size: 11 } }
+              },
+              tooltip: {
+                backgroundColor: 'rgba(15, 23, 42, 0.94)',
+                titleFont: { family: 'JetBrains Mono', size: 11 },
+                bodyFont: { family: 'Inter', size: 12 },
+                padding: 10,
+                callbacks: {
+                  title: (items) => items.length ? formatDateES(new Date(items[0].parsed.x), true) : '',
+                  afterLabel: (ctx) => {
+                    const raw = ctx.raw;
+                    if (raw && raw.obs) return `⚠ Obs: ${raw.obs}`;
+                    if (raw && raw.flag && raw.flag !== 'M') return `Flag: ${raw.flag}`;
+                    return '';
+                  }
+                }
+              },
+              zoom: {
+                pan: { enabled: true, mode: 'x', modifierKey: 'shift' },
+                zoom: {
+                  wheel: { enabled: true },
+                  drag: { enabled: true, backgroundColor: 'rgba(2, 132, 199, 0.15)', borderColor: '#0284c7', borderWidth: 1 },
+                  mode: 'x'
+                }
+              }
+            },
+            scales: scalesConfig
+          }
+        });
+      }
+    }
+
+    function getCampaignColor(dayKey, idx) {
+      const custom = appState.campaignColors ? appState.campaignColors[dayKey] : null;
+      return sanitizeHexColor(custom, CAMPAIGN_COLORS[idx % CAMPAIGN_COLORS.length]);
+    }
+
+    function campaignLegendClick(_evt, legendItem, legend) {
+      const chart = legend.chart;
+      const ds = chart.data.datasets[legendItem.datasetIndex];
+      const dayKey = ds && ds.campaignDayKey;
+      if (!dayKey) return;
+      if (appState.hiddenCampaigns.has(dayKey)) appState.hiddenCampaigns.delete(dayKey);
+      else appState.hiddenCampaigns.add(dayKey);
+      ds.hidden = appState.hiddenCampaigns.has(dayKey);
+      chart.update();
+      appState._campaignControlsSig = '';
+      syncCampaignControls(appState._lastCampaigns || []);
+    }
+
+    function syncCampaignControls(sortedCampaigns) {
+      const container = document.getElementById('campaign-color-controls');
+      if (!container) return;
+      appState._lastCampaigns = sortedCampaigns;
+      const sig = sortedCampaigns.map((c, i) =>
+        `${c.dayKey}:${getCampaignColor(c.dayKey, i)}:${appState.hiddenCampaigns.has(c.dayKey) ? 0 : 1}`).join('|');
+      if (sig === appState._campaignControlsSig) return;
+      appState._campaignControlsSig = sig;
+      container.innerHTML = '';
+      if (!sortedCampaigns.length) return;
+      const title = document.createElement('span');
+      title.className = 'text-[11px] font-semibold text-slate-500 mr-1';
+      title.textContent = 'Campañas (color / visible):';
+      container.appendChild(title);
+      sortedCampaigns.forEach((camp, idx) => {
+        const wrap = document.createElement('label');
+        wrap.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-white border border-slate-200 text-[11px] font-mono text-slate-700';
+        const chk = document.createElement('input');
+        chk.type = 'checkbox'; chk.checked = !appState.hiddenCampaigns.has(camp.dayKey);
+        chk.dataset.campaignVisible = camp.dayKey; chk.className = 'rounded text-violet-600 focus:ring-0';
+        chk.title = `Mostrar campaña ${formatDateES(camp.date)}`;
+        const col = document.createElement('input');
+        col.type = 'color'; col.value = getCampaignColor(camp.dayKey, idx);
+        col.dataset.campaignColor = camp.dayKey; col.className = 'w-3.5 h-3.5 cursor-pointer';
+        col.title = `Color de la campaña ${formatDateES(camp.date)}`;
+        const txt = document.createElement('span'); txt.textContent = formatDateES(camp.date);
+        wrap.append(chk, col, txt); container.appendChild(wrap);
+      });
+    }
+
+    function renderCampaignChart(selectedArray, activeSeriesMap) {
+      const card = document.getElementById('campaign-chart-card');
+      if (!card) return;
+
+      const isTopo = isTopographySubsystem(appState.selectedSystem);
+      card.classList.toggle('hidden', !isTopo);
+      if (!isTopo) {
+        if (appState.charts.campaign) {
+          appState.charts.campaign.destroy();
+          appState.charts.campaign = null;
+        }
+        return;
+      }
+
+      const canvas = document.getElementById('chart-campaign');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      const reverseX = Boolean(appState.campaignReverseX);
+      const showMarkers = Boolean(appState.campaignShowMarkers);
+
+      const xSensors = [...selectedArray].sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+      if (reverseX) xSensors.reverse();
+
+      const xLabels = xSensors.map(code => formatSensorLegendLabel(code, appState.campaignLegendMode));
+
+      const campaignsMap = new Map();
+      xSensors.forEach(code => {
+        const pts = activeSeriesMap.get(code) || [];
+        pts.forEach(p => {
+          const dayKey = p.dayKey;
+          if (!campaignsMap.has(dayKey)) {
+            campaignsMap.set(dayKey, { dayKey, date: p.date, ts: p.ts, values: new Map() });
+          }
+          campaignsMap.get(dayKey).values.set(code, p.val);
+        });
+      });
+
+      const sortedCampaigns = [...campaignsMap.values()].sort((a, b) => a.ts - b.ts);
+
+      const badgeEl = document.getElementById('campaign-badge-info');
+      const infoEl = document.getElementById('campaign-sensors-info');
+      if (badgeEl) badgeEl.textContent = `${sortedCampaigns.length} campañas`;
+      if (infoEl) infoEl.textContent = `${xSensors.length} sensores en eje X`;
+
+      const sensorUnits = xSensors.map(code => {
+        const cat = appState.catalogMap.get(code);
+        return cat ? (appState.magnitude === 'medida' ? cat.unitMedida : cat.unitLectura) : '';
+      });
+      const uniqueUnits = [...new Set(sensorUnits.filter(Boolean))];
+      const yAxisUnitTitle = uniqueUnits.join(' / ');
+
+      syncCampaignControls(sortedCampaigns);
+      const datasets = sortedCampaigns.map((camp, idx) => {
+        const color = getCampaignColor(camp.dayKey, idx);
+        return {
+          label: formatDateES(camp.date),
+          campaignDayKey: camp.dayKey,
+          hidden: appState.hiddenCampaigns.has(camp.dayKey),
+          data: xSensors.map(code => camp.values.has(code) ? camp.values.get(code) : null),
+          borderColor: color,
+          backgroundColor: color,
+          borderWidth: 1.75,
+          pointRadius: showMarkers ? 3 : 0,
+          pointHitRadius: 8,
+          pointHoverRadius: 5,
+          fill: false,
+          spanGaps: true,
+          tension: 0
+        };
+      });
+
+      const campYTitle = {
+        display: Boolean(yAxisUnitTitle),
+        text: yAxisUnitTitle,
+        font: { family: 'JetBrains Mono', size: 10, weight: 'bold' },
+        color: '#475569'
+      };
+      if (appState.charts.campaign) {
+        const ch = appState.charts.campaign;
+        ch.data.labels = xLabels;
+        ch.data.datasets = datasets;
+        ch.options.scales.y.title = campYTitle;
+        ch.options.plugins.tooltip.callbacks.label = (ctx) => {
+          if (ctx.parsed.y === null || ctx.parsed.y === undefined) return null;
+          const ptUnit = sensorUnits[ctx.dataIndex] || '';
+          return `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}${ptUnit ? ' ' + ptUnit : ''}`;
+        };
+        ch.options.plugins.legend.onClick = campaignLegendClick;
+        ch.update('none');
+      } else {
+        appState.charts.campaign = new Chart(ctx, {
+          type: 'line',
+          data: { labels: xLabels, datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: {
+                position: 'top',
+                align: 'start',
+                onClick: campaignLegendClick,
+                labels: {
+                  boxWidth: 16,
+                  boxHeight: 2,
+                  usePointStyle: false,
+                  font: { family: 'JetBrains Mono', size: 10 },
+                  color: '#334155',
+                  padding: 10
+                }
+              },
+              tooltip: {
+                backgroundColor: 'rgba(15, 23, 42, 0.94)',
+                titleFont: { family: 'JetBrains Mono', size: 11 },
+                bodyFont: { family: 'JetBrains Mono', size: 11 },
+                padding: 10,
+                callbacks: {
+                  label: (ctx) => {
+                    if (ctx.parsed.y === null || ctx.parsed.y === undefined) return null;
+                    const ptUnit = sensorUnits[ctx.dataIndex] || '';
+                    return `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}${ptUnit ? ' ' + ptUnit : ''}`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: '#e2e8f0' },
+                ticks: {
+                  font: { family: 'JetBrains Mono', size: 10 },
+                  color: '#334155',
+                  maxRotation: 90,
+                  minRotation: 60
+                }
+              },
+              y: {
+                grid: { color: '#e2e8f0' },
+                title: campYTitle,
+                ticks: { font: { family: 'JetBrains Mono', size: 10 }, color: '#334155' }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    /**
+     * Empareja dos series por cercanía temporal: cada lectura de X se usa como
+     * máximo una vez y solo si está dentro de la tolerancia (días).
+     */
+    function pairSeriesByTolerance(xPoints, yPoints, toleranceDays) {
+      const tolMs = Math.max(0, Number(toleranceDays) || 0) * 86400000;
+      const xs = [...(xPoints || [])].filter(p => p && isFinite(p.ts) && isFinite(p.val)).sort((a, b) => a.ts - b.ts);
+      const ys = [...(yPoints || [])].filter(p => p && isFinite(p.ts) && isFinite(p.val)).sort((a, b) => a.ts - b.ts);
+      const pairs = [];
+      const pool = [];
+      let xi = 0;
+      for (const y of ys) {
+        while (xi < xs.length && xs[xi].ts <= y.ts + tolMs) { pool.push(xs[xi]); xi++; }
+        while (pool.length && pool[0].ts < y.ts - tolMs) pool.shift();
+        if (!pool.length) continue;
+        let bestIdx = 0;
+        for (let i = 1; i < pool.length; i++) {
+          if (Math.abs(pool[i].ts - y.ts) < Math.abs(pool[bestIdx].ts - y.ts)) bestIdx = i;
+        }
+        const x = pool.splice(bestIdx, 1)[0]; // sin reutilizar lecturas
+        pairs.push({ x: x.val, y: y.val, xTs: x.ts, yTs: y.ts, dateStr: formatDateES(y.date || new Date(y.ts)) });
+      }
+      return pairs;
+    }
+
+    /** Regresión lineal con sumas centradas (estable con X grandes, p. ej. cotas). */
+    function computeLinearRegression(pairs) {
+      const pts = (pairs || []).filter(p => p && isFinite(p.x) && isFinite(p.y));
+      const n = pts.length;
+      if (n < 2) return { n, slope: null, intercept: null, r: null, r2: null, minX: null, maxX: null };
+      let meanX = 0, meanY = 0, minX = Infinity, maxX = -Infinity;
+      for (const p of pts) { meanX += p.x; meanY += p.y; if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x; }
+      meanX /= n; meanY /= n;
+      let sxx = 0, syy = 0, sxy = 0;
+      for (const p of pts) { const dx = p.x - meanX, dy = p.y - meanY; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+      if (sxx === 0 || syy === 0) return { n, slope: null, intercept: null, r: null, r2: null, minX, maxX };
+      const slope = sxy / sxx;
+      const r = Math.max(-1, Math.min(1, sxy / Math.sqrt(sxx * syy)));
+      return { n, slope, intercept: meanY - slope * meanX, r, r2: r * r, minX, maxX };
+    }
+
+    function renderScatterChart(selectedArray, activeSeriesMap, refPoints) {
+      const ctx = document.getElementById('chart-scatter').getContext('2d');
+
+      const primaryCode = selectedArray[0];
+      const yPoints = primaryCode ? (activeSeriesMap.get(primaryCode) || []) : [];
+
+      const pairs = pairSeriesByTolerance(refPoints, yPoints, appState.scatterToleranceDays);
+      const reg = computeLinearRegression(pairs);
+      let regressionLine = [];
+      let r2Text = 'R² = —';
+      let eqText = 'Requiere variable de referencia y sensor seleccionado';
+      if (reg.slope !== null) {
+        regressionLine = [
+          { x: reg.minX, y: reg.slope * reg.minX + reg.intercept },
+          { x: reg.maxX, y: reg.slope * reg.maxX + reg.intercept }
+        ];
+        r2Text = `r = ${reg.r.toFixed(4)} · R² = ${reg.r2.toFixed(4)} · n = ${reg.n}`;
+        const sign = reg.intercept >= 0 ? '+' : '-';
+        eqText = `y = ${reg.slope.toFixed(4)}x ${sign} ${Math.abs(reg.intercept).toFixed(2)}`;
+      } else if (pairs.length >= 2) {
+        eqText = 'Sin variación en X o en Y: correlación no definida';
+        r2Text = `r = — · n = ${pairs.length}`;
+      }
+
+      document.getElementById('regression-badge').textContent = r2Text;
+      document.getElementById('regression-equation').textContent = eqText;
+      document.getElementById('scatter-pairs-count').textContent = `${pairs.length} pares (n=${pairs.length}, tol. ${appState.scatterToleranceDays} d)`;
+
+      const refCat = appState.catalogMap.get(appState.referenceSensor);
+      const yCat = primaryCode ? appState.catalogMap.get(primaryCode) : null;
+      const primaryColor = primaryCode ? getSensorColor(primaryCode, 0) : '#0d9488';
+      document.getElementById('scatter-subtitle').textContent = (refCat && yCat)
+        ? `${refCat.description} (X) vs. ${yCat.description} (Y)`
+        : 'Selecciona una variable de referencia y al menos un sensor';
+
+      const scatDatasets = [
+        {
+          label: 'Observaciones pareadas',
+          data: pairs,
+          backgroundColor: hexToRgba(primaryColor, 0.55),
+          borderColor: primaryColor,
+          pointRadius: 3.5,
+          pointHoverRadius: 6
+        },
+        {
+          label: 'Tendencia lineal',
+          type: 'line',
+          data: regressionLine,
+          borderColor: '#e11d48',
+          borderWidth: 2,
+          borderDash: [6, 4],
+          pointRadius: 0,
+          fill: false
+        }
+      ];
+      const scatXTitle = {
+        display: Boolean(refCat),
+        text: refCat ? `${refCat.code} (${(appState.magnitude === 'medida' ? refCat.unitMedida : refCat.unitLectura) || ''})` : 'Referencia',
+        font: { family: 'JetBrains Mono', size: 10 }
+      };
+      const scatYTitle = {
+        display: Boolean(yCat),
+        text: yCat ? `${yCat.code} (${(appState.magnitude === 'medida' ? yCat.unitMedida : yCat.unitLectura) || ''})` : 'Sensor',
+        font: { family: 'JetBrains Mono', size: 10 }
+      };
+      if (appState.charts.scatter) {
+        const ch = appState.charts.scatter;
+        ch.data.datasets = scatDatasets;
+        ch.options.scales.x.title = scatXTitle;
+        ch.options.scales.y.title = scatYTitle;
+        ch.update('none');
+      } else {
+        appState.charts.scatter = new Chart(ctx, {
+          type: 'scatter',
+          data: { datasets: scatDatasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const raw = ctx.raw;
+                    if (raw.dateStr) return `${raw.dateStr}: X=${raw.x}, Y=${raw.y}`;
+                    return `Tendencia: (${raw.x.toFixed(2)}, ${raw.y.toFixed(2)})`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                title: scatXTitle,
+                ticks: { font: { family: 'JetBrains Mono', size: 10 } },
+                grid: { color: '#f1f5f9' }
+              },
+              y: {
+                title: scatYTitle,
+                ticks: { font: { family: 'JetBrains Mono', size: 10 } },
+                grid: { color: '#f1f5f9' }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function renderQualityChart() {
+      const ctx = document.getElementById('chart-quality').getContext('2d');
+
+      const qualityMap = getQualityBySystemInWindow();
+      const systems = [...qualityMap.keys()];
+      const countsM = [], countsN = [], countsF = [];
+      let totalM = 0, totalN = 0, totalF = 0;
+
+      // Usar estadísticas de la ventana temporal activa
+      systems.forEach(sys => {
+        const q = qualityMap.get(sys) || { M: 0, N: 0, F: 0 };
+        countsM.push(q.M);
+        countsN.push(q.N);
+        countsF.push(q.F);
+        totalM += q.M; totalN += q.N; totalF += q.F;
+      });
+
+      const totalWindow = totalM + totalN + totalF;
+      const pctValid = totalWindow
+        ? ((totalM / totalWindow) * 100).toFixed(1)
+        : '0';
+      document.getElementById('quality-summary-text').textContent =
+        `${pctValid}% válidos (M) · ${totalN + totalF} N/F`;
+
+      const shortLabels = systems.map(s => s.length > 22 ? s.slice(0, 20) + '…' : s);
+
+      const qualDatasets = [
+        { label: 'Válido (M)', data: countsM, backgroundColor: '#0284c7', borderRadius: 4 },
+        { label: 'No tomado (N)', data: countsN, backgroundColor: '#f59e0b', borderRadius: 4 },
+        { label: 'Fallo / Fuera rango (F)', data: countsF, backgroundColor: '#e11d48', borderRadius: 4 }
+      ];
+      if (appState.charts.quality) {
+        const ch = appState.charts.quality;
+        ch.data.labels = shortLabels;
+        ch.data.datasets = qualDatasets;
+        ch.update('none');
+      } else {
+        appState.charts.quality = new Chart(ctx, {
+          type: 'bar',
+          data: { labels: shortLabels, datasets: qualDatasets },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'top', labels: { boxWidth: 10, font: { size: 11 } } }
+            },
+            scales: {
+              x: { stacked: true, ticks: { font: { family: 'JetBrains Mono', size: 10 } }, grid: { color: '#f1f5f9' } },
+              y: { stacked: true, ticks: { font: { size: 10 } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 6. TABLAS INFERIORES Y EXPORTACIÓN CSV COMPLETA DESDE MEMORIA
+     * ============================================================================
+     */
+
+    function getFilteredStatsRows() {
+      const statsKey = [appState._dataVersion, appState.selectedSystem, appState.dateStart, appState.dateEnd,
+        appState.magnitude, appState.flags.M?1:0, appState.flags.N?1:0, appState.flags.F?1:0,
+        appState.filterOutliers?1:0].join('|');
+      if (statsKey === appState._statsCacheKey && appState._statsCacheVal) return appState._statsCacheVal;
+      const sensors = appState.selectedSystem === '__ALL__'
+        ? appState.catalog
+        : appState.catalog.filter(c => c.sistema === appState.selectedSystem);
+      const { startTs, endTs } = getDateBoundsTs();
+
+      const rows = sensors.map(s => {
+        const { points } = getFilteredSeriesForSensor(s.code);
+        const allSensorRecs = appState.recordsBySensor.get(s.code) || [];
+        // Calcular % Flag F/N respetando la misma ventana temporal activa
+        let totalInWindow = 0;
+        let anomalousInWindow = 0;
+        for (let i = 0; i < allSensorRecs.length; i++) {
+          const r = allSensorRecs[i];
+          if (r.ts < startTs || r.ts > endTs) continue;
+          totalInWindow++;
+          if (r.flag === 'F' || r.flag === 'N') anomalousInWindow++;
+        }
+        const pctAnom = totalInWindow ? ((anomalousInWindow / totalInWindow) * 100).toFixed(1) : '0.0';
+        const stats = computeSeriesStats(points.map(p => p.val));
+        const unit = appState.magnitude === 'medida' ? s.unitMedida : s.unitLectura;
+        return { sensor: s, stats, unit, pctAnom };
+      });
+      appState._statsCacheKey = statsKey;
+      appState._statsCacheVal = rows;
+      return rows;
+    }
+
+    function renderStatsTable() {
+      const tbody = document.getElementById('tbody-stats');
+      const rows = getFilteredStatsRows();
+      const fmt = (v) => v !== null && v !== undefined ? v.toFixed(2) : '—';
+
+      const frag = document.createDocumentFragment();
+      rows.forEach(({ sensor: s, stats, unit, pctAnom }) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition';
+        tr.innerHTML = `
+          <td class="py-2 px-3 font-mono font-semibold text-sky-700 whitespace-nowrap">${escapeHtml(s.code)}</td>
+          <td class="py-2 px-3 text-slate-700 max-w-xs truncate" title="${escapeHtml(s.description)}">${escapeHtml(s.description)}</td>
+          <td class="py-2 px-3 text-slate-500 whitespace-nowrap">${escapeHtml(s.sistema)}</td>
+          <td class="py-2 px-3 font-mono text-right">${stats.n}</td>
+          <td class="py-2 px-3 font-mono text-right">${fmt(stats.min)}</td>
+          <td class="py-2 px-3 font-mono text-right text-slate-500">${fmt(stats.p25)}</td>
+          <td class="py-2 px-3 font-mono text-right font-semibold">${fmt(stats.median)}</td>
+          <td class="py-2 px-3 font-mono text-right">${fmt(stats.mean)}</td>
+          <td class="py-2 px-3 font-mono text-right text-slate-500">${fmt(stats.p75)}</td>
+          <td class="py-2 px-3 font-mono text-right">${fmt(stats.max)}</td>
+          <td class="py-2 px-3 font-mono text-right text-slate-500">${fmt(stats.std)}</td>
+          <td class="py-2 px-3 font-mono text-slate-600">${escapeHtml(unit || '—')}</td>
+          <td class="py-2 px-3 font-mono text-right ${parseFloat(pctAnom) > 5 ? 'text-rose-600 font-bold' : 'text-slate-500'}">${escapeHtml(pctAnom)}%</td>
+        `;
+        frag.appendChild(tr);
+      });
+      tbody.innerHTML = '';
+      tbody.appendChild(frag);
+    }
+
+    let _tableRecordsCacheKey = '';
+    let _tableRecordsCacheVal = [];
+
+    function getFilteredRecordsForTable() {
+      const query = document.getElementById('records-search').value.trim();
+      const onlyIncidents = document.getElementById('filter-only-incidents').checked;
+      const key = `${appState._dataVersion}|${appState.records.length}|${appState.selectedSystem}|${appState.dateStart}|${appState.dateEnd}|${onlyIncidents?1:0}|${query}`;
+      if (key === _tableRecordsCacheKey) {
+        return _tableRecordsCacheVal;
+      }
+
+      const { startTs, endTs } = getDateBoundsTs();
+      const sysCodes = appState.selectedSystem === '__ALL__'
+        ? null
+        : new Set(appState.catalog.filter(c => c.sistema === appState.selectedSystem).map(c => c.code));
+
+      const result = appState.records.filter(r => {
+        if (sysCodes && !sysCodes.has(r.sensor)) return false;
+        if (r.ts < startTs || r.ts > endTs) return false;
+        if (onlyIncidents && r.flag === 'M' && !r.obs) return false;
+        if (query) {
+          const cat = appState.catalogMap.get(r.sensor);
+          const desc = cat ? cat.description : '';
+          if (
+            !matchesWildcardQuery(r.sensor, query) &&
+            !matchesWildcardQuery(desc, query) &&
+            !matchesWildcardQuery(r.obs, query) &&
+            !matchesWildcardQuery(`${r.sensor} ${desc}`, query)
+          ) {
+            return false;
+          }
+        }
+        return true;
+      });
+
+      _tableRecordsCacheKey = key;
+      _tableRecordsCacheVal = result;
+      return result;
+    }
+
+    function renderRecordsTable() {
+      const filtered = getFilteredRecordsForTable();
+      const qualityMap = getQualityBySystemInWindow();
+      let incidentsInWindow = 0;
+      if (appState.selectedSystem === '__ALL__') {
+        for (const q of qualityMap.values()) incidentsInWindow += q.incidents || 0;
+      } else {
+        const q = qualityMap.get(appState.selectedSystem);
+        incidentsInWindow = q ? (q.incidents || 0) : 0;
+      }
+      document.getElementById('tab-obs-count').textContent = incidentsInWindow.toLocaleString('es-ES');
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / appState.recordsPageSize));
+      if (appState.recordsPage > totalPages) appState.recordsPage = totalPages;
+
+      const startIdx = (appState.recordsPage - 1) * appState.recordsPageSize;
+      const pageItems = filtered.slice(startIdx, startIdx + appState.recordsPageSize);
+
+      document.getElementById('records-page-info').textContent =
+        `Página ${appState.recordsPage} de ${totalPages} (${filtered.length.toLocaleString('es-ES')} reg.)`;
+      document.getElementById('btn-prev-page').disabled = appState.recordsPage <= 1;
+      document.getElementById('btn-next-page').disabled = appState.recordsPage >= totalPages;
+
+      const tbody = document.getElementById('tbody-records');
+      const frag = document.createDocumentFragment();
+
+      pageItems.forEach(r => {
+        const cat = appState.catalogMap.get(r.sensor);
+        const isIncident = r.flag === 'F' || r.flag === 'N' || Boolean(r.obs);
+        const flagBadge =
+          r.flag === 'F' ? 'bg-rose-100 text-rose-800 border-rose-200' :
+          r.flag === 'N' ? 'bg-amber-100 text-amber-800 border-amber-200' :
+          'bg-emerald-50 text-emerald-700 border-emerald-200';
+
+        const tr = document.createElement('tr');
+        tr.className = isIncident ? 'bg-amber-50/40 hover:bg-amber-50/80' : 'hover:bg-slate-50';
+        tr.innerHTML = `
+          <td class="py-2 px-3 font-mono whitespace-nowrap text-slate-600">${escapeHtml(r.dateStr)}</td>
+          <td class="py-2 px-3 font-mono font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(r.sensor)}</td>
+          <td class="py-2 px-3 text-slate-600 max-w-xs truncate">${escapeHtml(cat ? cat.description : '—')}</td>
+          <td class="py-2 px-3 font-mono text-right text-slate-600">${r.lectura !== null ? escapeHtml(r.lectura.toFixed(3) + ' ' + r.uLectura) : '—'}</td>
+          <td class="py-2 px-3 font-mono text-right font-semibold text-slate-900">${r.medida !== null ? escapeHtml(r.medida.toFixed(2) + ' ' + r.uMedida) : '—'}</td>
+          <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded border font-mono text-[11px] font-bold ${flagBadge}">${escapeHtml(r.flag)}</span></td>
+          <td class="py-2 px-3 text-center font-mono text-slate-500">${escapeHtml(r.flagManip)}</td>
+          <td class="py-2 px-3 text-slate-700">${r.obs ? `<span class="text-amber-900 font-medium">${escapeHtml(r.obs)}</span>` : '<span class="text-slate-300">—</span>'}</td>
+        `;
+        frag.appendChild(tr);
+      });
+      tbody.innerHTML = '';
+      tbody.appendChild(frag);
+    }
+
+    function getFilteredCatalogItems() {
+      const query = document.getElementById('catalog-search').value.trim();
+      return appState.catalog.filter(c =>
+        !query ||
+        matchesWildcardQuery(c.code, query) ||
+        matchesWildcardQuery(c.description, query) ||
+        matchesWildcardQuery(c.sistema, query) ||
+        matchesWildcardQuery(`${c.code} ${c.description}`, query)
+      );
+    }
+
+    function renderCatalogTable() {
+      document.getElementById('tab-cat-count').textContent = appState.catalog.length;
+      const items = getFilteredCatalogItems();
+
+      const tbody = document.getElementById('tbody-catalog');
+      const frag = document.createDocumentFragment();
+      items.forEach(c => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50';
+        tr.innerHTML = `
+          <td class="py-2 px-3 font-mono font-semibold text-sky-700 whitespace-nowrap">${escapeHtml(c.code)}</td>
+          <td class="py-2 px-3 text-slate-800">${escapeHtml(c.description)}</td>
+          <td class="py-2 px-3 text-slate-600">${escapeHtml(c.sistema)}</td>
+          <td class="py-2 px-3 text-slate-500">${escapeHtml(c.presa)} ${c.rio ? '(' + escapeHtml(c.rio) + ')' : ''}</td>
+          <td class="py-2 px-3 font-mono text-slate-600">${escapeHtml(c.fechaMin || '—')}</td>
+          <td class="py-2 px-3 font-mono text-slate-600">${escapeHtml(c.fechaMax || '—')}</td>
+          <td class="py-2 px-3 font-mono text-right font-semibold">${c.count.toLocaleString('es-ES')}</td>
+        `;
+        frag.appendChild(tr);
+      });
+      tbody.innerHTML = '';
+      tbody.appendChild(frag);
+    }
+
+    /**
+     * Exporta la pestaña activa íntegra directamente desde los datos en memoria (sin truncar por paginación)
+     */
+    function csvCellValue(val) {
+      let s = String(val ?? '');
+      const isPlainNumber = /^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(s.trim());
+      // Neutraliza fórmulas de hoja de cálculo (también tras espacios) sin
+      // estropear números negativos legítimos.
+      if (!isPlainNumber && /^\s*[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+
+    function exportActiveTabToCSV() {
+      const csvCell = csvCellValue;
+      let headers = [];
+      let dataRows = [];
+      let fileName = 'resumen_estadistico_auscultacion.csv';
+
+      if (appState.activeTab === 'stats') {
+        headers = ['Sensor', 'Descripcion', 'Sistema', 'N', 'Minimo', 'P25', 'Mediana', 'Media', 'P75', 'Maximo', 'DesvEst', 'Unidad', 'Pct_Flag_FN'];
+        const fmt = (v) => v !== null && v !== undefined ? v.toFixed(2) : '';
+        dataRows = getFilteredStatsRows().map(({ sensor: s, stats, unit, pctAnom }) => [
+          s.code, s.description, s.sistema, stats.n,
+          fmt(stats.min), fmt(stats.p25), fmt(stats.median), fmt(stats.mean),
+          fmt(stats.p75), fmt(stats.max), fmt(stats.std), unit || '', `${pctAnom}%`
+        ]);
+      } else if (appState.activeTab === 'records') {
+        headers = ['Fecha', 'Sensor', 'Descripcion', 'Lectura', 'UnidadLectura', 'Medida', 'UnidadMedida', 'Flag', 'FlagManip', 'Observaciones'];
+        fileName = 'registros_auscultacion.csv';
+        dataRows = getFilteredRecordsForTable().map(r => {
+          const cat = appState.catalogMap.get(r.sensor);
+          return [
+            r.dateStr, r.sensor, cat ? cat.description : '',
+            r.lectura !== null ? r.lectura.toFixed(3) : '', r.uLectura,
+            r.medida !== null ? r.medida.toFixed(2) : '', r.uMedida,
+            r.flag, r.flagManip, r.obs
+          ];
+        });
+      } else if (appState.activeTab === 'catalog') {
+        headers = ['NombreSensor', 'Descripcion', 'Sistema', 'Presa', 'Rio', 'FechaMin', 'FechaMax', 'Registros'];
+        fileName = 'catalogo_sensores.csv';
+        dataRows = getFilteredCatalogItems().map(c => [
+          c.code, c.description, c.sistema, c.presa, c.rio, c.fechaMin || '', c.fechaMax || '', c.count
+        ]);
+      }
+
+      const lines = [headers.map(csvCell).join(';')];
+      dataRows.forEach(cols => lines.push(cols.map(csvCell).join(';')));
+
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Exportado: ${fileName} (${dataRows.length.toLocaleString('es-ES')} filas)`, 'success');
+    }
+
+    /**
+     * ============================================================================
+     * 7. VINCULACIÓN DE EVENTOS DE INTERFAZ
+     * ============================================================================
+     */
+    function bindEvents() {
+      const fileInput = document.getElementById('file-input');
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleFileUpload(e.target.files[0]);
+          fileInput.value = '';
+        }
+      });
+
+      const dropzone = document.getElementById('dropzone');
+      ['dragenter', 'dragover'].forEach(evt => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.add('border-sky-500', 'bg-sky-50/50');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove('border-sky-500', 'bg-sky-50/50');
+        });
+      });
+      dropzone.addEventListener('drop', (e) => {
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleFileUpload(e.dataTransfer.files[0]);
+        }
+      });
+
+      document.getElementById('btn-load-demo').addEventListener('click', loadDemoZufreData);
+      document.getElementById('btn-load-demo-hero').addEventListener('click', loadDemoZufreData);
+
+      document.getElementById('filter-sistema').addEventListener('change', (e) => {
+        appState.selectedSystem = e.target.value;
+        renderSensorChecklist(true);
+        refreshDashboard();
+      });
+
+      document.getElementById('sensor-search').addEventListener('input', debounce(() => {
+        renderSensorChecklist(false);
+      }, 180));
+
+      document.getElementById('btn-select-top4').addEventListener('click', () => {
+        const checkboxes = [...document.querySelectorAll('.sensor-checkbox')];
+        appState.selectedSensors.clear();
+        checkboxes.forEach((cb, i) => {
+          const check = i < 4;
+          cb.checked = check;
+          if (check) appState.selectedSensors.add(cb.value);
+          const row = cb.closest('div');
+          if (row) row.classList.toggle('bg-sky-50/90', check);
+        });
+        updateSelectedCount();
+        refreshDashboard();
+      });
+
+      document.getElementById('btn-clear-sensors').addEventListener('click', () => {
+        appState.selectedSensors.clear();
+        renderSensorChecklist(false);
+        refreshDashboard();
+      });
+
+      document.getElementById('filter-date-start').addEventListener('change', (e) => {
+        appState.dateStart = e.target.value;
+        syncDatePresetButtons(null);
+        refreshDashboard();
+      });
+      document.getElementById('filter-date-end').addEventListener('change', (e) => {
+        appState.dateEnd = e.target.value;
+        syncDatePresetButtons(null);
+        refreshDashboard();
+      });
+
+      document.querySelectorAll('.date-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          syncDatePresetButtons(btn.dataset.range);
+
+          const startInput = document.getElementById('filter-date-start');
+          const endInput = document.getElementById('filter-date-end');
+          const maxD = parseFlexibleDate(endInput.max) || new Date();
+          const minD = parseFlexibleDate(startInput.min) || new Date(2000, 0, 1);
+          const range = btn.dataset.range;
+
+          let newStart = new Date(minD);
+          const subtractYearsSafe = (d, years) => {
+            const targetYear = d.getFullYear() - years;
+            const targetMonth = d.getMonth();
+            const lastDayOfMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+            return new Date(targetYear, targetMonth, Math.min(d.getDate(), lastDayOfMonth));
+          };
+          if (range === '1y') newStart = subtractYearsSafe(maxD, 1);
+          else if (range === '3y') newStart = subtractYearsSafe(maxD, 3);
+          else if (range === '5y') newStart = subtractYearsSafe(maxD, 5);
+
+          if (newStart < minD) newStart = minD;
+          appState.dateStart = formatDateISO(newStart);
+          appState.dateEnd = formatDateISO(maxD);
+          startInput.value = appState.dateStart;
+          endInput.value = appState.dateEnd;
+          refreshDashboard();
+        });
+      });
+
+      document.getElementById('btn-mag-medida').addEventListener('click', () => {
+        appState.magnitude = 'medida';
+        updateMagnitudeButtons('medida');
+        renderSensorChecklist(false);
+        refreshDashboard();
+      });
+      document.getElementById('btn-mag-lectura').addEventListener('click', () => {
+        appState.magnitude = 'lectura';
+        updateMagnitudeButtons('lectura');
+        renderSensorChecklist(false);
+        refreshDashboard();
+      });
+
+      ['M', 'N', 'F'].forEach(flag => {
+        document.getElementById(`flag-${flag}`).addEventListener('change', (e) => {
+          appState.flags[flag] = e.target.checked;
+          refreshDashboard();
+        });
+      });
+
+      document.getElementById('toggle-outliers').addEventListener('change', (e) => {
+        appState.filterOutliers = e.target.checked;
+        refreshDashboard();
+      });
+
+      document.querySelectorAll('.legend-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.legendMode = btn.dataset.legendMode;
+          updateLegendModeButtons('.legend-mode-btn', 'legendMode', appState.legendMode, 'text-sky-700');
+          refreshDashboard();
+        });
+      });
+
+      document.getElementById('toggle-point-markers').addEventListener('change', (e) => {
+        appState.showPointMarkers = e.target.checked;
+        refreshDashboard();
+      });
+
+      document.querySelectorAll('.campaign-legend-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.campaignLegendMode = btn.dataset.campaignLegendMode;
+          updateLegendModeButtons('.campaign-legend-mode-btn', 'campaignLegendMode', appState.campaignLegendMode, 'text-violet-700');
+          refreshDashboard();
+        });
+      });
+
+      document.getElementById('toggle-campaign-reverse-x').addEventListener('change', (e) => {
+        appState.campaignReverseX = e.target.checked;
+        refreshDashboard();
+      });
+
+      document.getElementById('toggle-campaign-markers').addEventListener('change', (e) => {
+        appState.campaignShowMarkers = e.target.checked;
+        refreshDashboard();
+      });
+
+      const campaignControls = document.getElementById('campaign-color-controls');
+      if (campaignControls) {
+        campaignControls.addEventListener('input', (e) => {
+          const dayKey = e.target.dataset && e.target.dataset.campaignColor;
+          if (dayKey) {
+            appState.campaignColors[dayKey] = sanitizeHexColor(e.target.value);
+            appState._campaignControlsSig = '';
+        appState.scatterToleranceDays = cfg.scatterToleranceDays;
+        document.getElementById('scatter-tolerance-days').value = cfg.scatterToleranceDays;
+            debouncedRefresh();
+          }
+        });
+        campaignControls.addEventListener('change', (e) => {
+          const dayKey = e.target.dataset && e.target.dataset.campaignVisible;
+          if (dayKey) {
+            if (e.target.checked) appState.hiddenCampaigns.delete(dayKey);
+            else appState.hiddenCampaigns.add(dayKey);
+            appState._campaignControlsSig = '';
+            refreshDashboard();
+          }
+        });
+      }
+
+      const scatterTolInput = document.getElementById('scatter-tolerance-days');
+      if (scatterTolInput) scatterTolInput.addEventListener('input', (e) => {
+        const num = Number(e.target.value);
+        appState.scatterToleranceDays = (isFinite(num) && num >= 0 && num <= 365) ? num : 1;
+        debouncedRefresh();
+      });
+
+      document.getElementById('campaign-observations').addEventListener('input', (e) => {
+        appState.campaignObservations = e.target.value;
+      });
+
+      document.getElementById('btn-save-campaign-config').addEventListener('click', saveChartConfiguration);
+      const campaignConfigInput = document.getElementById('input-load-campaign-config');
+      document.getElementById('btn-load-campaign-config').addEventListener('click', () => {
+        openChartConfigurationPicker(campaignConfigInput);
+      });
+      campaignConfigInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          loadChartConfigurationFromFile(e.target.files[0]);
+          campaignConfigInput.value = '';
+        }
+      });
+
+      document.getElementById('max-gap-days').addEventListener('input', (e) => {
+        const raw = e.target.value.trim();
+        const num = raw === '' ? null : Number(raw);
+        appState.maxGapDays = (num !== null && isFinite(num) && num > 0) ? num : null;
+        debouncedRefresh();
+      });
+
+      document.getElementById('ref-sensor-select').addEventListener('change', (e) => {
+        appState.referenceSensor = e.target.value;
+        syncRefColorInput();
+        refreshDashboard();
+      });
+
+      document.getElementById('ref-sensor-color').addEventListener('input', (e) => {
+        if (appState.referenceSensor && appState.referenceSensor !== '__NONE__') {
+          appState.customColors[appState.referenceSensor] = e.target.value;
+          debouncedRefresh();
+        }
+      });
+
+      document.getElementById('btn-reset-colors').addEventListener('click', () => {
+        appState.customColors = Object.create(null);
+        refreshDashboard();
+        showToast('Paleta de colores restablecida por defecto.', 'info');
+      });
+
+      document.getElementById('btn-reset-zoom').addEventListener('click', () => {
+        if (appState.charts.timeseries && typeof appState.charts.timeseries.resetZoom === 'function') {
+          appState.charts.timeseries.resetZoom();
+        }
+      });
+
+      document.getElementById('btn-save-chart-config').addEventListener('click', saveChartConfiguration);
+
+      const configFileInput = document.getElementById('input-load-chart-config');
+      document.getElementById('btn-load-chart-config').addEventListener('click', () => {
+        openChartConfigurationPicker(configFileInput);
+      });
+      configFileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          loadChartConfigurationFromFile(e.target.files[0]);
+          configFileInput.value = '';
+        }
+      });
+
+      const bindScaleInput = (id, stateKey) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          const raw = e.target.value.trim();
+          const num = raw === '' ? null : Number(raw);
+          appState[stateKey] = (num !== null && isFinite(num)) ? num : null;
+          debouncedRefresh();
+        });
+      };
+      bindScaleInput('y-right-min', 'yRightMin');
+      bindScaleInput('y-right-max', 'yRightMax');
+
+      document.getElementById('chart-observations').addEventListener('input', (e) => {
+        appState.chartObservations = e.target.value;
+      });
+
+      document.getElementById('btn-auto-assign-axes').addEventListener('click', () => {
+        const selectedArray = [...appState.selectedSensors];
+        const unitToSlot = new Map();
+        let nextSlotIdx = 0;
+
+        selectedArray.forEach(code => {
+          const cat = appState.catalogMap.get(code);
+          const unit = cat ? (appState.magnitude === 'medida' ? cat.unitMedida : cat.unitLectura) : '';
+          const key = unit || code;
+          if (!unitToSlot.has(key)) {
+            const slot = LEFT_AXIS_SLOTS[Math.min(nextSlotIdx, LEFT_AXIS_SLOTS.length - 1)];
+            unitToSlot.set(key, slot.id);
+            nextSlotIdx++;
+          }
+          appState.sensorLeftAxis[code] = unitToSlot.get(key);
+        });
+        refreshDashboard();
+        showToast('Variables asignadas automáticamente a escalas izquierdas según su unidad.', 'info');
+      });
+
+      document.getElementById('btn-reset-scales').addEventListener('click', () => {
+        appState.leftScalesBounds = getDefaultLeftScalesBounds();
+        appState.yRightMin = null;
+        appState.yRightMax = null;
+        document.getElementById('y-right-min').value = '';
+        document.getElementById('y-right-max').value = '';
+        refreshDashboard();
+      });
+
+      document.getElementById('btn-reset-filters').addEventListener('click', () => {
+        appState.selectedSystem = '__ALL__';
+        document.getElementById('filter-sistema').value = '__ALL__';
+
+        document.getElementById('sensor-search').value = '';
+        document.getElementById('records-search').value = '';
+        document.getElementById('catalog-search').value = '';
+        document.getElementById('filter-only-incidents').checked = false;
+
+        appState.magnitude = 'medida';
+        updateMagnitudeButtons('medida');
+
+        const startInput = document.getElementById('filter-date-start');
+        const endInput = document.getElementById('filter-date-end');
+        appState.dateStart = startInput.min;
+        appState.dateEnd = endInput.max;
+        startInput.value = appState.dateStart;
+        endInput.value = appState.dateEnd;
+        syncDatePresetButtons('all');
+
+        appState.flags = { M: true, N: false, F: false };
+        document.getElementById('flag-M').checked = true;
+        document.getElementById('flag-N').checked = false;
+        document.getElementById('flag-F').checked = false;
+
+        appState.filterOutliers = false;
+        document.getElementById('toggle-outliers').checked = false;
+        if (appState._seriesCache) appState._seriesCache.clear();
+
+        renderSensorChecklist(true);
+        refreshDashboard();
+        showToast('Filtros y búsquedas restablecidos al estado inicial.', 'info');
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          appState.activeTab = target;
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.remove('border-sky-600', 'text-sky-700', 'bg-white', 'font-semibold');
+            b.classList.add('border-transparent', 'text-slate-600', 'font-medium');
+          });
+          btn.classList.remove('border-transparent', 'text-slate-600', 'font-medium');
+          btn.classList.add('border-sky-600', 'text-sky-700', 'bg-white', 'font-semibold');
+
+          ['stats', 'records', 'catalog'].forEach(panel => {
+            document.getElementById(`tab-panel-${panel}`).classList.toggle('hidden', panel !== target);
+          });
+          if (target === 'records') renderRecordsTable();
+          else if (target === 'catalog') renderCatalogTable();
+          else renderStatsTable();
+
+          const exportLabel = document.getElementById('btn-export-csv-label');
+          if (exportLabel) {
+            const labels = {
+              stats: 'Exportar Estadísticas (CSV)',
+              records: 'Exportar Registros (CSV)',
+              catalog: 'Exportar Catálogo (CSV)'
+            };
+            exportLabel.textContent = labels[target] || 'Exportar Tabla CSV';
+          }
+        });
+      });
+
+      document.getElementById('records-search').addEventListener('input', debounce(() => {
+        appState.recordsPage = 1;
+        renderRecordsTable();
+      }, 180));
+      document.getElementById('filter-only-incidents').addEventListener('change', () => {
+        appState.recordsPage = 1;
+        renderRecordsTable();
+      });
+      document.getElementById('btn-prev-page').addEventListener('click', () => {
+        if (appState.recordsPage > 1) {
+          appState.recordsPage--;
+          renderRecordsTable();
+        }
+      });
+      document.getElementById('btn-next-page').addEventListener('click', () => {
+        appState.recordsPage++;
+        renderRecordsTable();
+      });
+      document.getElementById('catalog-search').addEventListener('input', debounce(renderCatalogTable, 180));
+      document.getElementById('btn-export-csv').addEventListener('click', exportActiveTabToCSV);
+    }
+
+    /**
+     * ============================================================================
+     * 8. SERIALIZACIÓN (GUARDAR / CARGAR) DE CONFIGURACIÓN DEL GRÁFICO
+     * ============================================================================
+     */
+
+    async function openChartConfigurationPicker(fallbackInputEl) {
+      if (window.showOpenFilePicker) {
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            types: [{
+              description: 'Configuración de gráfico JSON',
+              accept: { 'application/json': ['.json'] }
+            }],
+            multiple: false
+          });
+          if (handle) {
+            const file = await handle.getFile();
+            await loadChartConfigurationFromFile(file, handle);
+          }
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          console.warn('File System Access API (open) no disponible o falló, usando selector clásico:', err);
+        }
+      }
+      if (fallbackInputEl) fallbackInputEl.click();
+    }
+
+    function sanitizeConfigObject(cfg) {
+      if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg) || !Array.isArray(cfg.selectedSensors)) {
+        throw new Error('El archivo JSON no tiene una estructura válida de configuración.');
+      }
+      const str = (v, max = 20000) => typeof v === 'string' ? v.slice(0, max) : '';
+      const dateStr = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && parseFlexibleDate(v)) ? v : '';
+      const colorMap = (obj) => {
+        const out = Object.create(null);
+        if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+          Object.entries(obj).slice(0, 5000).forEach(([k, v]) => {
+            if (typeof k === 'string' && k.length <= 200 && /^#[0-9a-fA-F]{6}$/.test(String(v || ''))) out[k] = String(v);
+          });
+        }
+        return out;
+      };
+      const dayKey = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && parseFlexibleDate(v);
+      return {
+        ...cfg,
+        selectedSystem: str(cfg.selectedSystem, 200),
+        selectedSensors: [...new Set(cfg.selectedSensors.filter(v => typeof v === 'string' && v.length <= 200))].slice(0, 5000),
+        referenceSensor: str(cfg.referenceSensor, 200),
+        dateStart: dateStr(cfg.dateStart),
+        dateEnd: dateStr(cfg.dateEnd),
+        chartObservations: str(cfg.chartObservations),
+        campaignObservations: str(cfg.campaignObservations),
+        customColors: colorMap(cfg.customColors),
+        campaignColors: colorMap(cfg.campaignColors),
+        hiddenCampaigns: [...new Set((Array.isArray(cfg.hiddenCampaigns) ? cfg.hiddenCampaigns : []).filter(dayKey))].slice(0, 5000),
+        scatterToleranceDays: (isFinite(Number(cfg.scatterToleranceDays)) && Number(cfg.scatterToleranceDays) >= 0 && Number(cfg.scatterToleranceDays) <= 365) ? Number(cfg.scatterToleranceDays) : 1
+      };
+    }
+
+    function buildConfigPayload() {
+      const configPayload = {
+        version: '1.0',
+        savedAt: new Date().toISOString(),
+        presa: appState.metadata.presa || '',
+        selectedSystem: appState.selectedSystem,
+        selectedSensors: [...appState.selectedSensors],
+        referenceSensor: appState.referenceSensor,
+        dateStart: appState.dateStart,
+        dateEnd: appState.dateEnd,
+        magnitude: appState.magnitude,
+        flags: { ...appState.flags },
+        filterOutliers: appState.filterOutliers,
+        showPointMarkers: appState.showPointMarkers,
+        legendMode: appState.legendMode,
+        customColors: { ...appState.customColors },
+        sensorLeftAxis: { ...appState.sensorLeftAxis },
+        leftScalesBounds: JSON.parse(JSON.stringify(appState.leftScalesBounds)),
+        yRightMin: appState.yRightMin,
+        yRightMax: appState.yRightMax,
+        maxGapDays: appState.maxGapDays,
+        chartObservations: appState.chartObservations || '',
+        campaignLegendMode: appState.campaignLegendMode || 'description',
+        campaignReverseX: Boolean(appState.campaignReverseX),
+        campaignShowMarkers: Boolean(appState.campaignShowMarkers),
+        campaignObservations: appState.campaignObservations || '',
+        campaignColors: { ...appState.campaignColors },
+        hiddenCampaigns: [...appState.hiddenCampaigns],
+        scatterToleranceDays: appState.scatterToleranceDays
+      };
+
+      const sanitizeFilePart = (str) => String(str || '')
+        .trim()
+        .replace(/[<>:"/\\|?*\x00-\x1F]+/g, '-')
+        .replace(/\s+/g, ' ');
+
+      const presaPart = sanitizeFilePart(appState.metadata.presa || 'Presa');
+      const sistemaPart = sanitizeFilePart(
+        appState.selectedSystem === '__ALL__' ? 'Todos los subsistemas' : appState.selectedSystem
+      );
+
+      // Eliminado .replace(/-/g, '-') redundante
+      const ventanaPart = `DE ${appState.dateStart || 'aaaa-mm-dd'} Hasta ${appState.dateEnd || 'aaaa-mm-dd'}`;
+
+      // Nombre sin lista de sensores (dio problemas a Julio; no reintroducir).
+      const fileName = appState.loadedConfigFileName
+        ? appState.loadedConfigFileName
+        : `${presaPart}-${sistemaPart}-${ventanaPart}.json`;
+      return { payload: configPayload, fileName };
+    }
+
+    async function saveChartConfiguration() {
+      const { payload: configPayload, fileName } = buildConfigPayload();
+      const jsonContent = JSON.stringify(configPayload, null, 2);
+
+      if (window.showSaveFilePicker) {
+        try {
+          const pickerOptions = {
+            suggestedName: fileName,
+            types: [{
+              description: 'Configuración de gráfico JSON',
+              accept: { 'application/json': ['.json'] }
+            }]
+          };
+          if (appState.loadedConfigFileHandle) {
+            pickerOptions.startIn = appState.loadedConfigFileHandle;
+          }
+          const saveHandle = await window.showSaveFilePicker(pickerOptions);
+          const writable = await saveHandle.createWritable();
+          await writable.write(jsonContent);
+          await writable.close();
+
+          appState.loadedConfigFileHandle = saveHandle;
+          appState.loadedConfigFileName = saveHandle.name;
+          setLoadedConfigBadge(saveHandle.name);
+          showToast(`Configuración guardada en "${saveHandle.name}".`, 'success');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          console.warn('File System Access API (save) no disponible o falló, usando descarga clásica:', err);
+        }
+      }
+
+      const blob = new Blob([jsonContent], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      showToast(`Configuración guardada en "${fileName}".`, 'success');
+    }
+
+    async function loadChartConfigurationFromFile(file, fileHandle = null) {
+      try {
+        if (file.size > 5 * 1024 * 1024) throw new Error('La configuración supera 5 MB.');
+        if (!appState.catalog.length) throw new Error('Carga primero un archivo de datos y después la configuración.');
+        const text = await file.text();
+        const cfg = sanitizeConfigObject(JSON.parse(text));
+        if (cfg.dateStart && cfg.dateEnd && cfg.dateStart > cfg.dateEnd) {
+          [cfg.dateStart, cfg.dateEnd] = [cfg.dateEnd, cfg.dateStart];
+        }
+
+        const sysSelect = document.getElementById('filter-sistema');
+        const availableSystems = new Set([...sysSelect.options].map(o => o.value));
+        if (cfg.selectedSystem && availableSystems.has(cfg.selectedSystem)) {
+          appState.selectedSystem = cfg.selectedSystem;
+          sysSelect.value = cfg.selectedSystem;
+        } else {
+          appState.selectedSystem = '__ALL__';
+          sysSelect.value = '__ALL__';
+        }
+
+        const validCodes = cfg.selectedSensors.filter(code => appState.catalogMap.has(code));
+        appState.selectedSensors = new Set(validCodes);
+        const missingCount = cfg.selectedSensors.length - validCodes.length;
+
+        const refSelect = document.getElementById('ref-sensor-select');
+        refSelect.querySelectorAll('option[data-dynamic-ref="true"]').forEach(o => o.remove());
+        if (cfg.referenceSensor && cfg.referenceSensor !== '__NONE__' && appState.catalogMap.has(cfg.referenceSensor)) {
+          if (![...refSelect.options].some(o => o.value === cfg.referenceSensor)) {
+            const s = appState.catalogMap.get(cfg.referenceSensor);
+            const opt = document.createElement('option');
+            opt.value = s.code;
+            opt.textContent = `${s.description} (${s.code})`;
+            opt.dataset.dynamicRef = 'true';
+            refSelect.appendChild(opt);
+          }
+          appState.referenceSensor = cfg.referenceSensor;
+          refSelect.value = cfg.referenceSensor;
+        } else {
+          appState.referenceSensor = '__NONE__';
+          refSelect.value = '__NONE__';
+        }
+
+        if (cfg.dateStart) {
+          appState.dateStart = cfg.dateStart;
+          document.getElementById('filter-date-start').value = cfg.dateStart;
+        }
+        if (cfg.dateEnd) {
+          appState.dateEnd = cfg.dateEnd;
+          document.getElementById('filter-date-end').value = cfg.dateEnd;
+        }
+        syncDatePresetButtons(null);
+        if (cfg.magnitude === 'medida' || cfg.magnitude === 'lectura') {
+          appState.magnitude = cfg.magnitude;
+          updateMagnitudeButtons(cfg.magnitude);
+        }
+
+        if (cfg.flags && typeof cfg.flags === 'object') {
+          appState.flags = {
+            M: Boolean(cfg.flags.M),
+            N: Boolean(cfg.flags.N),
+            F: Boolean(cfg.flags.F)
+          };
+          document.getElementById('flag-M').checked = appState.flags.M;
+          document.getElementById('flag-N').checked = appState.flags.N;
+          document.getElementById('flag-F').checked = appState.flags.F;
+        }
+
+        appState.filterOutliers = Boolean(cfg.filterOutliers);
+        document.getElementById('toggle-outliers').checked = appState.filterOutliers;
+
+        appState.showPointMarkers = Boolean(cfg.showPointMarkers);
+        document.getElementById('toggle-point-markers').checked = appState.showPointMarkers;
+
+        if (['code', 'description', 'both'].includes(cfg.legendMode)) {
+          appState.legendMode = cfg.legendMode;
+          updateLegendModeButtons('.legend-mode-btn', 'legendMode', cfg.legendMode, 'text-sky-700');
+        }
+
+        // Restauración completa de colores (validados), ejes izquierdos (Y1..Y4), límites y maxGapDays
+        const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+        const ALLOWED_LEFT_AXES = new Set(LEFT_AXIS_SLOTS.map(s => s.id));
+        appState.customColors = Object.create(null);
+        if (cfg.customColors && typeof cfg.customColors === 'object' && !Array.isArray(cfg.customColors)) {
+          Object.entries(cfg.customColors).forEach(([k, v]) => {
+            if (!FORBIDDEN_KEYS.has(k) && /^#[0-9a-fA-F]{6}$/.test(String(v || ''))) {
+              appState.customColors[k] = String(v);
+            }
+          });
+        }
+        appState.sensorLeftAxis = Object.create(null);
+        if (cfg.sensorLeftAxis && typeof cfg.sensorLeftAxis === 'object' && !Array.isArray(cfg.sensorLeftAxis)) {
+          Object.entries(cfg.sensorLeftAxis).forEach(([k, v]) => {
+            if (!FORBIDDEN_KEYS.has(k) && ALLOWED_LEFT_AXES.has(String(v || ''))) {
+              appState.sensorLeftAxis[k] = String(v);
+            }
+          });
+        }
+
+        const restoredBounds = getDefaultLeftScalesBounds();
+        if (cfg.leftScalesBounds && typeof cfg.leftScalesBounds === 'object') {
+          LEFT_AXIS_SLOTS.forEach(slot => {
+            const b = cfg.leftScalesBounds[slot.id];
+            if (b && typeof b === 'object') {
+              restoredBounds[slot.id] = {
+                min: (b.min !== null && b.min !== undefined && isFinite(Number(b.min))) ? Number(b.min) : null,
+                max: (b.max !== null && b.max !== undefined && isFinite(Number(b.max))) ? Number(b.max) : null
+              };
+            }
+          });
+        }
+        appState.leftScalesBounds = restoredBounds;
+
+        appState.yRightMin = (cfg.yRightMin !== null && cfg.yRightMin !== undefined && isFinite(Number(cfg.yRightMin))) ? Number(cfg.yRightMin) : null;
+        appState.yRightMax = (cfg.yRightMax !== null && cfg.yRightMax !== undefined && isFinite(Number(cfg.yRightMax))) ? Number(cfg.yRightMax) : null;
+        document.getElementById('y-right-min').value = appState.yRightMin !== null ? appState.yRightMin : '';
+        document.getElementById('y-right-max').value = appState.yRightMax !== null ? appState.yRightMax : '';
+
+        appState.maxGapDays = (cfg.maxGapDays !== null && cfg.maxGapDays !== undefined && isFinite(Number(cfg.maxGapDays)) && Number(cfg.maxGapDays) > 0)
+          ? Number(cfg.maxGapDays)
+          : null;
+        document.getElementById('max-gap-days').value = appState.maxGapDays !== null ? appState.maxGapDays : '';
+
+        appState.chartObservations = cfg.chartObservations;
+        document.getElementById('chart-observations').value = appState.chartObservations;
+
+        if (['code', 'description', 'both'].includes(cfg.campaignLegendMode)) {
+          appState.campaignLegendMode = cfg.campaignLegendMode;
+          updateLegendModeButtons('.campaign-legend-mode-btn', 'campaignLegendMode', cfg.campaignLegendMode, 'text-violet-700');
+        }
+        appState.campaignReverseX = Boolean(cfg.campaignReverseX);
+        document.getElementById('toggle-campaign-reverse-x').checked = appState.campaignReverseX;
+        appState.campaignShowMarkers = Boolean(cfg.campaignShowMarkers);
+        document.getElementById('toggle-campaign-markers').checked = appState.campaignShowMarkers;
+        appState.campaignObservations = cfg.campaignObservations;
+        document.getElementById('campaign-observations').value = appState.campaignObservations;
+        appState.campaignColors = cfg.campaignColors;
+        appState.hiddenCampaigns = new Set(cfg.hiddenCampaigns);
+        appState._campaignControlsSig = '';
+
+        appState.loadedConfigFileName = file.name;
+        appState.loadedConfigFileHandle = fileHandle;
+        setLoadedConfigBadge(file.name);
+
+        renderSensorChecklist(false);
+        refreshDashboard();
+
+        if (missingCount > 0) {
+          showToast(`Configuración aplicada (${validCodes.length} señales cargadas; ${missingCount} no existen en este archivo).`, 'warning');
+        } else {
+          showToast(`Configuración "${file.name}" aplicada correctamente.`, 'success');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast(`Error al leer la configuración: ${err.message}`, 'error');
+      }
+    }
+  </script>
+</body>
+</html>
