@@ -96,7 +96,7 @@
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">AUSCULTACIÓN DE PRESAS</h1>
             <span id="badge-version" class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-teal-500/20 text-teal-300 border border-teal-500/40">
-              v36
+              v37
             </span>
             <span id="badge-format" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-slate-800 text-sky-300 border border-slate-700">
               SIN ARCHIVO
@@ -641,6 +641,10 @@
                 class="tab-btn px-3.5 py-2 text-xs font-medium rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-slate-900 cursor-pointer whitespace-nowrap">
                 Catálogo Maestro de Sensores (<span id="tab-cat-count">0</span>)
               </button>
+              <button type="button" data-tab="correlations"
+                class="tab-btn px-3.5 py-2 text-xs font-medium rounded-t-xl border-b-2 border-transparent text-slate-600 hover:text-slate-900 cursor-pointer whitespace-nowrap">
+                Correlaciones
+              </button>
             </div>
 
             <div class="pb-2 flex items-center gap-2">
@@ -743,6 +747,89 @@
               </table>
             </div>
           </div>
+          <div id="tab-panel-correlations" class="hidden p-4 space-y-4">
+            <div class="flex flex-wrap items-end gap-3 text-xs text-slate-700">
+              <label class="flex flex-col gap-1 font-medium">Método
+                <select id="corr-method" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:border-teal-500 focus:outline-none">
+                  <option value="pearson">Pearson</option>
+                  <option value="spearman">Spearman</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1 font-medium">Desde (vacío = rango global)
+                <input id="corr-date-start" type="date" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:border-teal-500 focus:outline-none" />
+              </label>
+              <label class="flex flex-col gap-1 font-medium">Hasta
+                <input id="corr-date-end" type="date" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:border-teal-500 focus:outline-none" />
+              </label>
+              <label class="flex flex-col gap-1 font-medium">Mín. datos comunes (n)
+                <input id="corr-min-pairs" type="number" min="3" max="10000" step="1" value="10" class="w-24 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-mono focus:border-teal-500 focus:outline-none" />
+              </label>
+              <label class="flex flex-col gap-1 font-medium">Tolerancia emparejado (días)
+                <input id="corr-tolerance-days" type="number" min="0" max="365" step="0.5" value="1" class="w-24 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-mono focus:border-teal-500 focus:outline-none"
+                  title="La misma tolerancia que usa la dispersión hidrostática; cada lectura se usa una sola vez" />
+              </label>
+              <label class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl cursor-pointer">
+                <input type="checkbox" id="corr-detrend" class="rounded text-teal-600 focus:ring-0" /><span>Quitar tendencia lineal</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl cursor-pointer">
+                <input type="checkbox" id="corr-deseason" class="rounded text-teal-600 focus:ring-0" /><span>Quitar estacionalidad (media mensual)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl cursor-pointer">
+                <input type="checkbox" id="corr-outliers" class="rounded text-teal-600 focus:ring-0" /><span>Excluir atípicos (IQR)</span>
+              </label>
+              <button type="button" id="btn-corr-recalc" class="px-3 py-2 rounded-xl text-xs font-semibold bg-teal-700 hover:bg-teal-600 text-white transition cursor-pointer">Recalcular</button>
+            </div>
+            <p id="corr-status" class="text-[11px] text-slate-500 font-mono"></p>
+            <div id="corr-warnings" class="space-y-1 text-[11px] text-amber-800"></div>
+
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Mapa de calor sensor × sensor</h3>
+              <p class="text-[11px] text-slate-500 mb-2">Coeficiente entre sensores seleccionados (escala −1 azul a +1 rojo; valor y n en cada casilla; * p&lt;0,05, ** p&lt;0,01). Pincha una casilla para ver el detalle del par.</p>
+              <div id="corr-matrix" class="overflow-x-auto"></div>
+            </div>
+
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Sensores frente a variables externas (mejor retardo 0–90 días)</h3>
+              <p id="corr-external-list" class="text-[11px] text-slate-500 mb-1"></p>
+              <p class="text-[11px] text-amber-800 mb-2">Ojo: elegir el mejor retardo entre muchos infla la correlación aparente; contrástalo con el retardo físicamente esperable y con la significación.</p>
+              <div id="corr-external-matrix" class="overflow-x-auto"></div>
+            </div>
+
+            <div class="border-t border-slate-100 pt-3 space-y-3">
+              <div class="flex flex-wrap items-end gap-3 text-xs text-slate-700">
+                <label class="flex flex-col gap-1 font-medium">Variable X
+                  <select id="corr-pair-x" class="max-w-64 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:border-teal-500 focus:outline-none"></select>
+                </label>
+                <label class="flex flex-col gap-1 font-medium">Variable Y
+                  <select id="corr-pair-y" class="max-w-64 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:border-teal-500 focus:outline-none"></select>
+                </label>
+                <label class="flex flex-col gap-1 font-medium">Retardo de X (días)
+                  <input id="corr-pair-lag" type="number" min="0" max="90" step="1" value="0" class="w-24 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-mono focus:border-teal-500 focus:outline-none" />
+                </label>
+                <label class="flex flex-col gap-1 font-medium">Ventana móvil (días)
+                  <input id="corr-window-days" type="number" min="1" max="36500" step="1" value="365" class="w-28 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-mono focus:border-teal-500 focus:outline-none" />
+                </label>
+                <label class="flex flex-col gap-1 font-medium">o ventana móvil (nº pares, 0 = usar días)
+                  <input id="corr-window-pairs" type="number" min="0" max="100000" step="1" value="0" class="w-36 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-mono focus:border-teal-500 focus:outline-none" />
+                </label>
+              </div>
+              <div>
+                <h3 id="corr-detail-title" class="text-sm font-bold text-slate-900">Detalle del par</h3>
+                <p id="corr-detail-stats" class="text-xs text-slate-600 font-mono mt-0.5">Pincha una casilla de los mapas de calor o elige el par.</p>
+              </div>
+              <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                <div>
+                  <p class="text-[11px] font-semibold text-slate-600 mb-1">Dispersión y recta de regresión</p>
+                  <div class="relative w-full h-[270px]"><canvas id="chart-corr-scatter"></canvas></div>
+                </div>
+                <div>
+                  <p class="text-[11px] font-semibold text-slate-600 mb-1">Correlación móvil del par</p>
+                  <div class="relative w-full h-[270px]"><canvas id="chart-corr-rolling"></canvas></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
         </div>
 
       </div>
@@ -825,6 +912,9 @@
       campaignShowMarkers: false,
       campaignObservations: '',
       scatterToleranceDays: 1,
+      correlations: null, // se inicializa tras getDefaultCorrelationsConfig()
+      _corrPairSig: '',
+      _corrExportRows: [],
       campaignColors: Object.create(null),
       hiddenCampaigns: new Set(),
       _campaignControlsSig: '',
@@ -844,7 +934,9 @@
         timeseries: null,
         campaign: null,
         scatter: null,
-        quality: null
+        quality: null,
+        corrScatter: null,
+        corrRolling: null
       }
     };
 
@@ -1460,6 +1552,9 @@ if(euMatch) {
       appState.chartObservations = '';
       appState.campaignObservations = '';
       appState.scatterToleranceDays = 1;
+      appState.correlations = getDefaultCorrelationsConfig();
+      appState._corrPairSig = '';
+      appState._corrExportRows = [];
       appState.campaignColors = Object.create(null);
       appState.hiddenCampaigns = new Set();
       appState._campaignControlsSig = '';
@@ -1483,6 +1578,7 @@ if(euMatch) {
       setVal('y-right-max', '');
       setVal('max-gap-days', '');
       setVal('scatter-tolerance-days', '1');
+      syncCorrelationControlsUI();
       setVal('chart-observations', '');
       setVal('campaign-observations', '');
       setVal('sensor-search', '');
@@ -2075,6 +2171,7 @@ if(euMatch) {
       document.getElementById('tab-cat-count').textContent = appState.catalog.length;
       if (appState.activeTab === 'records') renderRecordsTable();
       else if (appState.activeTab === 'catalog') renderCatalogTable();
+      else if (appState.activeTab === 'correlations') debouncedCorrRender();
       else renderStatsTable();
     }
 
@@ -2718,24 +2815,9 @@ if(euMatch) {
      * máximo una vez y solo si está dentro de la tolerancia (días).
      */
     function pairSeriesByTolerance(xPoints, yPoints, toleranceDays) {
-      const tolMs = Math.max(0, Number(toleranceDays) || 0) * 86400000;
       const xs = [...(xPoints || [])].filter(p => p && isFinite(p.ts) && isFinite(p.val)).sort((a, b) => a.ts - b.ts);
       const ys = [...(yPoints || [])].filter(p => p && isFinite(p.ts) && isFinite(p.val)).sort((a, b) => a.ts - b.ts);
-      const pairs = [];
-      const pool = [];
-      let xi = 0;
-      for (const y of ys) {
-        while (xi < xs.length && xs[xi].ts <= y.ts + tolMs) { pool.push(xs[xi]); xi++; }
-        while (pool.length && pool[0].ts < y.ts - tolMs) pool.shift();
-        if (!pool.length) continue;
-        let bestIdx = 0;
-        for (let i = 1; i < pool.length; i++) {
-          if (Math.abs(pool[i].ts - y.ts) < Math.abs(pool[bestIdx].ts - y.ts)) bestIdx = i;
-        }
-        const x = pool.splice(bestIdx, 1)[0]; // sin reutilizar lecturas
-        pairs.push({ x: x.val, y: y.val, xTs: x.ts, yTs: y.ts, dateStr: formatDateES(y.date || new Date(y.ts)) });
-      }
-      return pairs;
+      return pairSortedSeriesByTolerance(xs, ys, toleranceDays);
     }
 
     /** Regresión lineal con sumas centradas (estable con X grandes, p. ej. cotas). */
@@ -2915,6 +2997,644 @@ if(euMatch) {
           }
         });
       }
+    }
+
+
+    /**
+     * ============================================================================
+     * 5b. PESTAÑA «CORRELACIONES» (v37)
+     * Mapas de calor sensor×sensor y sensor×variable externa con retardos,
+     * detalle de dispersión con significación y correlación móvil.
+     * Emparejado con la tolerancia compartida con la dispersión hidrostática
+     * (appState.scatterToleranceDays), sin reutilizar lecturas.
+     * ============================================================================
+     */
+    const CORR_LAGS_DAYS = [0, 1, 3, 7, 14, 21, 30, 45, 60, 90];
+    const CORR_MAX_SENSORS = 30;
+
+    function getDefaultCorrelationsConfig() {
+      return {
+        method: 'pearson', dateStart: '', dateEnd: '',
+        detrend: false, deseasonalize: false, excludeOutliers: false,
+        minPairs: 10, toleranceDays: 1,
+        windowDays: 365, windowPairs: 0,
+        pairX: '', pairY: '', pairLagDays: 0
+      };
+    }
+    appState.correlations = getDefaultCorrelationsConfig();
+
+    /** Sanea la sección correlations de un JSON; config antigua sin sección => valores por defecto. */
+    function sanitizeCorrelationsConfig(raw, fallbackTolerance) {
+      const d = getDefaultCorrelationsConfig();
+      const c = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+      const dateStr = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && parseFlexibleDate(v)) ? v : '';
+      const numIn = (v, min, max, def) => (v !== null && v !== undefined && v !== '' && typeof v !== 'boolean' && isFinite(Number(v)) && Number(v) >= min && Number(v) <= max) ? Number(v) : def;
+      const str = (v) => typeof v === 'string' ? v.slice(0, 200) : '';
+      let dateStart = dateStr(c.dateStart), dateEnd = dateStr(c.dateEnd);
+      if (dateStart && dateEnd && dateStart > dateEnd) [dateStart, dateEnd] = [dateEnd, dateStart];
+      return {
+        method: c.method === 'spearman' ? 'spearman' : 'pearson',
+        dateStart, dateEnd,
+        detrend: Boolean(c.detrend),
+        deseasonalize: Boolean(c.deseasonalize),
+        excludeOutliers: Boolean(c.excludeOutliers),
+        minPairs: Math.round(numIn(c.minPairs, 3, 10000, d.minPairs)),
+        toleranceDays: numIn(c.toleranceDays, 0, 365,
+          numIn(fallbackTolerance, 0, 365, d.toleranceDays)),
+        windowDays: Math.round(numIn(c.windowDays, 1, 36500, d.windowDays)),
+        windowPairs: Math.round(numIn(c.windowPairs, 0, 100000, d.windowPairs)),
+        pairX: str(c.pairX), pairY: str(c.pairY),
+        pairLagDays: Math.round(numIn(c.pairLagDays, 0, 90, 0))
+      };
+    }
+
+    function normalizeCorrText(v) {
+      return String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    /**
+     * Detecta variables externas entre las series del catálogo por código,
+     * descripción, sistema y unidad. Patrones documentados:
+     * - Nivel de embalse: descripción con «embalse», código MNE o unidad m.s.n.m.
+     *   (se excluye «nivelación» topográfica).
+     * - Lluvia: «lluvia/precipitación/pluviómetro», unidad l/m² o código TPM…P.
+     * - Temperatura: «temperatura/termómetro», unidad °C o código TPM…T.
+     */
+    function detectExternalVariables(catalog) {
+      const out = [];
+      for (const c of (catalog || [])) {
+        const code = String(c.code || '');
+        const desc = normalizeCorrText(c.description);
+        const unit = normalizeCorrText((c.unitMedida || '') + ' ' + (c.unitLectura || ''));
+        const codeU = code.toUpperCase();
+        let type = null, label = '';
+        if (!desc.includes('nivelacion') &&
+            (desc.includes('embalse') || codeU.includes('MNE') || unit.includes('m.s.n.m'))) {
+          type = 'nivel'; label = 'Nivel de embalse';
+        } else if (desc.includes('lluvia') || desc.includes('precipit') || desc.includes('pluvio') ||
+                   unit.includes('l/m') || (codeU.includes('TPM') && codeU.endsWith('P'))) {
+          type = 'lluvia'; label = 'Lluvia';
+        } else if (desc.includes('temperatura') || desc.includes('termometro') ||
+                   unit.includes('°c') || (codeU.includes('TPM') && codeU.endsWith('T'))) {
+          type = 'temperatura'; label = 'Temperatura';
+        }
+        if (type) out.push({ code, type, label, description: c.description || code });
+      }
+      return out;
+    }
+
+    /**
+     * Transforma una serie antes de correlacionar, en este orden:
+     * 1) quitar tendencia lineal (residuos + media), 2) quitar estacionalidad
+     * restando la media de cada mes del año (solo meses con >=2 datos y si hay
+     * >=24 puntos y >=6 meses representados), 3) excluir atípicos por IQR
+     * (vallas 1,5·IQR, solo con >=8 puntos). No muta la entrada.
+     */
+    function transformCorrelationSeries(points, opts) {
+      let pts = (points || []).filter(p => p && isFinite(p.ts) && isFinite(p.val))
+        .map(p => ({ ts: p.ts, val: p.val })).sort((a, b) => a.ts - b.ts);
+      const o = opts || {};
+      if (o.detrend && pts.length >= 3) {
+        const t0 = pts[0].ts;
+        const xs = pts.map(p => (p.ts - t0) / 86400000);
+        const reg = computeLinearRegression(pts.map((p, i) => ({ x: xs[i], y: p.val })));
+        if (reg.slope !== null) {
+          const meanX = xs.reduce((a, b) => a + b, 0) / xs.length;
+          pts = pts.map((p, i) => ({ ts: p.ts, val: p.val - reg.slope * (xs[i] - meanX) }));
+        }
+      }
+      if (o.deseasonalize && pts.length >= 24) {
+        const byMonth = new Map();
+        let total = 0;
+        for (const p of pts) {
+          const m = new Date(p.ts).getMonth();
+          if (!byMonth.has(m)) byMonth.set(m, []);
+          byMonth.get(m).push(p.val); total += p.val;
+        }
+        const usable = [...byMonth.entries()].filter(([, v]) => v.length >= 2);
+        if (usable.length >= 6) {
+          const grand = total / pts.length;
+          const monthMean = new Map(usable.map(([m, v]) => [m, v.reduce((a, b) => a + b, 0) / v.length]));
+          pts = pts.map(p => {
+            const mm = monthMean.get(new Date(p.ts).getMonth());
+            return mm === undefined ? p : { ts: p.ts, val: p.val - (mm - grand) };
+          });
+        }
+      }
+      if (o.excludeOutliers && pts.length >= 8) {
+        const vals = pts.map(p => p.val).sort((a, b) => a - b);
+        const q1 = getQuantile(vals, 0.25), q3 = getQuantile(vals, 0.75);
+        const iqr = q3 - q1;
+        if (iqr > 0) {
+          const lo = q1 - 1.5 * iqr, hi = q3 + 1.5 * iqr;
+          pts = pts.filter(p => p.val >= lo && p.val <= hi);
+        }
+      }
+      return pts;
+    }
+
+    /** Rangos con empates promediados (para Spearman). */
+    function rankValues(values) {
+      const idx = values.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]);
+      const ranks = new Array(values.length);
+      let i = 0;
+      while (i < idx.length) {
+        let j = i;
+        while (j + 1 < idx.length && idx[j + 1][0] === idx[i][0]) j++;
+        const avg = (i + j) / 2 + 1;
+        for (let k = i; k <= j; k++) ranks[idx[k][1]] = avg;
+        i = j + 1;
+      }
+      return ranks;
+    }
+
+    function logGammaCorr(z) { // Lanczos
+      const c = [0.9999999999998099, 676.5203681218851, -1259.1392167224028,
+        771.3234287776531, -176.6150291621406, 12.507343278686905,
+        -0.13857109526572012, 9.984369578019572e-6, 1.5056327351493116e-7];
+      if (z < 0.5) return Math.log(Math.PI) - Math.log(Math.sin(Math.PI * z)) - logGammaCorr(1 - z);
+      z -= 1;
+      let x = c[0];
+      for (let i = 1; i < c.length; i++) x += c[i] / (z + i);
+      const t = z + c.length - 1.5;
+      return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+    }
+
+    function incompleteBetaCorr(x, a, b) { // fracción continua (Numerical Recipes)
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      const bt = Math.exp(logGammaCorr(a + b) - logGammaCorr(a) - logGammaCorr(b)
+        + a * Math.log(x) + b * Math.log(1 - x));
+      const betacf = (aa, bb, xx) => {
+        const MAXIT = 200, EPS = 3e-12, FPMIN = 1e-300;
+        let qab = aa + bb, qap = aa + 1, qam = aa - 1;
+        let c = 1, d = 1 - qab * xx / qap;
+        if (Math.abs(d) < FPMIN) d = FPMIN;
+        d = 1 / d;
+        let h = d;
+        for (let m = 1; m <= MAXIT; m++) {
+          const m2 = 2 * m;
+          let aaTerm = m * (bb - m) * xx / ((qam + m2) * (aa + m2));
+          d = 1 + aaTerm * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+          c = 1 + aaTerm / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+          d = 1 / d; h *= d * c;
+          aaTerm = -(aa + m) * (qab + m) * xx / ((aa + m2) * (qap + m2));
+          d = 1 + aaTerm * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+          c = 1 + aaTerm / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+          d = 1 / d;
+          const del = d * c; h *= del;
+          if (Math.abs(del - 1) < EPS) break;
+        }
+        return h;
+      };
+      if (x < (a + 1) / (a + b + 2)) return bt * betacf(a, b, x) / a;
+      return 1 - bt * betacf(b, a, 1 - x) / b;
+    }
+
+    /** p-valor bilateral de un coeficiente de correlación (t de Student). */
+    function correlationPValue(r, n) {
+      if (r === null || r === undefined || !isFinite(r) || !isFinite(n) || n < 3) return null;
+      if (Math.abs(r) >= 1) return 0;
+      const df = n - 2;
+      const t2 = (r * r * df) / (1 - r * r);
+      const p = incompleteBetaCorr(df / (df + t2), df / 2, 0.5);
+      return Math.max(0, Math.min(1, p));
+    }
+
+    /**
+     * Coeficiente Pearson/Spearman desde pares emparejados. Por debajo del
+     * mínimo de datos comunes (y de 3) no se da coeficiente: datos insuficientes.
+     */
+    function computeCorrelationFromPairs(pairs, method, minPairs) {
+      const pts = (pairs || []).filter(p => p && isFinite(p.x) && isFinite(p.y));
+      const n = pts.length;
+      const min = Math.max(3, Math.round(Number(minPairs) || 3));
+      if (n < min) return { r: null, r2: null, n, p: null, sufficient: false };
+      let work = pts;
+      if (method === 'spearman') {
+        const rx = rankValues(pts.map(p => p.x));
+        const ry = rankValues(pts.map(p => p.y));
+        work = pts.map((p, i) => ({ x: rx[i], y: ry[i] }));
+      }
+      const reg = computeLinearRegression(work);
+      if (reg.r === null) return { r: null, r2: null, n, p: null, sufficient: true };
+      return { r: reg.r, r2: reg.r2, n, p: correlationPValue(reg.r, n), sufficient: true };
+    }
+
+    /** Empareja series ya ordenadas sin reutilizar lecturas (núcleo de pairSeriesByTolerance). */
+    function pairSortedSeriesByTolerance(xs, ys, toleranceDays, includeDateStr = true) {
+      const tolMs = Math.max(0, Number(toleranceDays) || 0) * 86400000;
+      const pairs = [];
+      const pool = [];
+      let poolStart = 0, xi = 0;
+      for (const y of ys) {
+        while (xi < xs.length && xs[xi].ts <= y.ts + tolMs) { pool.push(xs[xi]); xi++; }
+        while (poolStart < pool.length && pool[poolStart].ts < y.ts - tolMs) poolStart++;
+        if (poolStart >= pool.length) continue;
+        let bestIdx = poolStart;
+        for (let i = poolStart + 1; i < pool.length; i++) {
+          if (Math.abs(pool[i].ts - y.ts) < Math.abs(pool[bestIdx].ts - y.ts)) bestIdx = i;
+        }
+        const x = pool.splice(bestIdx, 1)[0]; // sin reutilizar lecturas
+        pairs.push({ x: x.val, y: y.val, xTs: x.ts, yTs: y.ts, dateStr: includeDateStr ? formatDateES(new Date(y.ts)) : '' });
+      }
+      return pairs;
+    }
+
+    function pairCorrelationSeries(xPoints, yPoints, toleranceDays, lagDays, includeDateStr = false) {
+      const lagMs = (Number(lagDays) || 0) * 86400000;
+      const xs = lagMs === 0 ? xPoints : xPoints.map(p => ({ ts: p.ts + lagMs, val: p.val }));
+      return pairSortedSeriesByTolerance(xs, yPoints, toleranceDays, includeDateStr);
+    }
+
+    /** Mejor retardo 0–90 días por |r| entre los retardos probados. */
+    function bestLagCorrelation(xPoints, yPoints, opts) {
+      const o = opts || {};
+      let best = null;
+      for (const lag of CORR_LAGS_DAYS) {
+        const pairs = pairCorrelationSeries(xPoints, yPoints, o.toleranceDays, lag);
+        const res = computeCorrelationFromPairs(pairs, o.method, o.minPairs);
+        const cand = { ...res, lag };
+        if (res.r !== null && (best === null || best.r === null || Math.abs(res.r) > Math.abs(best.r))) best = cand;
+        else if (best === null) best = cand;
+      }
+      return best;
+    }
+
+    /**
+     * Correlación móvil del par: ventana de días (windowDays) o de nº de pares
+     * (windowPairs > 0 tiene prioridad). Cada punto lleva su n; si la ventana
+     * no alcanza el mínimo, r = null.
+     */
+    function computeRollingCorrelation(pairs, opts) {
+      const o = opts || {};
+      const pts = [...(pairs || [])].filter(p => p && isFinite(p.x) && isFinite(p.y) && isFinite(p.yTs))
+        .sort((a, b) => a.yTs - b.yTs);
+      const out = [];
+      if (!pts.length) return out;
+      const step = Math.max(1, Math.ceil(pts.length / 600));
+      const windowMs = Math.max(1, Number(o.windowDays) || 365) * 86400000;
+      const windowPairs = Math.round(Number(o.windowPairs) || 0);
+      let start = 0;
+      for (let i = 0; i < pts.length; i++) {
+        if (windowPairs > 0) start = Math.max(0, i - windowPairs + 1);
+        else while (start <= i && pts[start].yTs < pts[i].yTs - windowMs) start++;
+        if (i % step !== 0 && i !== pts.length - 1) continue;
+        const slice = pts.slice(start, i + 1);
+        const res = computeCorrelationFromPairs(slice, o.method, o.minPairs);
+        out.push({ ts: pts[i].yTs, r: res.r, n: res.n, p: res.p });
+      }
+      return out;
+    }
+
+    function corrColorScale(r) {
+      if (r === null || r === undefined || !isFinite(r)) return '#e2e8f0';
+      const t = Math.max(-1, Math.min(1, r));
+      const neg = [37, 99, 235], mid = [248, 250, 252], pos = [220, 38, 38];
+      const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+      const rgb = t < 0 ? mix(mid, neg, -t) : mix(mid, pos, t);
+      return `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+    }
+
+    function corrFmt(v, dec = 2) {
+      return (v === null || v === undefined || !isFinite(v)) ? '—' : Number(v).toFixed(dec).replace('.', ',');
+    }
+    function corrFmtP(p) {
+      if (p === null || p === undefined || !isFinite(p)) return '—';
+      return p < 0.001 ? '<0,001' : corrFmt(p, 3);
+    }
+    function corrSigMark(p) {
+      if (p === null || p === undefined || !isFinite(p)) return '';
+      return p < 0.01 ? '**' : (p < 0.05 ? '*' : '');
+    }
+
+    /** Serie cruda para correlaciones: rango propio (o global), magnitud y flags globales. */
+    function getCorrelationRawSeries(code, cfg) {
+      const startStr = cfg.dateStart || appState.dateStart;
+      const endStr = cfg.dateEnd || appState.dateEnd;
+      const startTs = startStr ? (parseFlexibleDate(startStr + ' 00:00:00')?.getTime() ?? -Infinity) : -Infinity;
+      const endTs = endStr ? (parseFlexibleDate(endStr + ' 23:59:59')?.getTime() ?? Infinity) : Infinity;
+      const raw = appState.recordsBySensor.get(code) || [];
+      const pts = [];
+      for (const r of raw) {
+        if (r.ts < startTs || r.ts > endTs) continue;
+        const flagAllowed =
+          (r.flag === 'M' && appState.flags.M) ||
+          (r.flag === 'N' && appState.flags.N) ||
+          (r.flag === 'F' && appState.flags.F) ||
+          (!['M', 'N', 'F'].includes(r.flag) && appState.flags.M);
+        if (!flagAllowed) continue;
+        const val = r[appState.magnitude];
+        if (val === null || val === undefined || !isFinite(val)) continue;
+        pts.push({ ts: r.ts, val });
+      }
+      return pts; // recordsBySensor ya está ordenado por ts
+    }
+
+    function syncCorrelationControlsUI() {
+      const cfg = appState.correlations || getDefaultCorrelationsConfig();
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      const setChk = (id, c) => { const el = document.getElementById(id); if (el) el.checked = Boolean(c); };
+      setVal('corr-method', cfg.method);
+      setVal('corr-date-start', cfg.dateStart || '');
+      setVal('corr-date-end', cfg.dateEnd || '');
+      setVal('corr-min-pairs', cfg.minPairs);
+      setVal('corr-tolerance-days', appState.scatterToleranceDays);
+      setChk('corr-detrend', cfg.detrend);
+      setChk('corr-deseason', cfg.deseasonalize);
+      setChk('corr-outliers', cfg.excludeOutliers);
+      setVal('corr-pair-lag', cfg.pairLagDays);
+      setVal('corr-window-days', cfg.windowDays);
+      setVal('corr-window-pairs', cfg.windowPairs);
+    }
+
+    const debouncedCorrRender = debounce(() => {
+      if (appState.activeTab === 'correlations') renderCorrelationsTab();
+    }, 250);
+
+    function corrCellHtml(res, xCode, yCode, lag) {
+      const title = res.r !== null
+        ? `${xCode} → ${yCode}${lag ? ` (retardo ${lag} d)` : ''}: r=${corrFmt(res.r, 3)}, n=${res.n}, p=${corrFmtP(res.p)}`
+        : `${xCode} → ${yCode}: datos insuficientes (n=${res.n})`;
+      const main = res.r !== null ? `${corrFmt(res.r)}${corrSigMark(res.p)}` : '—';
+      const sub = lag ? `n=${res.n} · ${lag} d` : `n=${res.n}`;
+      const dark = res.r !== null && Math.abs(res.r) > 0.55;
+      return `<td class="p-0.5"><button type="button" data-corr-x="${escapeHtml(xCode)}" data-corr-y="${escapeHtml(yCode)}" data-corr-lag="${lag || 0}"
+        title="${escapeHtml(title)}" class="w-full min-w-16 rounded-lg px-1.5 py-1.5 text-center cursor-pointer hover:ring-2 hover:ring-teal-600"
+        style="background:${corrColorScale(res.r)};color:${dark ? '#ffffff' : '#1e293b'}">
+        <span class="block text-xs font-mono font-semibold leading-tight">${main}</span>
+        <span class="block text-[10px] font-mono leading-tight opacity-80">${sub}</span></button></td>`;
+    }
+
+    function renderCorrelationsTab() {
+      const cfg = appState.correlations;
+      const status = document.getElementById('corr-status');
+      const warnings = document.getElementById('corr-warnings');
+      const matrixEl = document.getElementById('corr-matrix');
+      const extEl = document.getElementById('corr-external-matrix');
+      const extList = document.getElementById('corr-external-list');
+      if (!status || !matrixEl || !extEl) return;
+
+      const warn = [];
+      if (!cfg.detrend) warn.push('Sin quitar tendencia: dos series con tendencia común pueden dar correlaciones altas espurias.');
+      warnings.innerHTML = warn.map(w =>
+        `<p class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5">${escapeHtml(w)}</p>`).join('');
+
+      if (!appState.catalog.length) {
+        status.textContent = 'Carga primero un archivo de datos.';
+        matrixEl.innerHTML = ''; extEl.innerHTML = ''; extList.textContent = '';
+        return;
+      }
+      const selected = [...appState.selectedSensors];
+      if (!selected.length) {
+        status.textContent = 'Selecciona al menos un sensor para calcular correlaciones.';
+        matrixEl.innerHTML = ''; extEl.innerHTML = ''; extList.textContent = '';
+        return;
+      }
+      const sensors = selected.slice(0, CORR_MAX_SENSORS);
+      const externals = detectExternalVariables(appState.catalog);
+      const externalCodes = new Set(externals.map(e => e.code));
+      const rangeTxt = `${cfg.dateStart || appState.dateStart || '—'} → ${cfg.dateEnd || appState.dateEnd || '—'}`;
+      status.textContent =
+        `${cfg.method === 'spearman' ? 'Spearman (ρ)' : 'Pearson (r)'} · ${rangeTxt} · tol. ${appState.scatterToleranceDays} d · mín. n=${cfg.minPairs}` +
+        (selected.length > CORR_MAX_SENSORS ? ` · matriz limitada a los primeros ${CORR_MAX_SENSORS} de ${selected.length} sensores seleccionados` : '');
+
+      const seriesCache = new Map();
+      const getSeries = (code) => {
+        if (!seriesCache.has(code)) {
+          seriesCache.set(code, transformCorrelationSeries(getCorrelationRawSeries(code, cfg), cfg));
+        }
+        return seriesCache.get(code);
+      };
+      const corrOpts = { method: cfg.method, minPairs: cfg.minPairs, toleranceDays: appState.scatterToleranceDays };
+      const exportRows = [];
+
+      // 1) Mapa de calor sensor × sensor (simétrico: se calcula media matriz)
+      const results = new Map();
+      for (let i = 0; i < sensors.length; i++) {
+        for (let j = i; j < sensors.length; j++) {
+          let res;
+          if (i === j) {
+            const n = getSeries(sensors[i]).length;
+            res = n >= Math.max(3, cfg.minPairs)
+              ? { r: 1, r2: 1, n, p: 0, sufficient: true }
+              : { r: null, r2: null, n, p: null, sufficient: false };
+          } else {
+            const pairs = pairCorrelationSeries(getSeries(sensors[j]), getSeries(sensors[i]), corrOpts.toleranceDays, 0);
+            res = computeCorrelationFromPairs(pairs, cfg.method, cfg.minPairs);
+          }
+          results.set(`${i}|${j}`, res);
+          results.set(`${j}|${i}`, res);
+          exportRows.push(['sensor-sensor', sensors[j], sensors[i], 0, cfg.method, res]);
+        }
+      }
+      const head = sensors.map(c => `<th class="px-1.5 py-1 text-[10px] font-mono font-semibold text-slate-600" title="${escapeHtml(formatSensorLegendLabel(c))}">${escapeHtml(c)}</th>`).join('');
+      const body = sensors.map((rowCode, i) =>
+        `<tr><th class="px-1.5 py-1 text-[10px] font-mono font-semibold text-slate-600 text-left whitespace-nowrap" title="${escapeHtml(formatSensorLegendLabel(rowCode))}">${escapeHtml(rowCode)}</th>` +
+        sensors.map((colCode, j) => corrCellHtml(results.get(`${i}|${j}`), colCode, rowCode, 0)).join('') + '</tr>'
+      ).join('');
+      matrixEl.innerHTML = `<table class="border-collapse"><thead><tr><th></th>${head}</tr></thead><tbody>${body}</tbody></table>`;
+
+      // 2) Sensores frente a variables externas, mejor retardo 0–90 días
+      if (!externals.length) {
+        extList.textContent = 'No se han detectado variables externas (nivel de embalse, lluvia o temperatura) entre las series cargadas.';
+        extEl.innerHTML = '';
+      } else {
+        extList.textContent = 'Variables externas detectadas: ' +
+          externals.map(e => `${e.label}: ${e.description} (${e.code})`).join(' · ');
+        const rowSensors = sensors.filter(c => !externalCodes.has(c));
+        const rows = rowSensors.length ? rowSensors : sensors;
+        const extHead = externals.map(e =>
+          `<th class="px-1.5 py-1 text-[10px] font-mono font-semibold text-slate-600" title="${escapeHtml(e.description)} (${escapeHtml(e.code)})">${escapeHtml(e.label)}<br/>${escapeHtml(e.code)}</th>`).join('');
+        const extBody = rows.map(rowCode =>
+          `<tr><th class="px-1.5 py-1 text-[10px] font-mono font-semibold text-slate-600 text-left whitespace-nowrap" title="${escapeHtml(formatSensorLegendLabel(rowCode))}">${escapeHtml(rowCode)}</th>` +
+          externals.map(e => {
+            const res = e.code === rowCode
+              ? { r: null, r2: null, n: 0, p: null, sufficient: false, lag: 0 }
+              : bestLagCorrelation(getSeries(e.code), getSeries(rowCode), corrOpts);
+            exportRows.push(['externa-sensor', e.code, rowCode, res.lag, cfg.method, res]);
+            return corrCellHtml(res, e.code, rowCode, res.lag);
+          }).join('') + '</tr>'
+        ).join('');
+        extEl.innerHTML = `<table class="border-collapse"><thead><tr><th></th>${extHead}</tr></thead><tbody>${extBody}</tbody></table>`;
+      }
+      appState._corrExportRows = exportRows;
+
+      // Selectores del par (solo se repueblan si cambia el conjunto)
+      const pairCodes = [...new Set([...sensors, ...externals.map(e => e.code)])];
+      const sig = pairCodes.join('|');
+      const selX = document.getElementById('corr-pair-x');
+      const selY = document.getElementById('corr-pair-y');
+      if (sig !== appState._corrPairSig) {
+        appState._corrPairSig = sig;
+        [selX, selY].forEach(sel => {
+          if (!sel) return;
+          sel.innerHTML = pairCodes.map(c =>
+            `<option value="${escapeHtml(c)}">${escapeHtml(formatSensorLegendLabel(c))}</option>`).join('');
+        });
+      }
+      if (!pairCodes.includes(cfg.pairX)) cfg.pairX = externals.length ? externals[0].code : (sensors[0] || '');
+      if (!pairCodes.includes(cfg.pairY) || cfg.pairY === cfg.pairX) {
+        cfg.pairY = sensors.find(c => c !== cfg.pairX) || sensors[0] || '';
+      }
+      if (selX) selX.value = cfg.pairX;
+      if (selY) selY.value = cfg.pairY;
+
+      renderCorrelationDetail(getSeries);
+    }
+
+    function renderCorrelationDetail(getSeriesFn) {
+      const cfg = appState.correlations;
+      const title = document.getElementById('corr-detail-title');
+      const stats = document.getElementById('corr-detail-stats');
+      if (!title || !stats) return;
+      const getSeries = getSeriesFn || ((code) =>
+        transformCorrelationSeries(getCorrelationRawSeries(code, cfg), cfg));
+      if (!cfg.pairX || !cfg.pairY) {
+        title.textContent = 'Detalle del par';
+        stats.textContent = 'Pincha una casilla de los mapas de calor o elige el par.';
+        return;
+      }
+      const pairs = pairCorrelationSeries(getSeries(cfg.pairX), getSeries(cfg.pairY),
+        appState.scatterToleranceDays, cfg.pairLagDays, true);
+      const res = computeCorrelationFromPairs(pairs, cfg.method, cfg.minPairs);
+      const reg = computeLinearRegression(pairs);
+      const rLabel = cfg.method === 'spearman' ? 'ρ' : 'r';
+      title.textContent = `${formatSensorLegendLabel(cfg.pairX)} (X${cfg.pairLagDays ? `, retardo ${cfg.pairLagDays} d` : ''}) vs. ${formatSensorLegendLabel(cfg.pairY)} (Y)`;
+      stats.textContent = res.r !== null
+        ? `${rLabel} = ${corrFmt(res.r, 4)}${corrSigMark(res.p)} · R² = ${corrFmt(res.r2, 4)} · n = ${res.n} · p = ${corrFmtP(res.p)}` +
+          (reg.slope !== null ? ` · y = ${corrFmt(reg.slope, 4)}x ${reg.intercept >= 0 ? '+' : '−'} ${corrFmt(Math.abs(reg.intercept), 2)}` : '')
+        : `Datos insuficientes o sin variación: n = ${res.n} (mínimo ${Math.max(3, cfg.minPairs)})`;
+
+      if (typeof Chart === 'undefined') return;
+      const line = reg.slope !== null
+        ? [{ x: reg.minX, y: reg.slope * reg.minX + reg.intercept },
+           { x: reg.maxX, y: reg.slope * reg.maxX + reg.intercept }]
+        : [];
+      const scatData = {
+        datasets: [
+          { label: 'Pares emparejados', data: pairs, backgroundColor: 'rgba(13,148,136,0.55)',
+            borderColor: '#0d9488', pointRadius: 3.5, pointHoverRadius: 6 },
+          { label: 'Recta de regresión', type: 'line', data: line, borderColor: '#e11d48',
+            borderWidth: 2, borderDash: [6, 4], pointRadius: 0, fill: false }
+        ]
+      };
+      const scatOpts = {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: {
+          label: (ctx) => ctx.raw.dateStr
+            ? `${ctx.raw.dateStr}: X=${ctx.raw.x}, Y=${ctx.raw.y}`
+            : `Recta: (${Number(ctx.raw.x).toFixed(2)}, ${Number(ctx.raw.y).toFixed(2)})`
+        } } },
+        scales: {
+          x: { title: { display: true, text: cfg.pairX, font: { family: 'JetBrains Mono', size: 10 } },
+               ticks: { font: { family: 'JetBrains Mono', size: 10 } }, grid: { color: '#f1f5f9' } },
+          y: { title: { display: true, text: cfg.pairY, font: { family: 'JetBrains Mono', size: 10 } },
+               ticks: { font: { family: 'JetBrains Mono', size: 10 } }, grid: { color: '#f1f5f9' } }
+        }
+      };
+      const ctxS = document.getElementById('chart-corr-scatter');
+      if (ctxS) {
+        if (appState.charts.corrScatter) {
+          appState.charts.corrScatter.data = scatData;
+          appState.charts.corrScatter.options = scatOpts;
+          appState.charts.corrScatter.update('none');
+        } else {
+          appState.charts.corrScatter = new Chart(ctxS.getContext('2d'),
+            { type: 'scatter', data: scatData, options: scatOpts });
+        }
+      }
+
+      const rolling = computeRollingCorrelation(pairs, {
+        method: cfg.method, minPairs: cfg.minPairs,
+        windowDays: cfg.windowDays, windowPairs: cfg.windowPairs
+      });
+      const rollData = {
+        labels: rolling.map(p => formatDateES(new Date(p.ts))),
+        datasets: [{
+          label: `${rLabel} móvil`, data: rolling.map(p => p.r),
+          borderColor: '#0d9488', backgroundColor: 'rgba(13,148,136,0.15)',
+          borderWidth: 2, pointRadius: 0, spanGaps: false, fill: true, tension: 0.15
+        }]
+      };
+      const rollOpts = {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: {
+          label: (ctx) => {
+            const p = rolling[ctx.dataIndex];
+            return p && p.r !== null ? `${rLabel} = ${corrFmt(p.r, 3)} · n = ${p.n} · p = ${corrFmtP(p.p)}` : `n = ${p ? p.n : 0} (insuficiente)`;
+          }
+        } } },
+        scales: {
+          x: { ticks: { font: { family: 'JetBrains Mono', size: 9 }, maxTicksLimit: 8 }, grid: { color: '#f1f5f9' } },
+          y: { min: -1, max: 1, title: { display: true, text: rLabel, font: { family: 'JetBrains Mono', size: 10 } },
+               ticks: { font: { family: 'JetBrains Mono', size: 10 } }, grid: { color: '#f1f5f9' } }
+        }
+      };
+      const ctxR = document.getElementById('chart-corr-rolling');
+      if (ctxR) {
+        if (appState.charts.corrRolling) {
+          appState.charts.corrRolling.data = rollData;
+          appState.charts.corrRolling.options = rollOpts;
+          appState.charts.corrRolling.update('none');
+        } else {
+          appState.charts.corrRolling = new Chart(ctxR.getContext('2d'),
+            { type: 'line', data: rollData, options: rollOpts });
+        }
+      }
+    }
+
+    function bindCorrelationEvents() {
+      const cfg = () => appState.correlations;
+      const on = (id, evt, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(evt, fn); };
+      on('corr-method', 'change', (e) => { cfg().method = e.target.value === 'spearman' ? 'spearman' : 'pearson'; debouncedCorrRender(); });
+      on('corr-date-start', 'change', (e) => { cfg().dateStart = e.target.value || ''; debouncedCorrRender(); });
+      on('corr-date-end', 'change', (e) => { cfg().dateEnd = e.target.value || ''; debouncedCorrRender(); });
+      on('corr-min-pairs', 'input', (e) => {
+        const n = Math.round(Number(e.target.value));
+        cfg().minPairs = (isFinite(n) && n >= 3 && n <= 10000) ? n : 10;
+        debouncedCorrRender();
+      });
+      on('corr-tolerance-days', 'input', (e) => {
+        const num = Number(e.target.value);
+        appState.scatterToleranceDays = (isFinite(num) && num >= 0 && num <= 365) ? num : 1;
+        cfg().toleranceDays = appState.scatterToleranceDays;
+        const scat = document.getElementById('scatter-tolerance-days');
+        if (scat) scat.value = appState.scatterToleranceDays;
+        debouncedCorrRender(); debouncedRefresh();
+      });
+      on('corr-detrend', 'change', (e) => { cfg().detrend = e.target.checked; debouncedCorrRender(); });
+      on('corr-deseason', 'change', (e) => { cfg().deseasonalize = e.target.checked; debouncedCorrRender(); });
+      on('corr-outliers', 'change', (e) => { cfg().excludeOutliers = e.target.checked; debouncedCorrRender(); });
+      on('corr-pair-x', 'change', (e) => { cfg().pairX = e.target.value; debouncedCorrRender(); });
+      on('corr-pair-y', 'change', (e) => { cfg().pairY = e.target.value; debouncedCorrRender(); });
+      on('corr-pair-lag', 'input', (e) => {
+        const n = Math.round(Number(e.target.value));
+        cfg().pairLagDays = (isFinite(n) && n >= 0 && n <= 90) ? n : 0;
+        debouncedCorrRender();
+      });
+      on('corr-window-days', 'input', (e) => {
+        const n = Math.round(Number(e.target.value));
+        cfg().windowDays = (isFinite(n) && n >= 1 && n <= 36500) ? n : 365;
+        debouncedCorrRender();
+      });
+      on('corr-window-pairs', 'input', (e) => {
+        const n = Math.round(Number(e.target.value));
+        cfg().windowPairs = (isFinite(n) && n >= 0 && n <= 100000) ? n : 0;
+        debouncedCorrRender();
+      });
+      on('btn-corr-recalc', 'click', () => renderCorrelationsTab());
+      const panel = document.getElementById('tab-panel-correlations');
+      if (panel) panel.addEventListener('click', (e) => {
+        const btn = e.target.closest ? e.target.closest('[data-corr-x]') : null;
+        if (!btn) return;
+        cfg().pairX = btn.dataset.corrX;
+        cfg().pairY = btn.dataset.corrY;
+        cfg().pairLagDays = Math.round(Number(btn.dataset.corrLag) || 0);
+        const lagInput = document.getElementById('corr-pair-lag');
+        if (lagInput) lagInput.value = cfg().pairLagDays;
+        renderCorrelationsTab();
+      });
     }
 
     /**
@@ -3150,6 +3870,16 @@ if(euMatch) {
             r.flag, r.flagManip, r.obs
           ];
         });
+      } else if (appState.activeTab === 'correlations') {
+        headers = ['Tipo', 'VariableX', 'VariableY', 'RetardoDias', 'Metodo', 'r', 'R2', 'n', 'p'];
+        fileName = 'correlaciones_auscultacion.csv';
+        dataRows = (appState._corrExportRows || []).map(([tipo, x, y, lag, metodo, res]) => [
+          tipo, x, y, lag, metodo,
+          res.r !== null ? res.r.toFixed(4) : '',
+          res.r2 !== null && res.r2 !== undefined ? res.r2.toFixed(4) : '',
+          res.n,
+          res.p !== null && res.p !== undefined ? res.p.toExponential(3) : ''
+        ]);
       } else if (appState.activeTab === 'catalog') {
         headers = ['NombreSensor', 'Descripcion', 'Sistema', 'Presa', 'Rio', 'FechaMin', 'FechaMax', 'Registros'];
         fileName = 'catalogo_sensores.csv';
@@ -3341,8 +4071,6 @@ if(euMatch) {
           if (dayKey) {
             appState.campaignColors[dayKey] = sanitizeHexColor(e.target.value);
             appState._campaignControlsSig = '';
-        appState.scatterToleranceDays = cfg.scatterToleranceDays;
-        document.getElementById('scatter-tolerance-days').value = cfg.scatterToleranceDays;
             debouncedRefresh();
           }
         });
@@ -3361,6 +4089,9 @@ if(euMatch) {
       if (scatterTolInput) scatterTolInput.addEventListener('input', (e) => {
         const num = Number(e.target.value);
         appState.scatterToleranceDays = (isFinite(num) && num >= 0 && num <= 365) ? num : 1;
+        appState.correlations.toleranceDays = appState.scatterToleranceDays;
+        const corrTol = document.getElementById('corr-tolerance-days');
+        if (corrTol) corrTol.value = appState.scatterToleranceDays;
         debouncedRefresh();
       });
 
@@ -3514,11 +4245,12 @@ if(euMatch) {
           btn.classList.remove('border-transparent', 'text-slate-600', 'font-medium');
           btn.classList.add('border-sky-600', 'text-sky-700', 'bg-white', 'font-semibold');
 
-          ['stats', 'records', 'catalog'].forEach(panel => {
+          ['stats', 'records', 'catalog', 'correlations'].forEach(panel => {
             document.getElementById(`tab-panel-${panel}`).classList.toggle('hidden', panel !== target);
           });
           if (target === 'records') renderRecordsTable();
           else if (target === 'catalog') renderCatalogTable();
+          else if (target === 'correlations') renderCorrelationsTab();
           else renderStatsTable();
 
           const exportLabel = document.getElementById('btn-export-csv-label');
@@ -3526,7 +4258,8 @@ if(euMatch) {
             const labels = {
               stats: 'Exportar Estadísticas (CSV)',
               records: 'Exportar Registros (CSV)',
-              catalog: 'Exportar Catálogo (CSV)'
+              catalog: 'Exportar Catálogo (CSV)',
+              correlations: 'Exportar Correlaciones (CSV)'
             };
             exportLabel.textContent = labels[target] || 'Exportar Tabla CSV';
           }
@@ -3553,6 +4286,7 @@ if(euMatch) {
       });
       document.getElementById('catalog-search').addEventListener('input', debounce(renderCatalogTable, 180));
       document.getElementById('btn-export-csv').addEventListener('click', exportActiveTabToCSV);
+      bindCorrelationEvents();
     }
 
     /**
@@ -3612,7 +4346,8 @@ if(euMatch) {
         customColors: colorMap(cfg.customColors),
         campaignColors: colorMap(cfg.campaignColors),
         hiddenCampaigns: [...new Set((Array.isArray(cfg.hiddenCampaigns) ? cfg.hiddenCampaigns : []).filter(dayKey))].slice(0, 5000),
-        scatterToleranceDays: (isFinite(Number(cfg.scatterToleranceDays)) && Number(cfg.scatterToleranceDays) >= 0 && Number(cfg.scatterToleranceDays) <= 365) ? Number(cfg.scatterToleranceDays) : 1
+        scatterToleranceDays: (isFinite(Number(cfg.scatterToleranceDays)) && Number(cfg.scatterToleranceDays) >= 0 && Number(cfg.scatterToleranceDays) <= 365) ? Number(cfg.scatterToleranceDays) : 1,
+        correlations: sanitizeCorrelationsConfig(cfg.correlations, cfg.scatterToleranceDays)
       };
     }
 
@@ -3644,7 +4379,8 @@ if(euMatch) {
         campaignObservations: appState.campaignObservations || '',
         campaignColors: { ...appState.campaignColors },
         hiddenCampaigns: [...appState.hiddenCampaigns],
-        scatterToleranceDays: appState.scatterToleranceDays
+        scatterToleranceDays: appState.scatterToleranceDays,
+        correlations: { ...appState.correlations, toleranceDays: appState.scatterToleranceDays }
       };
 
       const sanitizeFilePart = (str) => String(str || '')
@@ -3848,6 +4584,13 @@ if(euMatch) {
         appState.campaignColors = cfg.campaignColors;
         appState.hiddenCampaigns = new Set(cfg.hiddenCampaigns);
         appState._campaignControlsSig = '';
+
+        // Pestaña Correlaciones (config antigua sin sección => valores por defecto)
+        appState.correlations = cfg.correlations;
+        appState.scatterToleranceDays = cfg.correlations.toleranceDays;
+        document.getElementById('scatter-tolerance-days').value = appState.scatterToleranceDays;
+        appState._corrPairSig = '';
+        syncCorrelationControlsUI();
 
         appState.loadedConfigFileName = file.name;
         appState.loadedConfigFileHandle = fileHandle;
