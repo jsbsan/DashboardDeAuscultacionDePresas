@@ -62,3 +62,7 @@ Generada desde la v36 final auditada con `patch_v37.py` (el adjunto de Julio y l
 - Los CDN siguen sin SRI y Lucide en `@latest`, como en la v36.
 - La detección de variables externas es por patrones de nombre/código/unidad: una serie externa con nomenclatura distinta no aparecerá en el mapa 2 (sí puede elegirse como X en el detalle si está seleccionada).
 - Con series muy densas y tolerancia amplia el emparejado voraz puede ser lento; el límite de 30 sensores acota la matriz.
+
+
+v47
+Añado botones de captura de gráfico y guardarlos en formato jpg
