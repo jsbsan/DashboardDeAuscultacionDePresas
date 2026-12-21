@@ -98,7 +98,7 @@
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">AUSCULTACIÓN DE PRESAS</h1>
             <span id="badge-version" class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-teal-500/20 text-teal-300 border border-teal-500/40">
-              v47
+              v56
             </span>
             <span id="badge-format" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-slate-800 text-sky-300 border border-slate-700">
               SIN ARCHIVO
@@ -122,7 +122,7 @@
           <i data-lucide="upload-cloud" class="w-4 h-4"></i>
           <span>Cargar Excel / XML (.xls, .xlsx, .csv)</span>
         </label>
-        <input id="file-input" type="file" accept=".xls,.xlsx,.xlsm,.xml,.csv,.txt" class="hidden" />
+        <input id="file-input" type="file" accept=".xls,.xlsx,.xlsm,.xml,.csv,.tsv,.txt,.json,application/json" class="hidden" />
       </div>
     </div>
   </header>
@@ -134,9 +134,9 @@
       <div class="w-16 h-16 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mx-auto mb-4 group-hover:scale-105 transition-transform border border-sky-100">
         <i data-lucide="file-spreadsheet" class="w-8 h-8"></i>
       </div>
-      <h2 class="text-xl font-bold text-slate-900">Arrastra aquí tu archivo de históricos de auscultación</h2>
+      <h2 class="text-xl font-bold text-slate-900">Arrastra aquí tu archivo de históricos de auscultación o una configuración JSON</h2>
       <p class="text-sm text-slate-500 max-w-2xl mx-auto mt-2">
-        Compatible de forma nativa con informes <span class="font-mono text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">XML Spreadsheet 2003 (.xls)</span> de Ofiteco / Confederaciones Hidrográficas (como <span class="font-mono text-slate-700">HistoricosDatosZufre.xls</span>), libros <span class="font-mono text-slate-700">.xlsx</span> estándar y ficheros <span class="font-mono text-slate-700">.csv</span>. Todo el procesamiento se realiza localmente en tu navegador.
+        Compatible de forma nativa con informes <span class="font-mono text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">XML Spreadsheet 2003 (.xls)</span> de Ofiteco / Confederaciones Hidrográficas (como <span class="font-mono text-slate-700">HistoricosDatosZufre.xls</span>), libros <span class="font-mono text-slate-700">.xlsx</span> estándar y ficheros <span class="font-mono text-slate-700">.csv</span>. También puedes soltar un archivo <span class="font-mono text-slate-700">.json</span> de configuración de gráfico (solo, o junto al archivo de datos: primero se cargan los datos y después la configuración). Todo el procesamiento se realiza localmente en tu navegador.
       </p>
       <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
         <button type="button" id="btn-select-file-hero"
@@ -413,10 +413,16 @@
 
               <button type="button" data-capture-chart="timeseries"
                 class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition cursor-pointer"
-                title="Descargar esta gráfica como imagen JPG, con sus escalas y su leyenda">
+                title="Descargar esta gráfica como imagen JPG y copiarla al portapapeles, con sus escalas y su leyenda">
                 <i data-lucide="image-down" class="w-3.5 h-3.5 text-sky-600"></i>
                 <span>JPG</span>
               </button>
+                <button type="button" data-copy-chart="timeseries"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition cursor-pointer"
+                  title="Copiar esta gráfica al portapapeles, con sus escalas y su leyenda">
+                  <i data-lucide="clipboard-copy" class="w-3.5 h-3.5 text-sky-600"></i>
+                  <span>Copiar</span>
+                </button>
 
               <div class="inline-flex items-center gap-1.5 border-l border-slate-200 pl-2">
                 <button type="button" id="btn-save-chart-config"
@@ -541,10 +547,16 @@
 
               <button type="button" data-capture-chart="campaign"
                 class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 transition cursor-pointer"
-                title="Descargar esta gráfica como imagen JPG, con sus escalas y su leyenda">
+                title="Descargar esta gráfica como imagen JPG y copiarla al portapapeles, con sus escalas y su leyenda">
                 <i data-lucide="image-down" class="w-3.5 h-3.5 text-violet-600"></i>
                 <span>JPG</span>
               </button>
+                <button type="button" data-copy-chart="campaign"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 transition cursor-pointer"
+                  title="Copiar esta gráfica al portapapeles, con sus escalas y su leyenda">
+                  <i data-lucide="clipboard-copy" class="w-3.5 h-3.5 text-violet-600"></i>
+                  <span>Copiar</span>
+                </button>
 
               <div class="inline-flex items-center gap-1.5 border-l border-slate-200 pl-2">
                 <button type="button" id="btn-save-campaign-config"
@@ -606,10 +618,16 @@
                   </div>
                   <button type="button" data-capture-chart="scatter"
                     class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition cursor-pointer"
-                    title="Descargar esta gráfica como imagen JPG, con sus escalas y la ecuación de regresión">
+                    title="Descargar esta gráfica como imagen JPG y copiarla al portapapeles, con sus escalas y la ecuación de regresión">
                     <i data-lucide="image-down" class="w-3.5 h-3.5 text-teal-600"></i>
                     <span>JPG</span>
                   </button>
+                    <button type="button" data-copy-chart="scatter"
+                      class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition cursor-pointer"
+                      title="Copiar esta gráfica al portapapeles, con sus escalas y la ecuación de regresión">
+                      <i data-lucide="clipboard-copy" class="w-3.5 h-3.5 text-teal-600"></i>
+                      <span>Copiar</span>
+                    </button>
                 </div>
               </div>
               <div class="relative w-full h-[270px]">
@@ -639,10 +657,16 @@
                 </div>
                 <button type="button" data-capture-chart="quality"
                   class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition cursor-pointer shrink-0"
-                  title="Descargar esta gráfica como imagen JPG, con sus escalas y su leyenda">
+                  title="Descargar esta gráfica como imagen JPG y copiarla al portapapeles, con sus escalas y su leyenda">
                   <i data-lucide="image-down" class="w-3.5 h-3.5 text-indigo-600"></i>
                   <span>JPG</span>
                 </button>
+                  <button type="button" data-copy-chart="quality"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition cursor-pointer shrink-0"
+                    title="Copiar esta gráfica al portapapeles, con sus escalas y su leyenda">
+                    <i data-lucide="clipboard-copy" class="w-3.5 h-3.5 text-indigo-600"></i>
+                    <span>Copiar</span>
+                  </button>
               </div>
               <div class="relative w-full h-[270px]">
                 <canvas id="chart-quality" role="img" aria-label="Gráfico de calidad del registro"></canvas>
@@ -834,10 +858,16 @@
                 <h3 class="text-sm font-bold text-slate-900">Mapa de calor sensor × sensor</h3>
                 <button type="button" data-capture-heatmap="corr-matrix"
                   class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition cursor-pointer"
-                  title="Descargar este mapa de calor como imagen JPG, con sus etiquetas y su escala">
+                  title="Descargar este mapa de calor como imagen JPG y copiarla al portapapeles, con sus etiquetas y su escala">
                   <i data-lucide="image-down" class="w-3.5 h-3.5 text-teal-600"></i>
                   <span>JPG</span>
                 </button>
+                  <button type="button" data-copy-heatmap="corr-matrix"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition cursor-pointer"
+                    title="Copiar este mapa de calor al portapapeles, con sus etiquetas y su escala">
+                    <i data-lucide="clipboard-copy" class="w-3.5 h-3.5 text-teal-600"></i>
+                    <span>Copiar</span>
+                  </button>
               </div>
               <p class="text-[11px] text-slate-500 mb-2">Coeficiente entre sensores seleccionados (escala −1 azul a +1 rojo; valor y n en cada casilla; * p&lt;0,05, ** p&lt;0,01). Pincha una casilla para ver el detalle del par.</p>
               <div id="corr-matrix" class="overflow-x-auto"></div>
@@ -848,10 +878,16 @@
                 <h3 class="text-sm font-bold text-slate-900">Sensores frente a variables externas (mejor retardo 0–90 días)</h3>
                 <button type="button" data-capture-heatmap="corr-external-matrix"
                   class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition cursor-pointer"
-                  title="Descargar este mapa de calor como imagen JPG, con sus etiquetas y su escala">
+                  title="Descargar este mapa de calor como imagen JPG y copiarla al portapapeles, con sus etiquetas y su escala">
                   <i data-lucide="image-down" class="w-3.5 h-3.5 text-teal-600"></i>
                   <span>JPG</span>
                 </button>
+                  <button type="button" data-copy-heatmap="corr-external-matrix"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition cursor-pointer"
+                    title="Copiar este mapa de calor al portapapeles, con sus etiquetas y su escala">
+                    <i data-lucide="clipboard-copy" class="w-3.5 h-3.5 text-teal-600"></i>
+                    <span>Copiar</span>
+                  </button>
               </div>
               <p id="corr-external-list" class="text-[11px] text-slate-500 mb-1"></p>
               <p class="text-[11px] text-amber-800 mb-2">Ojo: elegir el mejor retardo entre muchos infla la correlación aparente; contrástalo con el retardo físicamente esperable y con la significación.</p>
@@ -886,10 +922,16 @@
                     <p class="text-[11px] font-semibold text-slate-600">Dispersión y recta de regresión</p>
                     <button type="button" data-capture-chart="corrScatter"
                       class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition cursor-pointer"
-                      title="Descargar esta gráfica como imagen JPG, con sus escalas y los estadísticos del par">
+                      title="Descargar esta gráfica como imagen JPG y copiarla al portapapeles, con sus escalas y los estadísticos del par">
                       <i data-lucide="image-down" class="w-3.5 h-3.5 text-teal-600"></i>
                       <span>JPG</span>
                     </button>
+                      <button type="button" data-copy-chart="corrScatter"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition cursor-pointer"
+                        title="Copiar esta gráfica al portapapeles, con sus escalas y los estadísticos del par">
+                        <i data-lucide="clipboard-copy" class="w-3.5 h-3.5 text-teal-600"></i>
+                        <span>Copiar</span>
+                      </button>
                   </div>
                   <div class="relative w-full h-[270px]"><canvas id="chart-corr-scatter" role="img" aria-label="Dispersión del par de correlación seleccionado"></canvas></div>
                 </div>
@@ -898,10 +940,16 @@
                     <p class="text-[11px] font-semibold text-slate-600">Correlación móvil del par</p>
                     <button type="button" data-capture-chart="corrRolling"
                       class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition cursor-pointer"
-                      title="Descargar esta gráfica como imagen JPG, con sus escalas y los estadísticos del par">
+                      title="Descargar esta gráfica como imagen JPG y copiarla al portapapeles, con sus escalas y los estadísticos del par">
                       <i data-lucide="image-down" class="w-3.5 h-3.5 text-teal-600"></i>
                       <span>JPG</span>
                     </button>
+                      <button type="button" data-copy-chart="corrRolling"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition cursor-pointer"
+                        title="Copiar esta gráfica al portapapeles, con sus escalas y los estadísticos del par">
+                        <i data-lucide="clipboard-copy" class="w-3.5 h-3.5 text-teal-600"></i>
+                        <span>Copiar</span>
+                      </button>
                   </div>
                   <div class="relative w-full h-[270px]"><canvas id="chart-corr-rolling" role="img" aria-label="Correlación móvil del par seleccionado"></canvas></div>
                 </div>
@@ -924,7 +972,7 @@
      * ============================================================================
      */
 
-    const APP_VERSION = 'v47';
+    const APP_VERSION = 'v56';
 
     // Hammer (plugin de zoom de Chart.js) aplica por defecto propiedades
     // CSS que no existen en todos los navegadores («touchSelect»,
@@ -1087,25 +1135,19 @@
       const q = String(query || '').trim().toLowerCase().replace(/\*+/g, '*');
       if (!q) return true;
       const target = String(text || '').toLowerCase();
-
-      // Si no hay comodines, búsqueda por subcadena estándar
-      if (!q.includes('*') && !q.includes('?')) {
-        return target.includes(q);
+      if (!q.includes('*') && !q.includes('?')) return target.includes(q);
+      // Glob anclado al código completo (solo * inicial/final abre ese
+      // extremo) con programación dinámica O(n·m): la RegExp anterior
+      // sufría backtracking catastrófico con muchos *.
+      const T = [...target], Q = [...q];
+      let prev = new Array(T.length + 1).fill(false); prev[0] = true;
+      for (const qc of Q) {
+        const cur = new Array(T.length + 1).fill(false);
+        if (qc === '*') { cur[0] = prev[0]; for (let i = 1; i <= T.length; i++) cur[i] = prev[i] || cur[i - 1]; }
+        else for (let i = 1; i <= T.length; i++) cur[i] = prev[i - 1] && (qc === '?' || qc === T[i - 1]);
+        prev = cur;
       }
-
-      // Escapar caracteres especiales de RegExp excepto ? y *
-      const escaped = q.replace(/[.+^${}()|[\]\\]/g, '\\$&');
-      // Con comodines, coincidencia del código completo; solo un * inicial/final
-      // abre ese extremo (aclaración de Julio, 18-dic-2026).
-      const regexPattern = '^' + escaped
-        .replace(/\*/g, '.*')
-        .replace(/\?/g, '.') + '$';
-      try {
-        const regex = new RegExp(regexPattern, 'i');
-        return regex.test(target);
-      } catch {
-        return target.includes(q);
-      }
+      return prev[T.length];
     }
 
     /**
@@ -1122,7 +1164,7 @@
       const mode = modeOverride || appState.legendMode;
       if (mode === 'code') return sensorCode;
       if (mode === 'description') return desc;
-      return `${sensorCode} · ${desc}`;
+      return desc && desc !== sensorCode ? `${sensorCode} · ${desc}` : sensorCode;
     }
 
     /**
@@ -1257,24 +1299,21 @@
       '&#39;': "'",
       '&nbsp;': ' '
     };
+    const HTML_NAMED_ENTITIES = { aacute:'á',eacute:'é',iacute:'í',oacute:'ó',uacute:'ú',ntilde:'ñ',uuml:'ü',
+      Aacute:'Á',Eacute:'É',Iacute:'Í',Oacute:'Ó',Uacute:'Ú',Ntilde:'Ñ',Uuml:'Ü',iexcl:'¡',iquest:'¿',deg:'°',plusmn:'±',middot:'·',ndash:'–',mdash:'—' };
     function decodeEntities(str) {
       if (!str || typeof str !== 'string') return str || '';
       if (!str.includes('&')) return str.trim();
-      return str
-        .replace(/&(amp|lt|gt|quot|apos|nbsp|#39);/gi, (m) => XML_ENTITY_MAP[m.toLowerCase()] || m)
-        .replace(/&#(\d+);/g, (_, dec) => {
-          const code = parseInt(dec, 10);
-          const ok = code >= 0 && code <= 0x10FFFF && !(code >= 0xD800 && code <= 0xDFFF) &&
-            !(code < 0x20 && code !== 0x09 && code !== 0x0A && code !== 0x0D) && code !== 0x7F;
-          return ok ? String.fromCodePoint(code) : '';
-        })
-        .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => {
-          const code = parseInt(hex, 16);
-          const ok = code >= 0 && code <= 0x10FFFF && !(code >= 0xD800 && code <= 0xDFFF) &&
-            !(code < 0x20 && code !== 0x09 && code !== 0x0A && code !== 0x0D) && code !== 0x7F;
-          return ok ? String.fromCodePoint(code) : '';
-        })
-        .trim();
+      // Una sola pasada: &amp;#60; debe quedar como texto &#60;, no como <.
+      return str.replace(/&(#x[0-9a-fA-F]+|#\d+|[A-Za-z]+);/g, (m, body) => {
+        const named = XML_ENTITY_MAP[m.toLowerCase()] || HTML_NAMED_ENTITIES[body];
+        if (named !== undefined) return named;
+        if (body[0] !== '#') return m;
+        const code = body[1] === 'x' || body[1] === 'X' ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
+        const ok = code >= 0 && code <= 0x10FFFF && !(code >= 0xD800 && code <= 0xDFFF) &&
+          !(code < 0x20 && code !== 0x09 && code !== 0x0A && code !== 0x0D) && code !== 0x7F;
+        return ok ? String.fromCodePoint(code) : '';
+      }).trim();
     }
 
     function makeLocalDateChecked(year, month, day, hour = 0, minute = 0, second = 0) {
@@ -1282,9 +1321,11 @@
       if (year < 1900 || year > 2200 || month < 1 || month > 12 || day < 1 || day > 31 ||
           hour < 0 || hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 59) return null;
       const d = new Date(year, month - 1, day, hour, minute, second);
-      // Rechaza desbordes silenciosos tipo 31/02 -> 03/03.
-      if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day ||
-          d.getHours() !== hour || d.getMinutes() !== minute || d.getSeconds() !== second) return null;
+      // Rechaza desbordes silenciosos tipo 31/02 -> 03/03. La hora
+      // inexistente del salto DST (02:30 el último domingo de marzo)
+      // se desplaza a la primera hora válida en vez de perder la lectura.
+      if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) return null;
+      if (d.getMinutes() !== minute || d.getSeconds() !== second) return null;
       return d;
     }
 
@@ -1311,22 +1352,38 @@
       const s = String(raw).trim();
       if (!s) return null;
 
-      const euMatch = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
+      if (/^\d{5}(\.\d+)?$/.test(s)) return parseFlexibleDate(Number(s));
+      const euMatch = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:[.,]\d{1,9})?)?)?$/);
 if(euMatch) {
         let year = parseInt(euMatch[3], 10);
-        if (year < 100) year += 2000;
+        if (year < 100) year += year >= 70 ? 1900 : 2000;
         return makeLocalDateChecked(year, parseInt(euMatch[2], 10), parseInt(euMatch[1], 10),
           euMatch[4] ? parseInt(euMatch[4], 10) : 0,
           euMatch[5] ? parseInt(euMatch[5], 10) : 0,
           euMatch[6] ? parseInt(euMatch[6], 10) : 0);
       }
 
-      const isoMatch = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})(?:[T\s](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
+      const isoMatch = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})(?:[Tt\s](\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:[.,]\d{1,9})?)?([Zz]|[+-]\d{2}(?::?\d{2})?)?)?$/);
       if (isoMatch) {
-        return makeLocalDateChecked(parseInt(isoMatch[1], 10), parseInt(isoMatch[2], 10), parseInt(isoMatch[3], 10),
-          isoMatch[4] ? parseInt(isoMatch[4], 10) : 0,
-          isoMatch[5] ? parseInt(isoMatch[5], 10) : 0,
-          isoMatch[6] ? parseInt(isoMatch[6], 10) : 0);
+        const yy = parseInt(isoMatch[1], 10), mo = parseInt(isoMatch[2], 10), dd = parseInt(isoMatch[3], 10);
+        const hh = isoMatch[4] ? parseInt(isoMatch[4], 10) : 0;
+        const mi = isoMatch[5] ? parseInt(isoMatch[5], 10) : 0;
+        const ss = isoMatch[6] ? parseInt(isoMatch[6], 10) : 0;
+        if (!isoMatch[7]) return makeLocalDateChecked(yy, mo, dd, hh, mi, ss);
+        // Con zona horaria: el UTC se calcula desde los componentes
+        // escritos, no desde la fecha local ya construida (una hora
+        // inexistente por el salto DST, 02:30 con +01:00, se desplazaba
+        // dos veces y acababa en las 04:30 en vez de las 03:30 CEST).
+        if (!makeLocalDateChecked(yy, mo, dd) || hh > 23 || mi > 59 || ss > 59) return null;
+        let offsetMin = 0;
+        if (isoMatch[7].toUpperCase() !== 'Z') {
+          const m = isoMatch[7].match(/^([+-])(\d{2})(?::?(\d{2}))?$/);
+          const offH = parseInt(m[2], 10), offM = parseInt(m[3] || '0', 10);
+          // Desplazamientos reales: como máximo ±14:00.
+          if (offM > 59 || offH * 60 + offM > 14 * 60) return null;
+          offsetMin = (m[1] === '-' ? -1 : 1) * (offH * 60 + offM);
+        }
+        return new Date(Date.UTC(yy, mo - 1, dd, hh, mi, ss) - offsetMin * 60000);
       }
 
       // Formato con nombre de mes (ES/EN): "15 ene 2026", "15-Jan-2026 08:30".
@@ -1340,7 +1397,7 @@ if(euMatch) {
         const month = MONTHS[key] || MONTHS[key.slice(0, 3)];
         if (!month) return null;
         let year = parseInt(monthMatch[3], 10);
-        if (year < 100) year += 2000;
+        if (year < 100) year += year >= 70 ? 1900 : 2000;
         return makeLocalDateChecked(year, month, parseInt(monthMatch[1], 10),
           monthMatch[4] ? parseInt(monthMatch[4], 10) : 0,
           monthMatch[5] ? parseInt(monthMatch[5], 10) : 0,
@@ -1371,7 +1428,7 @@ if(euMatch) {
     function parseNumericValue(val) {
       if (val === null || val === undefined || val === '') return null;
       if (typeof val === 'number') return isFinite(val) ? val : null;
-      const cleaned = String(val).trim().replace(/\s+/g, '');
+      const cleaned = String(val).trim().replace(/[\u2212\u2010]/g, '-').replace(/\s+/g, '');
       if (!cleaned) return null;
       let normalized = cleaned;
       if (cleaned.includes(',') && cleaned.includes('.')) {
@@ -1380,9 +1437,13 @@ if(euMatch) {
         } else {
           normalized = cleaned.replace(/,/g, '');
         }
+      } else if (/^[+-]?\d{1,3}([.,]\d{3}){2,}$/.test(cleaned)) {
+        normalized = cleaned.replace(/[.,]/g, '');
       } else if (cleaned.includes(',')) {
+        // Coma única = decimal español (12,345 = 12.345, no 12345).
         normalized = cleaned.replace(',', '.');
       }
+      // Punto único = decimal invariante (SpreadsheetML 12.345), no miles.
       if (!/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(normalized)) return null;
       const num = Number(normalized);
       return isFinite(num) ? num : null;
@@ -1391,14 +1452,18 @@ if(euMatch) {
     const MAX_SPREADSHEET_ROWS = 2000000;
     const MAX_SPREADSHEET_COLS = 512;
     function parseSpreadsheetML(xmlText) {
-      // Eliminar comentarios XML para evitar falsos positivos con etiquetas <Row> o <Cell> comentadas
-      const cleanXml = xmlText.replace(/<!--[\s\S]*?-->/g, '');
+      // Eliminar comentarios XML para evitar falsos positivos con etiquetas
+      // <Row> o <Cell> comentadas, sin mutilar un CDATA que contenga <!-- -->.
+      if (xmlText.length > 64 * 1024 * 1024) throw new Error('El XML supera el tamaño máximo admitido (64 MB).');
+      const cleanXml = xmlText.replace(/<!\[CDATA\[[\s\S]*?\]\]>|<!--[\s\S]*?-->/g,
+        (m) => m.startsWith('<![CDATA[') ? m : '');
       const rows = [];
-      const rowRegex = /<Row\b[^>]*(?:\/>|>([\s\S]*?)<\/Row>)/gi;
-      const cellRegex = /<Cell\b([^>]*)(?:\/>|>([\s\S]*?)<\/Cell>)/gi;
+      // Atributos entrecomillados pueden llevar «>» dentro sin cerrar la etiqueta.
+      const rowRegex = /<(?:\w+:)?Row\b(?:[^>"'\/]|\/(?!>)|"[^"]*"|'[^']*')*(?:\/>|>([\s\S]*?)<\/(?:\w+:)?Row>)/gi;
+      const cellRegex = /<(?:\w+:)?Cell\b((?:[^>"'\/]|\/(?!>)|"[^"]*"|'[^']*')*)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?Cell>)/gi;
       const indexAttrRegex = /ss:Index\s*=\s*["'](\d+)["']/i;
       const mergeAttrRegex = /ss:MergeAcross\s*=\s*["'](\d+)["']/i;
-      const dataRegex = /<Data\b[^>]*>([\s\S]*?)<\/Data>/i;
+      const dataRegex = /<(?:\w+:)?Data\b(?:[^>"']|"[^"]*"|'[^']*')*>([\s\S]*?)<\/(?:\w+:)?Data>/i;
 
       let rowMatch;
       while ((rowMatch = rowRegex.exec(cleanXml)) !== null) {
@@ -1415,12 +1480,23 @@ if(euMatch) {
 
           const idxMatch = indexAttrRegex.exec(attrs);
           if (idxMatch) {
-            colIndex = parseInt(idxMatch[1], 10) - 1;
+            const idx = parseInt(idxMatch[1], 10);
+            // ss:Index inválido (0 o >512): se ignora y la celda ocupa la
+            // siguiente posición secuencial; antes dejaba colIndex fuera de
+            // rango y se descartaba el resto de la fila.
+            if (idx >= 1 && idx <= MAX_SPREADSHEET_COLS) colIndex = idx - 1;
           }
-          if (!Number.isInteger(colIndex) || colIndex < 0 || colIndex >= MAX_SPREADSHEET_COLS) continue;
+          if (!Number.isInteger(colIndex) || colIndex < 0 || colIndex >= MAX_SPREADSHEET_COLS) { colIndex++; continue; }
 
           const dataMatch = dataRegex.exec(inner);
-          const rawVal = dataMatch ? decodeEntities(dataMatch[1]) : '';
+          let rawInner = dataMatch ? dataMatch[1] : '';
+          // CDATA parcial: se protege su contenido (puede llevar <...>)
+          // antes de quitar etiquetas y se restaura después.
+          const cdataParts = [];
+          const rawVal = decodeEntities(rawInner
+            .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (m, c) => `\u0001${cdataParts.push(c) - 1}\u0002`)
+            .replace(/<[^>]+>/g, ''))
+            .replace(/\u0001(\d+)\u0002/g, (m, i) => cdataParts[Number(i)] || '').trim();
           rowArr[colIndex] = rawVal;
           const mergeMatch = mergeAttrRegex.exec(attrs);
           const mergeAcross = mergeMatch ? Math.min(parseInt(mergeMatch[1], 10) || 0, MAX_SPREADSHEET_COLS) : 0;
@@ -1431,23 +1507,67 @@ if(euMatch) {
       return rows;
     }
 
+    /** CSV/TSV propio: SheetJS reinterpreta fechas y decimales españoles. */
+    function parseDelimitedText(text) {
+      const clean = String(text || '').replace(/^\uFEFF/, '');
+      // Delimitador por muestreo de varias líneas (un título previo no
+      // debe imponer el suyo): gana el más frecuente en líneas con datos.
+      const sample = clean.split(/\r?\n/).filter(l => l.trim()).slice(0, 30);
+      const score = (d) => sample.reduce((acc, l) => {
+        // Los separadores dentro de comillas no cuentan para elegir
+        // delimitador (observaciones con muchas comas en un CSV de ;).
+        const unquoted = l.replace(/"([^"]|"")*"/g, '');
+        const n = unquoted.split(d).length - 1;
+        return acc + (n > 0 ? 1 + Math.min(n, 20) / 100 : 0);
+      }, 0);
+      const counts = [';', '\t', ','].map(d => [d, score(d)]);
+      counts.sort((a, b) => b[1] - a[1]);
+      const delim = counts[0][1] > 0 ? counts[0][0] : ';';
+      const rows = []; let row = [], cell = '', quoted = false;
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        if (quoted) {
+          if (ch === '"') { if (clean[i + 1] === '"') { cell += '"'; i++; } else quoted = false; }
+          else cell += ch;
+        } else if (ch === '"' && cell.trim() === '') { cell = ''; quoted = true; }
+        else if (ch === delim) { row.push(cell); cell = ''; }
+        else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && clean[i + 1] === '\n') i++;
+          row.push(cell); cell = ''; rows.push(row); row = [];
+          if (rows.length > MAX_SPREADSHEET_ROWS) throw new Error('El archivo delimitado supera el máximo de filas admitido.');
+        } else cell += ch;
+      }
+      if (quoted) throw new Error('Archivo delimitado con una comilla sin cerrar.');
+      if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+      if (rows.length > MAX_SPREADSHEET_ROWS) throw new Error('El archivo delimitado supera el máximo de filas admitido.');
+      if (rows.some(r => r.length > MAX_SPREADSHEET_COLS)) {
+        throw new Error(`El archivo delimitado supera el máximo de ${MAX_SPREADSHEET_COLS} columnas admitido.`);
+      }
+      return rows;
+    }
+
     const MAX_DATA_FILE_BYTES = 200 * 1024 * 1024;
     async function handleFileUpload(file) {
-      if (!file) return;
+      if (!file) return false;
       if (file.size > MAX_DATA_FILE_BYTES) {
         showToast('Archivo demasiado grande (máximo 200 MB).', 'error');
-        return;
+        return false;
       }
       const uploadSeq = ++appState._uploadSeq;
       setLoading(true, `Leyendo "${file.name}"...`, `Tamaño: ${(file.size / (1024 * 1024)).toFixed(2)} MB`, 20);
       await new Promise(r => setTimeout(r, 40));
-      if (uploadSeq !== appState._uploadSeq) return; // una carga más reciente manda
+      if (uploadSeq !== appState._uploadSeq) return false; // una carga más reciente manda
 
       try {
         const buffer = await file.arrayBuffer();
-        if (uploadSeq !== appState._uploadSeq) return;
+        if (uploadSeq !== appState._uploadSeq) return false;
+        const bom = new Uint8Array(buffer.slice(0, 2));
+        const utf16 = (bom[0] === 0xFF && bom[1] === 0xFE) ? 'utf-16le'
+          : (bom[0] === 0xFE && bom[1] === 0xFF) ? 'utf-16be' : null;
         const headerBytes = new Uint8Array(buffer.slice(0, 1024));
-        const headerText = new TextDecoder('utf-8', { fatal: false }).decode(headerBytes).trim();
+        const headerText = (utf16
+          ? new TextDecoder(utf16).decode(buffer.slice(0, 4096))
+          : new TextDecoder('utf-8', { fatal: false }).decode(headerBytes)).trim();
 
         let matrix = [];
         let detectedFormat = 'Excel / SheetJS';
@@ -1471,6 +1591,19 @@ if(euMatch) {
 
           matrix = parseSpreadsheetML(fullText);
           detectedFormat = 'XML Spreadsheet 2003 (Ofiteco)';
+        } else if (/\.(csv|tsv|txt)$/i.test(file.name) || utf16 ||
+                   /^[^\x00-\x08\x0E-\x1F]*[;\t,]/.test(headerText.split(/\r?\n/)[0] || '') &&
+                   !/^PK/.test(headerText) && !headerText.startsWith('\uFFFD')) {
+          setLoading(true, 'Procesando CSV...', 'Respetando fechas y decimales españoles', 45);
+          await new Promise(r => setTimeout(r, 30));
+          let fullText;
+          if (utf16) fullText = new TextDecoder(utf16).decode(buffer);
+          else {
+            try { fullText = new TextDecoder('utf-8', { fatal: true }).decode(buffer); }
+            catch { fullText = new TextDecoder('windows-1252').decode(buffer); }
+          }
+          matrix = parseDelimitedText(fullText);
+          detectedFormat = 'CSV Tabular';
         } else {
           setLoading(true, 'Procesando libro tabular con SheetJS...', 'Convirtiendo hojas de cálculo a matriz estructurada', 45);
           await new Promise(r => setTimeout(r, 30));
@@ -1482,6 +1615,12 @@ if(euMatch) {
             workbook.SheetNames[0];
           const sheet = workbook.Sheets[targetSheetName];
           matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+          // Sistema de fechas 1904 (Mac antiguo): los seriales van 1462 días
+          // por detrás del sistema 1900 que espera parseFlexibleDate.
+          if (workbook.Workbook && workbook.Workbook.WBProps && workbook.Workbook.WBProps.date1904) {
+            matrix = matrix.map(row => (row || []).map(v =>
+              (typeof v === 'number' && v >= 20000 && v <= 200000) ? v + 1462 : v));
+          }
           detectedFormat = file.name.toLowerCase().endsWith('.csv')
             ? 'CSV Tabular'
             : `Libro Excel (${targetSheetName})`;
@@ -1490,15 +1629,64 @@ if(euMatch) {
         setLoading(true, 'Estructurando catálogo y series temporales...', 'Indexando sensores, flags e incidencias', 75);
         await new Promise(r => setTimeout(r, 30));
 
-        if (uploadSeq !== appState._uploadSeq) return;
+        if (uploadSeq !== appState._uploadSeq) return false;
         ingestMatrixData(matrix, detectedFormat, file.name);
         setLoading(false);
-        showToast(`Archivo cargado: ${appState.catalog.length} sensores y ${appState.records.length.toLocaleString('es-ES')} registros.`, 'success');
+        showToast(`Archivo cargado: ${appState.catalog.length} sensores y ${appState.records.length.toLocaleString('es-ES')} registros.` +
+          (appState._discardedRows ? ` Se descartaron ${appState._discardedRows.toLocaleString('es-ES')} filas sin fecha o valor válidos.` : ''),
+          appState._discardedRows ? 'warning' : 'success');
+        return true;
       } catch (err) {
-        if (uploadSeq !== appState._uploadSeq) return; // error de una carga ya sustituida
+        if (uploadSeq !== appState._uploadSeq) return false; // error de una carga ya sustituida
         console.error(err);
         setLoading(false);
         showToast(`Error al procesar el archivo: ${err.message}`, 'error');
+        return false;
+      }
+    }
+
+    /** ¿Es un archivo de configuración JSON? Por extensión o por tipo MIME. */
+    function isJsonConfigFile(file) {
+      if (!file) return false;
+      const name = String(file.name || '').trim();
+      const type = String(file.type || '').toLowerCase();
+      // Una extensión de datos conocida manda sobre un MIME json erróneo.
+      if (/\.(xls|xlsx|xlsm|xml|csv|tsv|txt)$/i.test(name)) return false;
+      return /\.json$/i.test(name) || type === 'application/json' || type.endsWith('+json');
+    }
+
+    /**
+     * Archivos soltados (en la zona inicial o en cualquier parte de la
+     * ventana): los .json se intentan cargar como configuración de
+     * gráfico por la misma ruta que el botón, con sus mismos avisos.
+     * Si vienen datos y configuración juntos, primero los datos y
+     * después la configuración, sea cual sea el orden al soltarlos.
+     * Con varios archivos de datos o varias configuraciones se usa
+     * solo el primero de cada clase y se avisa de los ignorados.
+     */
+    async function handleDroppedFiles(fileList, loaders = {}) {
+      const loadData = loaders.loadData || handleFileUpload;
+      const loadConfig = loaders.loadConfig || loadChartConfigurationFromFile;
+      const notify = loaders.notify || showToast;
+      const files = [...(fileList || [])].filter(Boolean);
+      if (!files.length) return;
+      const configFiles = files.filter(isJsonConfigFile);
+      const dataFiles = files.filter(f => !isJsonConfigFile(f));
+      if (dataFiles.length > 1) {
+        notify(`Se han soltado ${dataFiles.length} archivos de datos; se carga solo el primero («${dataFiles[0].name}»).`, 'warning');
+      }
+      if (configFiles.length > 1) {
+        notify(`Se han soltado ${configFiles.length} configuraciones JSON; se aplica solo la primera («${configFiles[0].name}»).`, 'warning');
+      }
+      if (dataFiles.length) {
+        const loaded = await loadData(dataFiles[0]);
+        if (!loaded && configFiles.length) {
+          notify('No se ha aplicado la configuración JSON porque el archivo de datos no se pudo cargar.', 'warning');
+          return;
+        }
+      }
+      if (configFiles.length) {
+        await loadConfig(configFiles[0]);
       }
     }
 
@@ -1506,8 +1694,19 @@ if(euMatch) {
       if (!matrix || matrix.length < 3) {
         throw new Error('El archivo no contiene suficientes filas para extraer datos.');
       }
+      // Tope tras construir la matriz (delimitado/Excel), como en SpreadsheetML.
+      if (matrix.length > MAX_SPREADSHEET_ROWS) {
+        throw new Error(`El archivo supera el máximo de ${MAX_SPREADSHEET_ROWS.toLocaleString('es-ES')} filas admitido.`);
+      }
+      if (matrix.some(r => Array.isArray(r) && r.length > MAX_SPREADSHEET_COLS)) {
+        throw new Error(`El archivo supera el máximo de ${MAX_SPREADSHEET_COLS} columnas admitido.`);
+      }
 
-      const norm = (v) => String(v || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const norm = (v) => String(v || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+      const isFecha = (c) => c === 'fecha' || c === 'fecha y hora' || c === 'fecha lectura' || c === 'fecha de lectura';
+      const isSensor = (c) => c === 'sensor' || c === 'nombre sensor' || c === 'nombre del sensor' ||
+        c === 'codigo' || c === 'codigo sensor';
 
       let fechaInforme = '—';
       let catalogHeaderIdx = -1;
@@ -1519,28 +1718,36 @@ if(euMatch) {
 
         if (i < 10) {
           const fIdx = normRow.findIndex(c => c.includes('fecha del informe') || c.includes('fecha informe'));
-          if (fIdx !== -1 && row[fIdx + 1]) {
-            fechaInforme = String(row[fIdx + 1]).trim();
+          if (fIdx !== -1) {
+            // «Fecha del informe: 15/01/2026» en una sola celda: tras los dos puntos.
+            const sameCell = String(row[fIdx] ?? '').match(/fecha(?:\s+del)?\s+informe\s*:\s*(.+)$/i);
+            const rawFecha = (sameCell && sameCell[1].trim()) ? sameCell[1].trim() : row[fIdx + 1];
+            if (rawFecha) {
+              const fi = parseFlexibleDate(rawFecha);
+              fechaInforme = fi ? formatDateES(fi) : String(rawFecha).trim();
+            }
           }
         }
 
-        if (
-          catalogHeaderIdx === -1 &&
-          normRow.some(c => c === 'nombre sensor' || c === 'sensor' || c === 'codigo') &&
-          normRow.some(c => c === 'sistema' || c === 'descripcion')
-        ) {
-          catalogHeaderIdx = i;
-          continue;
-        }
-
+        // Datos antes que catálogo: una cabecera de datos con columna
+        // Descripción no debe consumirse como catálogo.
         if (
           dataHeaderIdx === -1 &&
-          normRow.includes('fecha') &&
-          normRow.includes('sensor') &&
+          normRow.some(isFecha) &&
+          normRow.some(isSensor) &&
           (normRow.includes('medida') || normRow.includes('lectura'))
         ) {
           dataHeaderIdx = i;
           break;
+        }
+
+        if (
+          catalogHeaderIdx === -1 &&
+          normRow.some(isSensor) &&
+          normRow.some(c => c === 'sistema' || c === 'descripcion')
+        ) {
+          catalogHeaderIdx = i;
+          continue;
         }
       }
 
@@ -1548,28 +1755,41 @@ if(euMatch) {
         throw new Error('No se encontró la cabecera de datos (columnas Fecha, Sensor, Lectura, Medida).');
       }
 
+      const formatMetaDate = (v) => {
+        if (v === null || v === undefined || v === '') return '';
+        const d = parseFlexibleDate(v);
+        return d ? formatDateES(d) : String(v).trim();
+      };
       const catalog = [];
       const catalogMap = new Map();
+      // Minúsculas -> código canónico: buscar en el catálogo por fila con
+      // some/find era cuadrático con muchos sensores.
+      const catalogByLower = new Map();
 
       if (catalogHeaderIdx !== -1 && catalogHeaderIdx < dataHeaderIdx) {
         const catHeaders = (matrix[catalogHeaderIdx] || []).map(norm);
+        // Palabra completa: «Empresa» no es la presa ni «Definición» la fecha fin.
+        const hasWord = (c, words) => words.some(w => new RegExp(`(^| )${w}( |$)`).test(c));
         const colIdx = {
-          nombre: (() => { const exact = catHeaders.findIndex(c => c === 'nombre sensor' || c === 'sensor' || c === 'codigo');
-            return exact !== -1 ? exact : catHeaders.findIndex(c => c.includes('nombre')); })(),
-          desc: catHeaders.findIndex(c => c.includes('descrip')),
-          cuenca: catHeaders.findIndex(c => c.includes('cuenca')),
+          nombre: (() => { const exact = catHeaders.findIndex(c => isSensor(c));
+            return exact !== -1 ? exact : catHeaders.findIndex(c => hasWord(c, ['nombre'])); })(),
+          desc: catHeaders.findIndex(c => c.startsWith('descrip') || c === 'desc' || c.startsWith('desc ')),
+          cuenca: catHeaders.findIndex(c => hasWord(c, ['cuenca'])),
           rio: catHeaders.findIndex(c => c === 'rio'),
-          presa: catHeaders.findIndex(c => c.includes('presa')),
-          sistema: catHeaders.findIndex(c => c.includes('sistema')),
-          fMin: catHeaders.findIndex(c => c.includes('minima') || c.includes('inicio')),
-          fMax: catHeaders.findIndex(c => c.includes('maxima') || c.includes('fin'))
+          presa: (() => { const e = catHeaders.findIndex(c => c === 'presa');
+            return e !== -1 ? e : catHeaders.findIndex(c => hasWord(c, ['presa'])); })(),
+          sistema: (() => { const e = catHeaders.findIndex(c => c === 'sistema' || c === 'subsistema');
+            return e !== -1 ? e : catHeaders.findIndex(c => hasWord(c, ['sistema', 'subsistema'])); })(),
+          fMin: catHeaders.findIndex(c => hasWord(c, ['minima', 'inicio', 'inicial'])),
+          fMax: catHeaders.findIndex(c => hasWord(c, ['maxima', 'fin', 'final']))
         };
 
         for (let i = catalogHeaderIdx + 1; i < dataHeaderIdx; i++) {
           const r = matrix[i];
-          if (!r || !r[colIdx.nombre]) continue;
+          if (!r || r[colIdx.nombre] === null || r[colIdx.nombre] === undefined || r[colIdx.nombre] === '') continue;
           const code = String(r[colIdx.nombre]).trim();
-          if (!code || norm(code) === 'nombre sensor' || catalogMap.has(code)) continue;
+          if (!code || isSensor(norm(code))) continue;
+          if (catalogByLower.has(code.toLowerCase())) continue;
 
           const item = {
             code,
@@ -1578,31 +1798,34 @@ if(euMatch) {
             rio: colIdx.rio !== -1 ? String(r[colIdx.rio] || '').trim() : '',
             presa: colIdx.presa !== -1 ? String(r[colIdx.presa] || '').trim() : '',
             sistema: colIdx.sistema !== -1 ? String(r[colIdx.sistema] || 'Sin clasificar').trim() : 'General',
-            fechaMin: colIdx.fMin !== -1 ? String(r[colIdx.fMin] || '').trim() : '',
-            fechaMax: colIdx.fMax !== -1 ? String(r[colIdx.fMax] || '').trim() : '',
+            fechaMin: colIdx.fMin !== -1 ? formatMetaDate(r[colIdx.fMin]) : '',
+            fechaMax: colIdx.fMax !== -1 ? formatMetaDate(r[colIdx.fMax]) : '',
             unitMedida: '',
             unitLectura: '',
             count: 0
           };
           catalog.push(item);
           catalogMap.set(code, item);
+          catalogByLower.set(code.toLowerCase(), code);
         }
       }
 
       const dataHeaders = (matrix[dataHeaderIdx] || []).map(norm);
       const dCol = {
-        fecha: dataHeaders.indexOf('fecha'),
-        sensor: dataHeaders.indexOf('sensor'),
+        fecha: dataHeaders.findIndex(isFecha),
+        sensor: dataHeaders.findIndex(isSensor),
         lectura: dataHeaders.findIndex(c => c === 'lectura'),
-        uLectura: dataHeaders.findIndex(c => c.includes('unidades de lectura') || c.includes('unidad lectura')),
+        uLectura: dataHeaders.findIndex(c => c.includes('unidad') && c.includes('lectura')),
         medida: dataHeaders.findIndex(c => c === 'medida'),
-        uMedida: dataHeaders.findIndex(c => c.includes('unidades de medida') || c.includes('unidad medida')),
+        uMedida: dataHeaders.findIndex(c => c.includes('unidad') && c.includes('medida')),
+        descripcion: dataHeaders.findIndex(c => c.startsWith('descrip')),
         flag: dataHeaders.findIndex(c => c === 'flag'),
         flagManip: dataHeaders.findIndex(c => c.includes('manip')),
         obs: dataHeaders.findIndex(c => c.includes('observ'))
       };
 
       const records = [];
+      let discardedRows = 0;
       const recordsBySensor = new Map();
       const qualityBySystem = new Map();
       let minTimestamp = Infinity;
@@ -1612,28 +1835,33 @@ if(euMatch) {
         const r = matrix[i];
         if (!r || r.length === 0) continue;
 
-        const sensorCode = r[dCol.sensor] ? String(r[dCol.sensor]).trim() : '';
+        let sensorCode = (r[dCol.sensor] === null || r[dCol.sensor] === undefined) ? '' : String(r[dCol.sensor]).trim();
         if (!sensorCode) continue;
 
         const dateObj = parseFlexibleDate(r[dCol.fecha]);
-        if (!dateObj) continue;
-
-        const ts = dateObj.getTime();
-        if (ts < minTimestamp) minTimestamp = ts;
-        if (ts > maxTimestamp) maxTimestamp = ts;
+        if (!dateObj) { discardedRows++; continue; }
 
         const lectura = dCol.lectura !== -1 ? parseNumericValue(r[dCol.lectura]) : null;
         const medida = dCol.medida !== -1 ? parseNumericValue(r[dCol.medida]) : null;
+        // Fila sin ningún valor: no es lectura válida ni estira el rango.
+        if (lectura === null && medida === null) { discardedRows++; continue; }
+        const ts = dateObj.getTime();
+        if (ts < minTimestamp) minTimestamp = ts;
+        if (ts > maxTimestamp) maxTimestamp = ts;
         const uLectura = dCol.uLectura !== -1 ? String(r[dCol.uLectura] || '').trim() : '';
         const uMedida = dCol.uMedida !== -1 ? String(r[dCol.uMedida] || '').trim() : '';
         const flag = dCol.flag !== -1 ? String(r[dCol.flag] || 'M').trim().toUpperCase() : 'M';
         const flagManip = dCol.flagManip !== -1 ? String(r[dCol.flagManip] || 'NC').trim().toUpperCase() : 'NC';
-        const obs = dCol.obs !== -1 ? String(r[dCol.obs] || '').trim() : '';
+        const obs = dCol.obs !== -1 && r[dCol.obs] !== null && r[dCol.obs] !== undefined ? String(r[dCol.obs]).trim() : '';
 
+        if (!catalogMap.has(sensorCode)) {
+          const existingKey = catalogByLower.get(sensorCode.toLowerCase());
+          if (existingKey) sensorCode = existingKey;
+        }
         if (!catalogMap.has(sensorCode)) {
           const autoItem = {
             code: sensorCode,
-            description: sensorCode,
+            description: (dCol.descripcion !== -1 && String(r[dCol.descripcion] || '').trim()) || sensorCode,
             cuenca: '',
             rio: '',
             presa: '',
@@ -1646,12 +1874,13 @@ if(euMatch) {
           };
           catalog.push(autoItem);
           catalogMap.set(sensorCode, autoItem);
+          catalogByLower.set(sensorCode.toLowerCase(), sensorCode);
         }
 
         const catEntry = catalogMap.get(sensorCode);
         catEntry.count++;
-        if (uMedida && !catEntry.unitMedida) catEntry.unitMedida = uMedida;
-        if (uLectura && !catEntry.unitLectura) catEntry.unitLectura = uLectura;
+        if (uMedida) catEntry.unitMedida = uMedida;
+        if (uLectura) catEntry.unitLectura = uLectura;
 
         // Flag desconocido se trata como valido (M) en todo el dashboard de forma consistente.
         const normalizedFlag = ['M', 'N', 'F'].includes(flag) ? flag : 'M';
@@ -1672,7 +1901,7 @@ if(euMatch) {
           id: records.length,
           date: dateObj,
           ts,
-          dateStr: formatDateES(dateObj, true),
+          dateStr: formatDateES(dateObj, true) + (dateObj.getSeconds() ? ':' + String(dateObj.getSeconds()).padStart(2, '0') : ''),
           dayKey: formatDateISO(dateObj),
           sensor: sensorCode,
           lectura,
@@ -1715,6 +1944,7 @@ if(euMatch) {
       appState.records = records;
       appState.recordsBySensor = recordsBySensor;
       appState.qualityBySystem = qualityBySystem;
+      appState._discardedRows = discardedRows;
 
       const minDate = new Date(minTimestamp);
       const maxDate = new Date(maxTimestamp);
@@ -1793,6 +2023,8 @@ if(euMatch) {
       syncDatePresetButtons('all');
 
       setLoadedConfigBadge('');
+      // El detalle de correlación del archivo anterior no debe capturarse.
+      if (typeof clearCorrelationDetail === 'function') clearCorrelationDetail();
     }
 
     function setLoadedConfigBadge(fileName) {
@@ -2222,6 +2454,17 @@ if(euMatch) {
       if (flag === 'N') return appState.flags.N;
       if (flag === 'F') return appState.flags.F;
       return appState.flags.M;
+    }
+
+    /** Fechas globales invertidas: se intercambian (como en correlaciones). */
+    function normalizeGlobalDateRange() {
+      if (!appState.dateStart || !appState.dateEnd || appState.dateStart <= appState.dateEnd) return false;
+      [appState.dateStart, appState.dateEnd] = [appState.dateEnd, appState.dateStart];
+      const startInput = document.getElementById('filter-date-start');
+      const endInput = document.getElementById('filter-date-end');
+      if (startInput) startInput.value = appState.dateStart;
+      if (endInput) endInput.value = appState.dateEnd;
+      return true;
     }
 
     function getDateBoundsTs() {
@@ -2673,7 +2916,7 @@ if(euMatch) {
         let minPt = null, maxPt = null;
         for (let i = b; i < end; i++) {
           const p = data[i];
-          if (p.y === null || p.y === undefined) { out.push(p); continue; }
+          if (p.y === null || p.y === undefined) { if (!out.length || out[out.length-1].y !== null) out.push(p); continue; }
           if (!minPt || p.y < minPt.y) minPt = p;
           if (!maxPt || p.y > maxPt.y) maxPt = p;
         }
@@ -2683,6 +2926,18 @@ if(euMatch) {
       out.sort((a, c) => a.x - c.x);
       if (out[0] !== data[0]) out.unshift(data[0]);
       if (out[out.length - 1] !== data[data.length - 1]) out.push(data[data.length - 1]);
+      if (out.length > maxPoints) {
+        // Recorte conservando los huecos (y=null): muestrear por paso los
+        // saltaba y la línea puenteaba el corte de maxGapDays.
+        const nulls = out.filter(pt => pt.y === null || pt.y === undefined);
+        const values = out.filter(pt => pt.y !== null && pt.y !== undefined);
+        const budget = Math.max(2, maxPoints - nulls.length);
+        const step = Math.ceil(values.length / budget);
+        const capped = values.filter((_, i) => i % step === 0).concat(nulls)
+          .sort((a, c) => a.x - c.x);
+        if (capped[capped.length - 1] !== out[out.length - 1]) capped.push(out[out.length - 1]);
+        return capped;
+      }
       return out;
     }
     /** Agrega barras (precipitacion) sumando por cubos: el total se conserva. */
@@ -2754,7 +3009,10 @@ if(euMatch) {
         const refUnit = appState.magnitude === 'medida' ? (refCat?.unitMedida || '') : (refCat?.unitLectura || '');
         const baseRefName = formatSensorLegendLabel(appState.referenceSensor);
         refLabel = refUnit ? `${baseRefName} (${refUnit})` : baseRefName;
-        const isPrecip = appState.referenceSensor.includes('P') && refUnit.includes('l/m');
+        const refDesc = (refCat?.description || '').toLowerCase();
+        const isPrecip = /lluvia|precipit|pluvio/.test(refDesc) ||
+          refUnit.toLowerCase().includes('l/m') ||
+          (/tpm/i.test(appState.referenceSensor) && /p$/i.test(appState.referenceSensor));
         const refColor = getSensorColor(appState.referenceSensor);
 
         datasets.push({
@@ -2858,6 +3116,10 @@ if(euMatch) {
 
       if (appState.charts.timeseries) {
         const ch = appState.charts.timeseries;
+        const hiddenLabels = new Set((ch.data.datasets || [])
+          .filter((ds, i) => ds.hidden || (typeof ch.isDatasetVisible === 'function' && !ch.isDatasetVisible(i)))
+          .map(ds => ds.label));
+        datasets.forEach(ds => { if (hiddenLabels.has(ds.label)) ds.hidden = true; });
         ch.data.datasets = datasets;
         ch.options.scales = scalesConfig;
         ch.update('none');
@@ -2930,9 +3192,18 @@ if(euMatch) {
       const container = document.getElementById('campaign-color-controls');
       if (!container) return;
       appState._lastCampaigns = sortedCampaigns;
-      const sig = sortedCampaigns.map((c, i) =>
-        `${c.dayKey}:${getCampaignColor(c.dayKey, i)}:${appState.hiddenCampaigns.has(c.dayKey) ? 0 : 1}`).join('|');
-      if (sig === appState._campaignControlsSig) return;
+      // La firma no incluye colores: si los incluyera, mover el selector
+      // reconstruiría los controles y cerraría el picker nativo.
+      const sig = sortedCampaigns.map(c => c.dayKey).join('|');
+      if (sig === appState._campaignControlsSig) {
+        container.querySelectorAll('[data-campaign-color]').forEach((el, i) => {
+          if (document.activeElement !== el) el.value = getCampaignColor(el.dataset.campaignColor, i);
+        });
+        container.querySelectorAll('[data-campaign-visible]').forEach(el => {
+          el.checked = !appState.hiddenCampaigns.has(el.dataset.campaignVisible);
+        });
+        return;
+      }
       appState._campaignControlsSig = sig;
       container.innerHTML = '';
       if (!sortedCampaigns.length) return;
@@ -3124,8 +3395,13 @@ if(euMatch) {
       const primaryCode = selectedArray[0];
       const yPoints = primaryCode ? (activeSeriesMap.get(primaryCode) || []) : [];
 
+      const hasReference = Boolean(appState.referenceSensor && appState.referenceSensor !== '__NONE__' &&
+        appState.catalogMap.has(appState.referenceSensor));
       const pairs = pairSeriesByTolerance(refPoints, yPoints, appState.scatterToleranceDays);
-      const reg = computeLinearRegression(pairs);
+      const minPairs = Math.max(3, (appState.correlations && appState.correlations.minPairs) || 10);
+      const reg = (primaryCode && primaryCode === appState.referenceSensor) || pairs.length < minPairs
+        ? { n: pairs.length, slope: null, intercept: null, r: null, r2: null, minX: null, maxX: null }
+        : computeLinearRegression(pairs);
       let regressionLine = [];
       let r2Text = 'R² = —';
       let eqText = 'Requiere variable de referencia y sensor seleccionado';
@@ -3137,6 +3413,16 @@ if(euMatch) {
         r2Text = `r = ${reg.r.toFixed(4)} · R² = ${reg.r2.toFixed(4)} · n = ${reg.n}`;
         const sign = reg.intercept >= 0 ? '+' : '-';
         eqText = `y = ${reg.slope.toFixed(4)}x ${sign} ${Math.abs(reg.intercept).toFixed(2)}`;
+      } else if (primaryCode && !hasReference) {
+        // Antes que «datos insuficientes»: sin referencia no hay pares posibles.
+        eqText = 'Falta la variable de referencia: elige una para la dispersión';
+        r2Text = `r = — · n = ${pairs.length}`;
+      } else if (primaryCode && primaryCode === appState.referenceSensor) {
+        eqText = 'El sensor principal y la referencia son el mismo: elige otra referencia';
+        r2Text = `r = — · n = ${pairs.length}`;
+      } else if (pairs.length < minPairs) {
+        eqText = `Datos insuficientes: hacen falta al menos ${minPairs} pares`;
+        r2Text = `r = — · n = ${pairs.length}`;
       } else if (pairs.length >= 2) {
         eqText = 'Sin variación en X o en Y: correlación no definida';
         r2Text = `r = — · n = ${pairs.length}`;
@@ -3156,7 +3442,7 @@ if(euMatch) {
       const scatDatasets = [
         {
           label: 'Observaciones pareadas',
-          data: pairs,
+          data: pairs.length > 4000 ? pairs.filter((_, i) => i % Math.ceil(pairs.length / 4000) === 0) : pairs,
           backgroundColor: hexToRgba(primaryColor, 0.55),
           borderColor: primaryColor,
           pointRadius: 3.5,
@@ -3258,6 +3544,15 @@ if(euMatch) {
         { label: 'No tomado (N)', data: countsN, backgroundColor: '#f59e0b', borderRadius: 4 },
         { label: 'Fallo / Fuera rango (F)', data: countsF, backgroundColor: '#e11d48', borderRadius: 4 }
       ];
+      // Oculto en la leyenda por etiqueta, solo temporal (no se guarda):
+      // al refrescar no debe reaparecer una serie que el usuario ocultó.
+      if (appState.charts.quality && appState.charts.quality.data) {
+        const prev = appState.charts.quality;
+        const hiddenLabels = new Set((prev.data.datasets || [])
+          .filter((ds, i) => ds.hidden || (typeof prev.isDatasetVisible === 'function' && !prev.isDatasetVisible(i)))
+          .map(ds => ds.label));
+        qualDatasets.forEach(ds => { if (hiddenLabels.has(ds.label)) ds.hidden = true; });
+      }
       if (appState.charts.quality) {
         const ch = appState.charts.quality;
         ch.data.labels = shortLabels;
@@ -3299,6 +3594,7 @@ if(euMatch) {
      */
     const CORR_LAGS_DAYS = [0, 1, 3, 7, 14, 21, 30, 45, 60, 90];
     const CORR_MAX_SENSORS = 30;
+    const CORR_MAX_EXTERNALS = 30;
 
     function getDefaultCorrelationsConfig() {
       return {
@@ -3317,23 +3613,28 @@ if(euMatch) {
       const d = getDefaultCorrelationsConfig();
       const c = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
       const dateStr = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && parseFlexibleDate(v)) ? v : '';
-      const numIn = (v, min, max, def) => (typeof v === 'number' && isFinite(v) && v >= min && v <= max) ? v : def;
-      const str = (v) => typeof v === 'string' ? v.slice(0, 200) : '';
+      const numIn = (v, min, max, def, integer = false) => {
+        // En campos enteros, «1.095» son miles españoles, no 1,095.
+        const n = (integer && typeof v === 'string' && /^[+-]?\d{1,3}([.]\d{3})+$/.test(v.trim()))
+          ? Number(v.trim().replace(/\./g, '')) : parseNumericValue(v);
+        return (n !== null && n >= min && n <= max) ? n : def;
+      };
+      const str = (v) => (typeof v === 'string' || typeof v === 'number') ? String(v).slice(0, 200) : '';
       let dateStart = dateStr(c.dateStart), dateEnd = dateStr(c.dateEnd);
       if (dateStart && dateEnd && dateStart > dateEnd) [dateStart, dateEnd] = [dateEnd, dateStart];
       return {
         method: c.method === 'spearman' ? 'spearman' : 'pearson',
         dateStart, dateEnd,
-        detrend: Boolean(c.detrend),
-        deseasonalize: Boolean(c.deseasonalize),
-        excludeOutliers: Boolean(c.excludeOutliers),
-        minPairs: Math.round(numIn(c.minPairs, 3, 10000, d.minPairs)),
+        detrend: c.detrend === true || c.detrend === 'true',
+        deseasonalize: c.deseasonalize === true || c.deseasonalize === 'true',
+        excludeOutliers: c.excludeOutliers === true || c.excludeOutliers === 'true',
+        minPairs: Math.round(numIn(c.minPairs, 3, 10000, d.minPairs, true)),
         toleranceDays: numIn(c.toleranceDays, 0, 365,
           numIn(fallbackTolerance, 0, 365, d.toleranceDays)),
-        windowDays: Math.round(numIn(c.windowDays, 1, 36500, d.windowDays)),
-        windowPairs: Math.round(numIn(c.windowPairs, 0, 100000, d.windowPairs)),
+        windowDays: Math.round(numIn(c.windowDays, 1, 36500, d.windowDays, true)),
+        windowPairs: Math.round(numIn(c.windowPairs, 0, 100000, d.windowPairs, true)),
         pairX: str(c.pairX), pairY: str(c.pairY),
-        pairLagDays: Math.round(numIn(c.pairLagDays, 0, 90, 0)),
+        pairLagDays: Math.round(numIn(c.pairLagDays, 0, 90, 0, true)),
         labelMode: ['code', 'description', 'both'].includes(c.labelMode) ? c.labelMode : d.labelMode
       };
     }
@@ -3564,10 +3865,23 @@ if(euMatch) {
 
     function pairCorrelationSeries(xPoints, yPoints, toleranceDays, lagDays, includeDateStr = false) {
       const lagMs = (Number(lagDays) || 0) * 86400000;
-      const clean = (pts, shift) => [...(pts || [])]
-        .filter(p => p && isFinite(p.ts) && isFinite(p.val))
-        .map(p => ({ ts: p.ts + shift, val: p.val }))
-        .sort((a, b) => a.ts - b.ts);
+      // Sin copiar ni ordenar si ya vienen ordenados y limpios (el caso
+      // normal: getSeries): copiar+ordenar por par/retardo congelaba la
+      // pestaña de correlaciones con series largas.
+      const clean = (pts, shift) => {
+        const src = pts || [];
+        let sorted = true, cleanPts = true;
+        for (let i = 0; i < src.length; i++) {
+          const pt = src[i];
+          if (!pt || !isFinite(pt.ts) || !isFinite(pt.val)) { cleanPts = false; break; }
+          if (i && pt.ts < src[i - 1].ts) sorted = false;
+        }
+        if (cleanPts && sorted && !shift) return src;
+        const out = [];
+        for (const pt of src) if (pt && isFinite(pt.ts) && isFinite(pt.val)) out.push({ ts: pt.ts + shift, val: pt.val });
+        if (!sorted) out.sort((a, b) => a.ts - b.ts);
+        return out;
+      };
       return pairSortedSeriesByTolerance(clean(xPoints, lagMs), clean(yPoints, 0), toleranceDays, includeDateStr);
     }
 
@@ -3582,6 +3896,7 @@ if(euMatch) {
         if (res.r !== null && (best === null || best.r === null || Math.abs(res.r) > Math.abs(best.r))) best = cand;
         else if (best === null || (best.r === null && res.n > best.n)) best = cand;
       }
+      if (best && best.r === null) best = { ...best, lag: null };
       return best;
     }
 
@@ -3599,20 +3914,39 @@ if(euMatch) {
       const windowMs = Math.max(1, Number(o.windowDays) || 365) * 86400000;
       const windowPairs = Math.round(Number(o.windowPairs) || 0);
       const minPairs = Math.max(3, Math.round(Number(o.minPairs) || 3));
-      // Spearman reordena rangos por ventana: se acota el nº de puntos dibujados.
-      let step = Math.max(1, Math.ceil(pts.length / 600));
-      if (o.method === 'spearman') step = Math.max(step, Math.ceil(pts.length / 200));
       const starts = new Int32Array(pts.length);
-      let start = 0;
+      let start = 0, maxWindow = 0;
       for (let i = 0; i < pts.length; i++) {
         if (windowPairs > 0) start = Math.max(0, i - windowPairs + 1);
         else while (start <= i && pts[start].yTs < pts[i].yTs - windowMs) start++;
         starts[i] = start;
+        if (i - start + 1 > maxWindow) maxWindow = i - start + 1;
+      }
+      let step = Math.max(1, Math.ceil(pts.length / 600));
+      if (o.method === 'spearman') {
+        // Spearman reordena rangos por ventana (coste ventana·log ventana
+        // por punto): con ventanas enormes se dibujan menos puntos para
+        // acotar el coste total (~2 M de elementos ordenados). Con
+        // ventanas <= 10000 el tope sigue siendo 200 puntos, como antes,
+        // así que los casos normales no cambian.
+        const maxPoints = Math.max(20, Math.min(200, Math.floor(2000000 / Math.max(1, maxWindow))));
+        step = Math.max(step, Math.ceil(pts.length / maxPoints));
       }
       if (o.method !== 'spearman') {
-        // Pearson con sumas prefijas (desplazadas por el primer valor para
-        // reducir cancelacion): O(n) en vez de O(puntos x ventana).
-        const x0 = pts[0].x, y0 = pts[0].y, n = pts.length;
+        // Pearson con sumas prefijas: O(n) en vez de O(puntos x ventana).
+        // Desplazadas por una mediana aproximada (muestreo) en vez del
+        // primer valor: si el primero es atípico o la serie cambia de
+        // nivel, desplazar por él dejaba diferencias enormes y la
+        // cancelación al restar sumas prefijas perdía precisión.
+        const n = pts.length;
+        const approxMedian = (key) => {
+          const sample = [];
+          const stride = Math.max(1, Math.floor(n / 1000));
+          for (let i = 0; i < n; i += stride) sample.push(pts[i][key]);
+          sample.sort((a, b) => a - b);
+          return sample[Math.floor(sample.length / 2)];
+        };
+        const x0 = approxMedian('x'), y0 = approxMedian('y');
         const px = new Float64Array(n + 1), py = new Float64Array(n + 1);
         const pxx = new Float64Array(n + 1), pyy = new Float64Array(n + 1), pxy = new Float64Array(n + 1);
         for (let i = 0; i < n; i++) {
@@ -3666,10 +4000,29 @@ if(euMatch) {
       return p < 0.01 ? '**' : (p < 0.05 ? '*' : '');
     }
 
+    /**
+     * Rango efectivo de correlaciones: extremo propio o, en su defecto, el
+     * global. Si un solo extremo propio invierte el rango frente al global
+     * (p. ej. inicio propio posterior al fin global), ese extremo se trata
+     * como sin límite y se avisa en corr-status; con ambos extremos
+     * propios invertidos se intercambian.
+     */
+    function effectiveCorrelationRange(cfg) {
+      const c = cfg || {};
+      let startStr = c.dateStart || appState.dateStart || '';
+      let endStr = c.dateEnd || appState.dateEnd || '';
+      let invertedOwn = false;
+      if (startStr && endStr && startStr > endStr) {
+        if (c.dateStart && !c.dateEnd) { startStr = ''; invertedOwn = true; }
+        else if (c.dateEnd && !c.dateStart) { endStr = ''; invertedOwn = true; }
+        else [startStr, endStr] = [endStr, startStr];
+      }
+      return { startStr, endStr, invertedOwn };
+    }
+
     /** Serie cruda para correlaciones: rango propio (o global), magnitud y flags globales. */
     function getCorrelationRawSeries(code, cfg) {
-      const startStr = cfg.dateStart || appState.dateStart;
-      const endStr = cfg.dateEnd || appState.dateEnd;
+      const { startStr, endStr } = effectiveCorrelationRange(cfg);
       const startTs = startStr ? (parseFlexibleDate(startStr + ' 00:00:00')?.getTime() ?? -Infinity) : -Infinity;
       const endParsed = endStr ? parseFlexibleDate(endStr + ' 23:59:59') : null;
       const endTs = endParsed ? endParsed.getTime() + 999 : Infinity;
@@ -3752,7 +4105,7 @@ if(euMatch) {
     function corrCellHtml(res, xCode, yCode, lag) {
       const title = res.r !== null
         ? `${xCode} → ${yCode}${lag ? ` (retardo ${lag} d)` : ''}: r=${corrFmt(res.r, 3)}, n=${res.n}, p=${corrFmtP(res.p)}`
-        : `${xCode} → ${yCode}: datos insuficientes (n=${res.n})`;
+        : `${xCode} → ${yCode}: ${res.sufficient ? 'sin variación' : 'datos insuficientes'} (n=${res.n})`;
       const main = res.r !== null ? `${corrFmt(res.r)}${corrSigMark(res.p)}` : '—';
       const sub = lag ? `n=${res.n} · ${lag} d` : `n=${res.n}`;
       const dark = res.r !== null && Math.abs(res.r) > 0.55;
@@ -3761,6 +4114,21 @@ if(euMatch) {
         style="background:${corrColorScale(res.r)};color:${dark ? '#ffffff' : '#1e293b'}">
         <span class="block text-xs font-mono font-semibold leading-tight">${main}</span>
         <span class="block text-[10px] font-mono leading-tight opacity-80">${sub}</span></button></td>`;
+    }
+
+    /** Limpia el detalle del par (título, stats y datasets) para que no
+     *  quede obsoleto al deseleccionar todo o cargar otro archivo. */
+    function clearCorrelationDetail() {
+      const title = document.getElementById('corr-detail-title');
+      const stats = document.getElementById('corr-detail-stats');
+      if (title) title.textContent = 'Detalle del par';
+      if (stats) stats.textContent = 'Pincha una casilla de los mapas de calor o elige el par.';
+      ['corrScatter', 'corrRolling'].forEach(key => {
+        const ch = appState.charts[key];
+        if (!ch) return;
+        ch.data = { labels: [], datasets: [] };
+        if (typeof ch.update === 'function') { try { ch.update('none'); } catch { /* stub */ } }
+      });
     }
 
     function renderCorrelationsTab() {
@@ -3778,23 +4146,40 @@ if(euMatch) {
         `<p class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5">${escapeHtml(w)}</p>`).join('');
 
       if (!appState.catalog.length) {
+        appState._corrExportRows = [];
         status.textContent = 'Carga primero un archivo de datos.';
         matrixEl.innerHTML = ''; extEl.innerHTML = ''; extList.textContent = '';
+        clearCorrelationDetail();
         return;
       }
       const selected = [...appState.selectedSensors];
       if (!selected.length) {
+        appState._corrExportRows = [];
         status.textContent = 'Selecciona al menos un sensor para calcular correlaciones.';
         matrixEl.innerHTML = ''; extEl.innerHTML = ''; extList.textContent = '';
+        clearCorrelationDetail();
         return;
       }
       const sensors = selected.slice(0, CORR_MAX_SENSORS);
-      const externals = detectExternalVariables(appState.catalog);
+      const allExternals = detectExternalVariables(appState.catalog);
+      let externals = allExternals.slice(0, CORR_MAX_EXTERNALS);
+      // Cota de producto: sensores × externas × 10 retardos con series
+      // largas congelaba la pestaña; se recortan externas y se avisa.
+      const avgLen = sensors.length
+        ? sensors.reduce((a, c) => a + (appState.recordsBySensor.get(c) || []).length, 0) / sensors.length : 0;
+      let corrTrimmed = false;
+      while (externals.length > 1 && sensors.length * externals.length * Math.max(avgLen, 1) > 4000000) {
+        externals = externals.slice(0, -1); corrTrimmed = true;
+      }
       const externalCodes = new Set(externals.map(e => e.code));
-      const rangeTxt = `${cfg.dateStart || appState.dateStart || '—'} → ${cfg.dateEnd || appState.dateEnd || '—'}`;
+      const effRange = effectiveCorrelationRange(cfg);
+      const rangeTxt = `${effRange.startStr || '—'} → ${effRange.endStr || '—'}`;
       status.textContent =
         `${cfg.method === 'spearman' ? 'Spearman (ρ)' : 'Pearson (r)'} · ${rangeTxt} · tol. ${appState.scatterToleranceDays} d · mín. n=${cfg.minPairs}` +
-        (selected.length > CORR_MAX_SENSORS ? ` · matriz limitada a los primeros ${CORR_MAX_SENSORS} de ${selected.length} sensores seleccionados` : '');
+        (selected.length > CORR_MAX_SENSORS ? ` · matriz limitada a los primeros ${CORR_MAX_SENSORS} de ${selected.length} sensores seleccionados` : '') +
+        (allExternals.length > CORR_MAX_EXTERNALS ? ` · variables externas limitadas a las primeras ${CORR_MAX_EXTERNALS} de ${allExternals.length} detectadas` : '') +
+        (corrTrimmed ? ` · externas recortadas a ${externals.length} por volumen de datos` : '') +
+        (effRange.invertedOwn ? ' · aviso: el extremo propio de fechas invertía el rango frente al global y se trata como sin límite' : '');
 
       const seriesCache = new Map();
       const getSeries = (code) => {
@@ -3816,7 +4201,7 @@ if(euMatch) {
             const n = serie.length;
             const constante = n > 0 && serie.every(p => p.val === serie[0].val);
             res = (n >= Math.max(3, cfg.minPairs) && !constante)
-              ? { r: 1, r2: 1, n, p: 0, sufficient: true }
+              ? { r: 1, r2: 1, n, p: null, sufficient: true }
               : { r: null, r2: null, n, p: null, sufficient: n >= Math.max(3, cfg.minPairs) };
           } else {
             const pairs = pairCorrelationSeries(getSeries(sensors[j]), getSeries(sensors[i]), corrOpts.toleranceDays, 0);
@@ -3860,7 +4245,7 @@ if(euMatch) {
 
       // Selectores del par (solo se repueblan si cambia el conjunto)
       const pairCodes = [...new Set([...sensors, ...externals.map(e => e.code)])];
-      const sig = pairCodes.join('|');
+      const sig = pairCodes.join('|') + '#' + appState.legendMode;
       const selX = document.getElementById('corr-pair-x');
       const selY = document.getElementById('corr-pair-y');
       if (sig !== appState._corrPairSig) {
@@ -3894,16 +4279,22 @@ if(euMatch) {
         stats.textContent = 'Pincha una casilla de los mapas de calor o elige el par.';
         return;
       }
-      const pairs = pairCorrelationSeries(getSeries(cfg.pairX), getSeries(cfg.pairY),
+      const selfPair = cfg.pairX === cfg.pairY && !cfg.pairLagDays;
+      let pairs = selfPair ? [] : pairCorrelationSeries(getSeries(cfg.pairX), getSeries(cfg.pairY),
         appState.scatterToleranceDays, cfg.pairLagDays, true);
-      const res = computeCorrelationFromPairs(pairs, cfg.method, cfg.minPairs);
-      const reg = computeLinearRegression(pairs);
+      // Mismo sensor con retardo: una lectura no se empareja consigo misma
+      // (daba r=1 artificial si el retardo cabía en la tolerancia).
+      if (cfg.pairX === cfg.pairY) pairs = pairs.filter(pt => pt.xTs - cfg.pairLagDays * 86400000 !== pt.yTs);
+      const res = selfPair ? { r: null, r2: null, n: 0, p: null }
+        : computeCorrelationFromPairs(pairs, cfg.method, cfg.minPairs);
+      const reg = res.r !== null ? computeLinearRegression(pairs) : { slope: null, intercept: null };
       const rLabel = cfg.method === 'spearman' ? 'ρ' : 'r';
       title.textContent = `${formatSensorLegendLabel(cfg.pairX)} (X${cfg.pairLagDays ? `, retardo ${cfg.pairLagDays} d` : ''}) vs. ${formatSensorLegendLabel(cfg.pairY)} (Y)`;
       const r2Label = cfg.method === 'spearman' ? 'ρ²' : 'R²';
       stats.textContent = res.r !== null
         ? `${rLabel} = ${corrFmt(res.r, 4)}${corrSigMark(res.p)} · ${r2Label} = ${corrFmt(res.r2, 4)} · n = ${res.n} · p = ${corrFmtP(res.p)}` +
-          (reg.slope !== null ? ` · y = ${corrFmt(reg.slope, 4)}x ${reg.intercept >= 0 ? '+' : '−'} ${corrFmt(Math.abs(reg.intercept), 2)}` : '')
+          (reg.slope !== null ? ` · ${cfg.method === 'spearman' ? 'recta OLS (Pearson): ' : ''}y = ${corrFmt(reg.slope, 4)}x ${reg.intercept >= 0 ? '+' : '−'} ${corrFmt(Math.abs(reg.intercept), 2)}` : '')
+        : selfPair ? 'Mismo sensor en X e Y: la correlación consigo mismo es 1 y no aporta información. Elige otro sensor.'
         : `Datos insuficientes o sin variación: n = ${res.n} (mínimo ${Math.max(3, cfg.minPairs)})`;
 
       if (typeof Chart === 'undefined') return;
@@ -3913,7 +4304,7 @@ if(euMatch) {
         : [];
       const scatData = {
         datasets: [
-          { label: 'Pares emparejados', data: pairs, backgroundColor: 'rgba(13,148,136,0.55)',
+          { label: 'Pares emparejados', data: pairs.length > 4000 ? pairs.filter((_, i) => i % Math.ceil(pairs.length / 4000) === 0) : pairs, backgroundColor: 'rgba(13,148,136,0.55)',
             borderColor: '#0d9488', pointRadius: 3.5, pointHoverRadius: 6 },
           { label: 'Recta de regresión', type: 'line', data: line, borderColor: '#e11d48',
             borderWidth: 2, borderDash: [6, 4], pointRadius: 0, fill: false }
@@ -3950,6 +4341,9 @@ if(euMatch) {
         method: cfg.method, minPairs: cfg.minPairs,
         windowDays: cfg.windowDays, windowPairs: cfg.windowPairs
       });
+      if (rolling.length && rolling.every(p => p.n < Math.max(3, cfg.minPairs))) {
+        stats.textContent += ` · Correlación móvil: ningún punto alcanza el mínimo de ${Math.max(3, cfg.minPairs)} pares`;
+      }
       const rollData = {
         labels: rolling.map(p => formatDateES(new Date(p.ts))),
         datasets: [{
@@ -3987,6 +4381,16 @@ if(euMatch) {
     }
 
     function bindCorrelationEvents() {
+      const detailOnly = () => renderCorrelationDetail(appState._corrGetSeries || null);
+      const numInput = (id, get, set, min, max, integer, after) => {
+        on(id, 'input', (e) => {
+          if (String(e.target.value).trim() === '') return;
+          const n = integer ? Math.round(Number(e.target.value)) : Number(e.target.value);
+          if (!isFinite(n) || n < min || n > max) return; // inválido: no tocar estado
+          set(n); after();
+        });
+        on(id, 'change', (e) => { e.target.value = get(); });
+      };
       const cfg = () => appState.correlations;
       const on = (id, evt, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(evt, fn); };
       on('corr-method', 'change', (e) => { cfg().method = e.target.value === 'spearman' ? 'spearman' : 'pearson'; debouncedCorrRender(); });
@@ -4000,14 +4404,12 @@ if(euMatch) {
       };
       on('corr-date-start', 'change', (e) => { cfg().dateStart = e.target.value || ''; corrDateChange(); });
       on('corr-date-end', 'change', (e) => { cfg().dateEnd = e.target.value || ''; corrDateChange(); });
-      on('corr-min-pairs', 'input', (e) => {
-        const n = Math.round(Number(e.target.value));
-        cfg().minPairs = (isFinite(n) && n >= 3 && n <= 10000) ? n : 10;
-        debouncedCorrRender();
-      });
+      numInput('corr-min-pairs', () => cfg().minPairs, v => { cfg().minPairs = v; }, 3, 10000, true, debouncedCorrRender);
       on('corr-tolerance-days', 'input', (e) => {
+        if (String(e.target.value).trim() === '') return;
         const num = Number(e.target.value);
-        appState.scatterToleranceDays = (isFinite(num) && num >= 0 && num <= 365) ? num : 1;
+        if (!isFinite(num) || num < 0 || num > 365) return;
+        appState.scatterToleranceDays = num;
         cfg().toleranceDays = appState.scatterToleranceDays;
         const scat = document.getElementById('scatter-tolerance-days');
         if (scat) scat.value = appState.scatterToleranceDays;
@@ -4016,23 +4418,11 @@ if(euMatch) {
       on('corr-detrend', 'change', (e) => { cfg().detrend = e.target.checked; debouncedCorrRender(); });
       on('corr-deseason', 'change', (e) => { cfg().deseasonalize = e.target.checked; debouncedCorrRender(); });
       on('corr-outliers', 'change', (e) => { cfg().excludeOutliers = e.target.checked; debouncedCorrRender(); });
-      on('corr-pair-x', 'change', (e) => { cfg().pairX = e.target.value; debouncedCorrRender(); });
-      on('corr-pair-y', 'change', (e) => { cfg().pairY = e.target.value; debouncedCorrRender(); });
-      on('corr-pair-lag', 'input', (e) => {
-        const n = Math.round(Number(e.target.value));
-        cfg().pairLagDays = (isFinite(n) && n >= 0 && n <= 90) ? n : 0;
-        debouncedCorrRender();
-      });
-      on('corr-window-days', 'input', (e) => {
-        const n = Math.round(Number(e.target.value));
-        cfg().windowDays = (isFinite(n) && n >= 1 && n <= 36500) ? n : 365;
-        debouncedCorrRender();
-      });
-      on('corr-window-pairs', 'input', (e) => {
-        const n = Math.round(Number(e.target.value));
-        cfg().windowPairs = (isFinite(n) && n >= 0 && n <= 100000) ? n : 0;
-        debouncedCorrRender();
-      });
+      on('corr-pair-x', 'change', (e) => { cfg().pairX = e.target.value; detailOnly(); });
+      on('corr-pair-y', 'change', (e) => { cfg().pairY = e.target.value; detailOnly(); });
+      numInput('corr-pair-lag', () => cfg().pairLagDays, v => { cfg().pairLagDays = v; }, 0, 90, true, detailOnly);
+      numInput('corr-window-days', () => cfg().windowDays, v => { cfg().windowDays = v; }, 1, 36500, true, detailOnly);
+      numInput('corr-window-pairs', () => cfg().windowPairs, v => { cfg().windowPairs = v; }, 0, 100000, true, detailOnly);
       on('btn-corr-recalc', 'click', () => renderCorrelationsTab());
       document.querySelectorAll('.corr-legend-mode-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -4266,10 +4656,10 @@ if(euMatch) {
      */
     function csvCellValue(val) {
       let s = String(val ?? '');
-      const isPlainNumber = /^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(s.trim());
+      const isPlainNumber = /^[+-]?(\d+([.,]\d*)?|[.,]\d+)([eE][+-]?\d+)?$/.test(s.trim());
       // Neutraliza fórmulas de hoja de cálculo (también tras espacios) sin
       // estropear números negativos legítimos.
-      if (!isPlainNumber && /^\s*[=+\-@\t\r]/.test(s)) s = "'" + s;
+      if (!isPlainNumber && /^\s*[=+\-@|%\t\r]/.test(s)) s = "'" + s;
       return `"${s.replace(/"/g, '""')}"`;
     }
 
@@ -4283,11 +4673,11 @@ if(euMatch) {
 
       if (appState.activeTab === 'stats') {
         headers = ['Sensor', 'Descripcion', 'Sistema', 'N', 'Minimo', 'P25', 'Mediana', 'Media', 'P75', 'Maximo', 'DesvEst', 'Unidad', 'Pct_Flag_FN'];
-        const fmt = (v) => (v !== null && v !== undefined && isFinite(v)) ? v.toFixed(2) : '';
+        const fmt = (v) => (v !== null && v !== undefined && isFinite(v)) ? v.toFixed(2).replace('.', ',') : '';
         dataRows = getFilteredStatsRows().map(({ sensor: s, stats, unit, pctAnom }) => [
           s.code, s.description, s.sistema, stats.n,
           fmt(stats.min), fmt(stats.p25), fmt(stats.median), fmt(stats.mean),
-          fmt(stats.p75), fmt(stats.max), fmt(stats.std), unit || '', `${pctAnom}%`
+          fmt(stats.p75), fmt(stats.max), fmt(stats.std), unit || '', `${String(pctAnom).replace('.', ',')}%`
         ]);
       } else if (appState.activeTab === 'records') {
         headers = ['Fecha', 'Sensor', 'Descripcion', 'Lectura', 'UnidadLectura', 'Medida', 'UnidadMedida', 'Flag', 'FlagManip', 'Observaciones'];
@@ -4296,8 +4686,8 @@ if(euMatch) {
           const cat = appState.catalogMap.get(r.sensor);
           return [
             r.dateStr, r.sensor, cat ? cat.description : '',
-            r.lectura !== null ? r.lectura.toFixed(3) : '', r.uLectura,
-            r.medida !== null ? r.medida.toFixed(2) : '', r.uMedida,
+            r.lectura !== null ? r.lectura.toFixed(3).replace('.', ',') : '', r.uLectura,
+            r.medida !== null ? r.medida.toFixed(2).replace('.', ',') : '', r.uMedida,
             r.flag, r.flagManip, r.obs
           ];
         });
@@ -4306,10 +4696,10 @@ if(euMatch) {
         fileName = 'correlaciones_auscultacion.csv';
         dataRows = (appState._corrExportRows || []).map(([tipo, x, y, lag, metodo, res]) => [
           tipo, x, y, lag, metodo,
-          res.r !== null ? res.r.toFixed(4) : '',
-          res.r2 !== null && res.r2 !== undefined ? res.r2.toFixed(4) : '',
+          res.r !== null ? res.r.toFixed(4).replace('.', ',') : '',
+          res.r2 !== null && res.r2 !== undefined ? res.r2.toFixed(4).replace('.', ',') : '',
           res.n,
-          res.p !== null && res.p !== undefined ? res.p.toExponential(3) : '',
+          res.p !== null && res.p !== undefined ? res.p.toExponential(3).replace('.', ',') : '',
           getSensorDescription(x), getSensorDescription(y)
         ]);
       } else if (appState.activeTab === 'catalog') {
@@ -4357,24 +4747,30 @@ if(euMatch) {
     /** Línea de contexto de la captura: presa y rango de fechas en vista. */
     function captureContextLine(useCorrRange) {
       const cfg = appState.correlations || {};
-      const start = parseFlexibleDate(useCorrRange ? (cfg.dateStart || appState.dateStart) : appState.dateStart);
-      const end = parseFlexibleDate(useCorrRange ? (cfg.dateEnd || appState.dateEnd) : appState.dateEnd);
+      const eff = useCorrRange ? effectiveCorrelationRange(cfg) : null;
+      const start = parseFlexibleDate(useCorrRange ? eff.startStr : appState.dateStart);
+      const end = parseFlexibleDate(useCorrRange ? eff.endStr : appState.dateEnd);
       const presa = (appState.metadata && appState.metadata.presa) || '';
       const parts = [];
       if (presa && presa !== 'Presa sin identificar') parts.push(presa);
       if (start && end) parts.push(`${formatDateES(start)} → ${formatDateES(end)}`);
+      else if (start) parts.push(`desde ${formatDateES(start)}`);
+      else if (end) parts.push(`hasta ${formatDateES(end)}`);
       return parts.join(' · ');
     }
 
     /** Nombre del JPG: gráfica, presa y rango de fechas (o fecha de captura). */
     function captureFileName(fileBase, useCorrRange) {
       const cfg = appState.correlations || {};
-      const start = parseFlexibleDate(useCorrRange ? (cfg.dateStart || appState.dateStart) : appState.dateStart);
-      const end = parseFlexibleDate(useCorrRange ? (cfg.dateEnd || appState.dateEnd) : appState.dateEnd);
+      const eff = useCorrRange ? effectiveCorrelationRange(cfg) : null;
+      const start = parseFlexibleDate(useCorrRange ? eff.startStr : appState.dateStart);
+      const end = parseFlexibleDate(useCorrRange ? eff.endStr : appState.dateEnd);
       const presaSlug = slugifyFilePart((appState.metadata && appState.metadata.presa) || '');
       const parts = [fileBase];
       if (presaSlug && presaSlug !== 'presa-sin-identificar') parts.push(presaSlug);
       if (start && end) parts.push(formatDateISO(start), formatDateISO(end));
+      else if (start) parts.push('desde', formatDateISO(start));
+      else if (end) parts.push('hasta', formatDateISO(end));
       else parts.push(formatDateISO(new Date()));
       return `${parts.join('_')}.jpg`;
     }
@@ -4409,7 +4805,7 @@ if(euMatch) {
      * por drawContent(ctx, x, y) en unidades CSS y pie con las notas. Todo se
      * escala por `scale` para obtener una imagen de alta resolución.
      */
-    async function composeCaptureJpeg({ title, contextLines, footerLines, contentWidth, contentHeight, scale, drawContent }) {
+    async function composeCaptureJpeg({ title, contextLines, footerLines, contentWidth, contentHeight, scale, drawContent, pngOnly = false }) {
       const pad = 20;
       const measure = document.createElement('canvas').getContext('2d');
       measure.font = '700 17px Inter, system-ui, sans-serif';
@@ -4427,11 +4823,21 @@ if(euMatch) {
       const totalWidth = contentWidth + pad * 2;
       const totalHeight = headerHeight + contentHeight + footerHeight + pad;
 
+      // Tope de área del canvas (~16 MP) y de dimensión: unas
+      // observaciones enormes no deben disparar un canvas sin límite.
+      const MAX_CAPTURE_PIXELS = 16000000;
+      const MAX_CAPTURE_DIM = 16384;
+      let effScale = scale;
+      if (totalWidth * totalHeight * effScale * effScale > MAX_CAPTURE_PIXELS) {
+        effScale = Math.sqrt(MAX_CAPTURE_PIXELS / (totalWidth * totalHeight));
+      }
+      effScale = Math.min(effScale, MAX_CAPTURE_DIM / totalWidth, MAX_CAPTURE_DIM / totalHeight);
+
       const canvas = document.createElement('canvas');
-      canvas.width = Math.round(totalWidth * scale);
-      canvas.height = Math.round(totalHeight * scale);
+      canvas.width = Math.max(1, Math.round(totalWidth * effScale));
+      canvas.height = Math.max(1, Math.round(totalHeight * effScale));
       const ctx = canvas.getContext('2d');
-      ctx.scale(scale, scale);
+      ctx.scale(effScale, effScale);
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, totalWidth, totalHeight);
       ctx.textBaseline = 'top';
@@ -4457,19 +4863,103 @@ if(euMatch) {
         footerWrapped.forEach(line => { ctx.fillText(line, pad, fy); fy += 15; });
       }
 
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
-      if (!blob) throw new Error('el navegador no pudo generar la imagen JPEG');
-      return { blob, width: canvas.width, height: canvas.height };
+      // PNG primero (portapapeles); en modo solo-copiar no se codifica
+      // JPEG innecesariamente ni puede bloquear la copia si falla.
+      const pngBlobPromise = new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      let blob = null;
+      if (!pngOnly) {
+        blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+        if (!blob) throw new Error('el navegador no pudo generar la imagen JPEG');
+      }
+      return { blob, pngBlobPromise, width: canvas.width, height: canvas.height };
     }
 
-    function downloadCaptureJpeg(result, fileName) {
+    /** Copia la imagen compuesta al portapapeles en PNG. Devuelve true/false, nunca lanza. */
+    async function copyCaptureToClipboard(result) {
+      try {
+        const pngSource = result.pngBlobPromise || result.pngBlob;
+        if (!pngSource || !navigator.clipboard || !window.ClipboardItem) return false;
+        // ClipboardItem acepta una promesa de Blob (Safari lo exige para
+        // no perder la activación del clic mientras se codifica el PNG).
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngSource })]);
+        } catch {
+          const pngBlob = await pngSource;
+          if (!pngBlob) return false;
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+        }
+        return true;
+      } catch (err) { return false; }
+    }
+
+    /** Inicia la escritura al portapapeles dentro del gesto del clic
+     *  (Safari lo exige) con una promesa que se resuelve al componer. */
+    function startClipboardCopy() {
+      if (!navigator.clipboard || !window.ClipboardItem) return null;
+      let resolvePng;
+      const pngPromise = new Promise(r => { resolvePng = r; });
+      let writePromise;
+      try {
+        writePromise = navigator.clipboard.write([new ClipboardItem({ 'image/png': pngPromise })]);
+      } catch { return null; }
+      return { resolvePng, writePromise: Promise.resolve(writePromise).then(() => true, () => false) };
+    }
+
+    /** Resuelve la promesa de portapapeles pendiente cuando la captura no
+     *  llega a componerse; sin esto quedaba colgada para siempre. */
+    function cancelPendingCopy(pendingCopy) {
+      if (pendingCopy && typeof pendingCopy.resolvePng === 'function') {
+        try { pendingCopy.resolvePng(null); } catch { /* ya resuelta */ }
+      }
+    }
+
+    /** ¿Hay datos capturables? Los valores 0 son datos. */
+    function chartHasCaptureData(chart) {
+      return Boolean(chart && chart.data && Array.isArray(chart.data.datasets) &&
+        chart.data.datasets.some((ds, i) => !ds.hidden &&
+          !(chart.isDatasetVisible && !chart.isDatasetVisible(i)) &&
+          Array.isArray(ds.data) && ds.data.some(pt => {
+            const v = (pt && typeof pt === 'object') ? pt.y : pt;
+            return typeof v === 'number' && isFinite(v);
+          })));
+    }
+
+    /** Botón «Copiar»: misma imagen compuesta al portapapeles, sin descargar archivo. */
+    async function copyCaptureOnly(result, pendingCopy = null) {
+      let copied = false;
+      if (pendingCopy) {
+        pendingCopy.resolvePng(result.pngBlobPromise);
+        copied = await pendingCopy.writePromise;
+        if (!copied) copied = await copyCaptureToClipboard(result);
+      } else copied = await copyCaptureToClipboard(result);
+      showToast(copied
+        ? `Gráfica copiada al portapapeles (${result.width}×${result.height} px)`
+        : 'No se pudo copiar la gráfica al portapapeles: el navegador no lo permite aquí.',
+        copied ? 'success' : 'error');
+    }
+
+    async function downloadCaptureJpeg(result, fileName, pendingCopy = null) {
       const url = URL.createObjectURL(result.blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = fileName;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast(`Gráfica guardada en JPG: ${fileName} (${result.width}×${result.height} px)`, 'success');
+      // Además de descargar el JPG, la imagen queda en el portapapeles
+      // (en PNG, que es el formato que aceptan los navegadores) lista
+      // para pegar en un documento o correo. Si el navegador no lo
+      // permite (sin contexto seguro o sin permiso), la descarga del
+      // JPG no se ve afectada y se avisa en el mensaje.
+      let copied = false;
+      if (pendingCopy) {
+        pendingCopy.resolvePng(result.pngBlobPromise);
+        copied = await pendingCopy.writePromise;
+        if (!copied) copied = await copyCaptureToClipboard(result);
+      } else copied = await copyCaptureToClipboard(result);
+      showToast(copied
+        ? `Gráfica guardada en JPG y copiada al portapapeles: ${fileName} (${result.width}×${result.height} px)`
+        : `Gráfica guardada en JPG: ${fileName} (${result.width}×${result.height} px). No se pudo copiar al portapapeles`,
+        'success');
     }
 
     /** Título, contexto y notas de cada gráfica Chart.js según su clave. */
@@ -4483,18 +4973,13 @@ if(euMatch) {
           fileBase: 'evolucion-temporal',
           title: 'Evolución Temporal',
           contextLines: [captureContextLine(false)],
-          footerLines: [appState.chartObservations.trim()
-            ? `Observaciones: ${appState.chartObservations.trim()}` : '']
+          footerLines: []
         },
         campaign: {
           fileBase: 'grafica-por-campana',
           title: 'Gráfica «Por Campaña» (Topografía)',
           contextLines: [captureContextLine(false)],
-          footerLines: [
-            text('campaign-badge-info') ? `Campañas representadas: ${text('campaign-badge-info')}` : '',
-            appState.campaignObservations.trim()
-              ? `Observaciones: ${appState.campaignObservations.trim()}` : ''
-          ]
+          footerLines: []
         },
         scatter: {
           fileBase: 'correlacion-hidrostatica',
@@ -4531,12 +5016,12 @@ if(euMatch) {
      * devicePixelRatio mayor (sin cambiar su tamaño en pantalla ni el zoom)
      * para que escalas y leyenda salgan nítidas, y se restaura al terminar.
      */
-    async function captureChartAsJpeg(key, btn) {
+    async function captureChartAsJpeg(key, btn, copyOnly = false, pendingCopy = null) {
       const chart = appState.charts[key];
       const spec = getChartCaptureSpec(key);
-      const hasData = chart && chart.data && Array.isArray(chart.data.datasets)
-        && chart.data.datasets.some(ds => Array.isArray(ds.data) && ds.data.length > 0);
+      const hasData = chartHasCaptureData(chart);
       if (!spec || !hasData || !chart.width || !chart.height) {
+        cancelPendingCopy(pendingCopy);
         showToast('Todavía no hay gráfica que capturar: carga datos y selecciona sensores.', 'warning');
         return;
       }
@@ -4556,7 +5041,7 @@ if(euMatch) {
             ...spec,
             contentWidth: chart.width,
             contentHeight: chart.height,
-            scale,
+            scale, pngOnly: copyOnly,
             drawContent: (ctx, x, y) => ctx.drawImage(chart.canvas, x, y, chart.width, chart.height)
           });
         } finally {
@@ -4565,9 +5050,11 @@ if(euMatch) {
           chart.resize();
           chart.update('none');
         }
-        downloadCaptureJpeg(result, captureFileName(spec.fileBase, key === 'corrScatter' || key === 'corrRolling'));
+        if (copyOnly) await copyCaptureOnly(result, pendingCopy);
+        else await downloadCaptureJpeg(result, captureFileName(spec.fileBase, key === 'corrScatter' || key === 'corrRolling'), pendingCopy);
       } catch (err) {
-        showToast(`No se pudo capturar la gráfica en JPG: ${err.message}`, 'error');
+        cancelPendingCopy(pendingCopy);
+        showToast(`No se pudo ${copyOnly ? 'copiar la gráfica' : 'capturar la gráfica en JPG'}: ${err.message}`, 'error');
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -4629,10 +5116,11 @@ if(euMatch) {
     }
 
     /** Captura un mapa de calor (tabla HTML) en JPG con etiquetas y escala. */
-    async function captureHeatmapAsJpeg(containerId, btn) {
+    async function captureHeatmapAsJpeg(containerId, btn, copyOnly = false, pendingCopy = null) {
       const container = document.getElementById(containerId);
       const table = container ? container.querySelector('table') : null;
       if (!table) {
+        cancelPendingCopy(pendingCopy);
         showToast('Todavía no hay mapa de calor que capturar: calcula primero las correlaciones.', 'warning');
         return;
       }
@@ -4647,12 +5135,13 @@ if(euMatch) {
         }
       };
       const spec = specs[containerId];
-      if (!spec) return;
+      if (!spec) { cancelPendingCopy(pendingCopy); return; }
       if (btn) btn.disabled = true;
       try {
         const rect = table.getBoundingClientRect();
         let scale = Math.min(3, Math.max(1.25, 1800 / rect.width));
         if (rect.height * scale > 4200) scale = 4200 / rect.height;
+        if (rect.width * scale > 8192) scale = 8192 / rect.width; // anchura del mapa acotada
         const statusEl = document.getElementById('corr-status');
         const result = await composeCaptureJpeg({
           title: spec.title,
@@ -4660,12 +5149,14 @@ if(euMatch) {
           footerLines: ['Escala: −1 azul a +1 rojo · valor y n en cada casilla · * p<0,05, ** p<0,01'],
           contentWidth: rect.width,
           contentHeight: rect.height,
-          scale,
+          scale, pngOnly: copyOnly,
           drawContent: (ctx, x, y) => paintHeatmapTable(ctx, table, x, y)
         });
-        downloadCaptureJpeg(result, captureFileName(spec.fileBase, true));
+        if (copyOnly) await copyCaptureOnly(result, pendingCopy);
+        else await downloadCaptureJpeg(result, captureFileName(spec.fileBase, true), pendingCopy);
       } catch (err) {
-        showToast(`No se pudo capturar el mapa de calor en JPG: ${err.message}`, 'error');
+        cancelPendingCopy(pendingCopy);
+        showToast(`No se pudo ${copyOnly ? 'copiar el mapa de calor' : 'capturar el mapa de calor en JPG'}: ${err.message}`, 'error');
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -4680,7 +5171,8 @@ if(euMatch) {
       const fileInput = document.getElementById('file-input');
       fileInput.addEventListener('change', (e) => {
         if (e.target.files && e.target.files[0]) {
-          handleFileUpload(e.target.files[0]);
+          // Igual que al soltar: un .json es configuración, el resto datos.
+          handleDroppedFiles(e.target.files);
           fileInput.value = '';
         }
       });
@@ -4699,9 +5191,18 @@ if(euMatch) {
         });
       });
       dropzone.addEventListener('drop', (e) => {
-        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-          handleFileUpload(e.dataTransfer.files[0]);
-        }
+        e.stopPropagation();
+        handleDroppedFiles(e.dataTransfer && e.dataTransfer.files);
+      });
+
+      // Soltar archivos en cualquier parte de la ventana (la zona
+      // inicial se oculta al cargar datos): un .json se intenta cargar
+      // como configuración de gráfico y el resto como datos. Sin esto,
+      // el navegador abriría el archivo soltado y se perdería la vista.
+      window.addEventListener('dragover', (e) => { e.preventDefault(); });
+      window.addEventListener('drop', (e) => {
+        e.preventDefault();
+        handleDroppedFiles(e.dataTransfer && e.dataTransfer.files);
       });
 
       document.getElementById('btn-select-file-hero').addEventListener('click', () => fileInput.click());
@@ -4710,10 +5211,17 @@ if(euMatch) {
 
       // Botones «JPG»: captura de cada gráfica (con escalas y leyenda)
       document.querySelectorAll('[data-capture-chart]').forEach(btn => {
-        btn.addEventListener('click', () => captureChartAsJpeg(btn.dataset.captureChart, btn));
+        btn.addEventListener('click', () => captureChartAsJpeg(btn.dataset.captureChart, btn, false, startClipboardCopy()));
       });
       document.querySelectorAll('[data-capture-heatmap]').forEach(btn => {
-        btn.addEventListener('click', () => captureHeatmapAsJpeg(btn.dataset.captureHeatmap, btn));
+        btn.addEventListener('click', () => captureHeatmapAsJpeg(btn.dataset.captureHeatmap, btn, false, startClipboardCopy()));
+      });
+      // Botones «Copiar»: misma imagen al portapapeles, sin descargar
+      document.querySelectorAll('[data-copy-chart]').forEach(btn => {
+        btn.addEventListener('click', () => captureChartAsJpeg(btn.dataset.copyChart, btn, true, startClipboardCopy()));
+      });
+      document.querySelectorAll('[data-copy-heatmap]').forEach(btn => {
+        btn.addEventListener('click', () => captureHeatmapAsJpeg(btn.dataset.copyHeatmap, btn, true, startClipboardCopy()));
       });
 
       document.getElementById('filter-sistema').addEventListener('change', (e) => {
@@ -4749,12 +5257,14 @@ if(euMatch) {
 
       document.getElementById('filter-date-start').addEventListener('change', (e) => {
         appState.dateStart = e.target.value;
+        if (normalizeGlobalDateRange()) showToast('Fechas intercambiadas: el inicio era posterior al fin.', 'warning');
         appState.recordsPage = 1;
         syncDatePresetButtons(null);
         refreshDashboard();
       });
       document.getElementById('filter-date-end').addEventListener('change', (e) => {
         appState.dateEnd = e.target.value;
+        if (normalizeGlobalDateRange()) showToast('Fechas intercambiadas: el inicio era posterior al fin.', 'warning');
         appState.recordsPage = 1;
         syncDatePresetButtons(null);
         refreshDashboard();
@@ -4852,7 +5362,6 @@ if(euMatch) {
           const dayKey = e.target.dataset && e.target.dataset.campaignColor;
           if (dayKey) {
             appState.campaignColors[dayKey] = sanitizeHexColor(e.target.value);
-            appState._campaignControlsSig = '';
             debouncedRefresh();
           }
         });
@@ -4869,6 +5378,7 @@ if(euMatch) {
 
       const scatterTolInput = document.getElementById('scatter-tolerance-days');
       if (scatterTolInput) scatterTolInput.addEventListener('input', (e) => {
+        if (String(e.target.value).trim() === '') return; // vacío: no aplicar 0
         const num = Number(e.target.value);
         appState.scatterToleranceDays = (isFinite(num) && num >= 0 && num <= 365) ? num : 1;
         appState.correlations.toleranceDays = appState.scatterToleranceDays;
@@ -4970,7 +5480,9 @@ if(euMatch) {
           appState.sensorLeftAxis[code] = unitToSlot.get(key);
         });
         refreshDashboard();
-        showToast('Variables asignadas automáticamente a escalas izquierdas según su unidad.', 'info');
+        showToast('Variables asignadas automáticamente a escalas izquierdas según su unidad.' +
+          (unitToSlot.size > LEFT_AXIS_SLOTS.length
+            ? ` Hay ${unitToSlot.size} unidades y ${LEFT_AXIS_SLOTS.length} escalas: las sobrantes comparten la última.` : ''), 'info');
       });
 
       document.getElementById('btn-reset-scales').addEventListener('click', () => {
@@ -5106,15 +5618,28 @@ if(euMatch) {
         throw new Error('El archivo JSON no tiene una estructura válida de configuración.');
       }
       const str = (v, max = 20000) => typeof v === 'string' ? v.slice(0, max) : '';
-      const dateStr = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && parseFlexibleDate(v)) ? v : '';
-      const numOrNull = (v) => (typeof v === 'number' && isFinite(v)) ? v : null;
+      // Fecha presente solo si viene vacía (borrar filtro) o es válida;
+      // una inválida («2026-02-31») se trata como ausente y no borra el filtro.
+      const dateField = (v) => {
+        if (typeof v !== 'string') return { value: '', present: false };
+        if (!v.trim()) return { value: '', present: true };
+        const d = parseFlexibleDate(v.trim());
+        return d ? { value: formatDateISO(d), present: true } : { value: '', present: false };
+      };
+      const numOrNull = (v) => {
+        const n = parseNumericValue(v);
+        return (n !== null && Math.abs(n) <= 1e12) ? n : null;
+      };
+      const boolOf = (v) => v === true || v === 'true' || v === 1;
       const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
       const colorMap = (obj) => {
         const out = Object.create(null);
         if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
-          Object.entries(obj).slice(0, 5000).forEach(([k, v]) => {
-            if (k.length <= 200 && !FORBIDDEN_KEYS.has(k) && /^#[0-9a-fA-F]{6}$/.test(String(v || ''))) out[k] = String(v);
-          });
+          let n = 0;
+          for (const [k, v] of Object.entries(obj)) {
+            if (n >= 5000) break;
+            if (k.length <= 200 && /^#[0-9a-fA-F]{6}$/.test(String(v || ''))) { out[k] = String(v); n++; }
+          }
         }
         return out;
       };
@@ -5123,9 +5648,11 @@ if(euMatch) {
         const out = Object.create(null);
         const allowed = new Set(LEFT_AXIS_SLOTS.map(s => s.id));
         if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
-          Object.entries(obj).slice(0, 5000).forEach(([k, v]) => {
-            if (k.length <= 200 && !FORBIDDEN_KEYS.has(k) && allowed.has(String(v || ''))) out[k] = String(v);
-          });
+          let n = 0;
+          for (const [k, v] of Object.entries(obj)) {
+            if (n >= 5000) break;
+            if (k.length <= 200 && allowed.has(String(v || ''))) { out[k] = String(v); n++; }
+          }
         }
         return out;
       };
@@ -5141,33 +5668,42 @@ if(euMatch) {
       };
       const flagsIn = (cfg.flags && typeof cfg.flags === 'object' && !Array.isArray(cfg.flags)) ? cfg.flags : {};
       const maxGap = numOrNull(cfg.maxGapDays);
+      const dateStartField = dateField(cfg.dateStart);
+      const dateEndField = dateField(cfg.dateEnd);
       // Lista blanca: no se arrastran campos desconocidos del JSON al estado.
       return {
         version: str(cfg.version, 20),
         presa: str(cfg.presa, 200),
         // Subsistema de Auscultación guardado (se aceptan los alias que
         // han usado las versiones anteriores del archivo de configuración).
-        selectedSystem: str(cfg.selectedSystem ?? cfg.subsistemaAuscultacion ?? cfg.subsistema ?? cfg.system, 200),
-        selectedSensors: [...new Set(cfg.selectedSensors.filter(v => typeof v === 'string' && v.length <= 200))].slice(0, 5000),
-        referenceSensor: str(cfg.referenceSensor, 200),
-        dateStart: dateStr(cfg.dateStart),
-        dateEnd: dateStr(cfg.dateEnd),
+        selectedSystem: str([cfg.selectedSystem, cfg.subsistemaAuscultacion, cfg.subsistema, cfg.system]
+          .find(v => typeof v === 'string' && v.trim()) || '', 200),
+        selectedSensors: [...new Set(cfg.selectedSensors
+          .map(v => typeof v === 'number' ? String(v) : (typeof v === 'string' ? v.trim() : ''))
+          .filter(v => v && v.length <= 200))].slice(0, 5000),
+        // Numérica como los sensores: 123 se conserva como «123».
+        referenceSensor: typeof cfg.referenceSensor === 'number' && isFinite(cfg.referenceSensor)
+          ? String(cfg.referenceSensor).slice(0, 200) : str(cfg.referenceSensor, 200).trim(),
+        dateStart: dateStartField.value,
+        dateEnd: dateEndField.value,
+        hasDateStart: dateStartField.present,
+        hasDateEnd: dateEndField.present,
         magnitude: ['medida', 'lectura'].includes(cfg.magnitude) ? cfg.magnitude : null,
         flags: cfg.flags && typeof cfg.flags === 'object' && !Array.isArray(cfg.flags)
-          ? { M: Boolean(flagsIn.M), N: Boolean(flagsIn.N), F: Boolean(flagsIn.F) } : null,
-        filterOutliers: Boolean(cfg.filterOutliers),
-        showPointMarkers: Boolean(cfg.showPointMarkers),
+          ? { M: boolOf(flagsIn.M), N: boolOf(flagsIn.N), F: boolOf(flagsIn.F) } : null,
+        filterOutliers: boolOf(cfg.filterOutliers),
+        showPointMarkers: boolOf(cfg.showPointMarkers),
         legendMode: ['code', 'description', 'both'].includes(cfg.legendMode) ? cfg.legendMode : null,
         customColors: colorMap(cfg.customColors),
         sensorLeftAxis: axisMap(cfg.sensorLeftAxis),
         leftScalesBounds: boundsMap(cfg.leftScalesBounds),
         yRightMin: numOrNull(cfg.yRightMin),
         yRightMax: numOrNull(cfg.yRightMax),
-        maxGapDays: (maxGap !== null && maxGap > 0) ? maxGap : null,
+        maxGapDays: (maxGap !== null && maxGap > 0 && maxGap <= 365000) ? maxGap : null,
         chartObservations: str(cfg.chartObservations),
         campaignLegendMode: ['code', 'description', 'both'].includes(cfg.campaignLegendMode) ? cfg.campaignLegendMode : null,
-        campaignReverseX: Boolean(cfg.campaignReverseX),
-        campaignShowMarkers: Boolean(cfg.campaignShowMarkers),
+        campaignReverseX: boolOf(cfg.campaignReverseX),
+        campaignShowMarkers: boolOf(cfg.campaignShowMarkers),
         campaignObservations: str(cfg.campaignObservations),
         campaignColors: colorMap(cfg.campaignColors),
         hiddenCampaigns: [...new Set((Array.isArray(cfg.hiddenCampaigns) ? cfg.hiddenCampaigns : []).filter(dayKey))].slice(0, 5000),
@@ -5233,7 +5769,7 @@ if(euMatch) {
         .replace(/[. ]+$/, '').slice(0, 180);
       const fileName = safeLoadedName
         ? (safeLoadedName.toLowerCase().endsWith('.json') ? safeLoadedName : `${safeLoadedName}.json`)
-        : `${presaPart}-${sistemaPart}-${ventanaPart}.json`.slice(0, 180);
+        : `${`${presaPart}-${sistemaPart}-${ventanaPart}`.slice(0, 175)}.json`;
       return { payload: configPayload, fileName };
     }
 
@@ -5271,6 +5807,7 @@ if(euMatch) {
         } catch (err) {
           if (err && err.name === 'AbortError') return;
           console.warn('File System Access API (save) no disponible o falló, usando descarga clásica:', err);
+          showToast('No se pudo escribir en el archivo elegido; se descarga una copia de la configuración.', 'warning');
         }
       }
 
@@ -5294,7 +5831,7 @@ if(euMatch) {
         if (appState._dataVersion !== dataVersionAtStart) {
           throw new Error('Los datos cambiaron mientras se leía la configuración; vuelve a cargarla.');
         }
-        const cfg = sanitizeConfigObject(JSON.parse(text));
+        const cfg = sanitizeConfigObject(JSON.parse(text.replace(/^\uFEFF/, '')));
         if (cfg.dateStart && cfg.dateEnd && cfg.dateStart > cfg.dateEnd) {
           [cfg.dateStart, cfg.dateEnd] = [cfg.dateEnd, cfg.dateStart];
         }
@@ -5336,35 +5873,45 @@ if(euMatch) {
         }
         appState.recordsPage = 1;
 
-        const validCodes = cfg.selectedSensors.filter(code => appState.catalogMap.has(code));
+        // Casar con el catálogo sin importar mayúsculas: una configuración
+        // con «ccn-01» debe encontrar el sensor «CCN-01» (y lo mismo la
+        // referencia, los colores, los ejes y el par de correlación).
+        const catalogByLower = new Map();
+        for (const code of appState.catalogMap.keys()) {
+          if (!catalogByLower.has(code.toLowerCase())) catalogByLower.set(code.toLowerCase(), code);
+        }
+        const canonicalCode = (code) => catalogByLower.get(String(code || '').trim().toLowerCase()) || null;
+        const validCodes = [...new Set(cfg.selectedSensors.map(canonicalCode).filter(Boolean))];
         appState.selectedSensors = new Set(validCodes);
-        const missingCount = cfg.selectedSensors.length - validCodes.length;
+        const missingCount = cfg.selectedSensors.filter(code => !canonicalCode(code)).length;
+        const canonicalReference = cfg.referenceSensor && cfg.referenceSensor !== '__NONE__'
+          ? canonicalCode(cfg.referenceSensor) : null;
 
         const refSelect = document.getElementById('ref-sensor-select');
         refSelect.querySelectorAll('option[data-dynamic-ref="true"]').forEach(o => o.remove());
-        if (cfg.referenceSensor && cfg.referenceSensor !== '__NONE__' && appState.catalogMap.has(cfg.referenceSensor)) {
-          if (![...refSelect.options].some(o => o.value === cfg.referenceSensor)) {
-            const s = appState.catalogMap.get(cfg.referenceSensor);
+        if (canonicalReference) {
+          if (![...refSelect.options].some(o => o.value === canonicalReference)) {
+            const s = appState.catalogMap.get(canonicalReference);
             const opt = document.createElement('option');
             opt.value = s.code;
             opt.textContent = `${s.description} (${s.code})`;
             opt.dataset.dynamicRef = 'true';
             refSelect.appendChild(opt);
           }
-          appState.referenceSensor = cfg.referenceSensor;
-          refSelect.value = cfg.referenceSensor;
+          appState.referenceSensor = canonicalReference;
+          refSelect.value = canonicalReference;
         } else {
           appState.referenceSensor = '__NONE__';
           refSelect.value = '__NONE__';
         }
 
-        if (cfg.dateStart) {
-          appState.dateStart = cfg.dateStart;
-          document.getElementById('filter-date-start').value = cfg.dateStart;
+        if (cfg.hasDateStart) {
+          appState.dateStart = cfg.dateStart || '';
+          document.getElementById('filter-date-start').value = appState.dateStart;
         }
-        if (cfg.dateEnd) {
-          appState.dateEnd = cfg.dateEnd;
-          document.getElementById('filter-date-end').value = cfg.dateEnd;
+        if (cfg.hasDateEnd) {
+          appState.dateEnd = cfg.dateEnd || '';
+          document.getElementById('filter-date-end').value = appState.dateEnd;
         }
         syncDatePresetButtons(null);
         if (cfg.magnitude === 'medida' || cfg.magnitude === 'lectura') {
@@ -5401,7 +5948,7 @@ if(euMatch) {
         if (cfg.customColors && typeof cfg.customColors === 'object' && !Array.isArray(cfg.customColors)) {
           Object.entries(cfg.customColors).forEach(([k, v]) => {
             if (!FORBIDDEN_KEYS.has(k) && /^#[0-9a-fA-F]{6}$/.test(String(v || ''))) {
-              appState.customColors[k] = String(v);
+              appState.customColors[canonicalCode(k) || k] = String(v);
             }
           });
         }
@@ -5409,7 +5956,7 @@ if(euMatch) {
         if (cfg.sensorLeftAxis && typeof cfg.sensorLeftAxis === 'object' && !Array.isArray(cfg.sensorLeftAxis)) {
           Object.entries(cfg.sensorLeftAxis).forEach(([k, v]) => {
             if (!FORBIDDEN_KEYS.has(k) && ALLOWED_LEFT_AXES.has(String(v || ''))) {
-              appState.sensorLeftAxis[k] = String(v);
+              appState.sensorLeftAxis[canonicalCode(k) || k] = String(v);
             }
           });
         }
@@ -5457,6 +6004,12 @@ if(euMatch) {
 
         // Pestaña Correlaciones (config antigua sin sección => valores por defecto)
         appState.correlations = cfg.correlations;
+        if (appState.correlations.pairX) {
+          appState.correlations.pairX = canonicalCode(appState.correlations.pairX) || appState.correlations.pairX;
+        }
+        if (appState.correlations.pairY) {
+          appState.correlations.pairY = canonicalCode(appState.correlations.pairY) || appState.correlations.pairY;
+        }
         appState.scatterToleranceDays = cfg.correlations.toleranceDays;
         document.getElementById('scatter-tolerance-days').value = appState.scatterToleranceDays;
         appState._corrPairSig = '';
