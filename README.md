@@ -4,6 +4,10 @@ Aplicación web en un único archivo HTML (`dashboard_de_auscultacion_de_presas_
 
 No requiere instalación ni servidor: se abre el archivo en el navegador. Las librerías se cargan desde CDN, por lo que la primera apertura necesita conexión a internet.
 
+## Flujo de Trabajo: Dashboard de Auscultación de Presas
+
+![Flujo de Trabajo: Dashboard de Auscultación de Presas](flujo-trabajo.svg)
+
 ## Funcionalidades
 
 - **Carga de datos** en formatos `.xls`, `.xlsx`, `.xlsm`, `.xml` (SpreadsheetML 2003), `.csv` y `.txt`, hasta 200 MB, con validación de fechas y valores numéricos. En Excel se usa la hoja cuyo nombre contenga «hist» y, si no hay, la primera. La estructura esperada es una **tabla larga: una fila por lectura** (no una columna por sensor), con una fila de cabecera —sin importar mayúsculas ni acentos— con las columnas `Fecha`, `Sensor` y `Lectura` o `Medida`, y opcionalmente `Unidades de lectura`, `Unidades de medida`, `Flag` (M válido, N, F; otro valor se trata como M), una columna con «manip» en el nombre y otra con «observ» en el nombre:
