@@ -50,6 +50,12 @@ La v36 es el resultado de una auditoría en cinco ciclos sobre la v31 (seguridad
 
 ![Flujo de Trabajo: Generación e inserción de Gráficas de Presa](flujo-graficas-presa.svg)
 
+## Utilidad del Skill: generar-graficas-auscultacion
+
+Dado un archivo de sensores, y una descripción de los sensores que llevan la gráfica, generar un archivo json según especificaciones y que se lo pueda descargar el usuario.
+
+![Flujo de Trabajo: Generación e inserción de Gráficas de Presa](flujo-graficas-presa.svg)
+
 ## Autores
 
 Julio Sanchez Berro, Gemini Helio, Muse, y Chatgpt para creación de prompt completos.
