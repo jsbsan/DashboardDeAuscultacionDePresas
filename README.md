@@ -58,3 +58,6 @@ Dado un archivo de sensores, y una descripción de los sensores que llevan la gr
 
 Julio Sanchez Berro, Gemini Helio, Muse, y Chatgpt para creación de prompt completos.
 
+## Proyectos Relacionados
+
+- [ModificadorFigurasDocx](https://github.com/jsbsan/ModificadorFigurasDocx)
