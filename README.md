@@ -48,6 +48,10 @@ No requiere instalación ni servidor: se abre el archivo en el navegador. Las li
 
 La v36 es el resultado de una auditoría en cinco ciclos sobre la v31 (seguridad de entrada, campañas de topografía, correlación, rendimiento y robustez), con pruebas funcionales de la lógica principal. El detalle está en `INFORME_FINAL.md`. La v37 añade la pestaña «Correlaciones» con mapas de calor; decisiones y pruebas en `CORRELACIONES_V37.md`. La v42 es el resultado de una segunda auditoría en cinco ciclos sobre la v37 (seguridad de entrada, corrección de correlaciones, rendimiento —emparejado y correlación móvil en O(n)—, mantenibilidad/accesibilidad y robustez de la configuración), con 24 pruebas nuevas acumulativas además de las existentes. El detalle está en `INFORME_FINAL_V37.md`. La v43 añade el control «Leyenda: Nombre / Descripción / Ambos» a los mapas de calor de Correlaciones (ver `LEYENDA_MAPAS_V43.md`); la exportación CSV de correlaciones añade las columnas `DescripcionX` y `DescripcionY` al final, sin mover las existentes.
 
+## Utilidad del Skill: generar-graficas-auscultacion
+
+Dado un archivo de sensores, y una descripción de los sensores que llevan la gráfica, generar un archivo json según especificaciones y que se lo pueda descargar el usuario.
+
 ## Autores
 
 Julio Sanchez Berro, Gemini Helio, Muse, y Chatgpt para creación de prompt completos.
