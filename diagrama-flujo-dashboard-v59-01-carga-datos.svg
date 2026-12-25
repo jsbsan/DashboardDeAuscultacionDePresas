@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2500" height="1960" viewBox="0 0 2500 1960" font-family="DejaVu Sans, Noto Sans, sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#40506b"/></marker></defs>
+<rect width="2500" height="1960" fill="#fbfcfe"/>
+<text x="1250.0" y="58" text-anchor="middle" font-size="46" font-weight="700" fill="#172033">1 · Carga de datos y configuración</text>
+<text x="1250.0" y="102" text-anchor="middle" font-size="26" fill="#526078">Cómo entra un archivo, cómo se interpreta y qué se avisa</text>
+<rect x="700" y="135" width="1100" height="100" rx="50.0" fill="#e8f2ff" stroke="#2563eb" stroke-width="3.5"/>
+<text x="1250.0" y="196.0" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">Seleccionar o soltar archivo(s)</text>
+<polygon points="1250,277.5 1570.0,370 1250,462.5 930.0,370" fill="#fff8db" stroke="#b45309" stroke-width="3.5"/>
+<text x="1250" y="363" text-anchor="middle" font-size="26" font-weight="700" fill="#172033">¿Es .json de</text>
+<text x="1250" y="395" text-anchor="middle" font-size="26" font-weight="700" fill="#172033">configuración?</text>
+<polyline points="1250,235 1250,278" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="150" y="500" width="950" height="250" rx="24" fill="#e8fbff" stroke="#0891b2" stroke-width="3.5"/>
+<text x="625.0" y="542" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">SÍ → CONFIGURACIÓN</text>
+<text x="625.0" y="584" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">máx. 5 MB · se sanea con lista blanca</text>
+<text x="625.0" y="615" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">códigos sin importar mayúsculas</text>
+<text x="625.0" y="646" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">sensores ausentes: se cuentan y avisa</text>
+<text x="625.0" y="677" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">detalle en el diagrama 6</text>
+<rect x="1400" y="500" width="950" height="250" rx="24" fill="#e8f2ff" stroke="#2563eb" stroke-width="3.5"/>
+<text x="1875.0" y="542" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">NO → DATOS (máx. 200 MB)</text>
+<text x="1875.0" y="584" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">.xls .xlsx .xlsm .xml .csv .tsv .txt</text>
+<text x="1875.0" y="615" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">se detecta por contenido, no solo</text>
+<text x="1875.0" y="646" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">por la extensión (magic bytes)</text>
+<polyline points="930,370 625,370 625,500" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="762.0" y="331" width="56" height="36" rx="18" fill="#ffffff" stroke="#b6c2d4" stroke-width="1.8"/>
+<text x="790" y="356" text-anchor="middle" font-size="23" font-weight="700" fill="#172033">sí</text>
+<polyline points="1570,370 1875,370 1875,500" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="1692.0" y="331" width="56" height="36" rx="18" fill="#ffffff" stroke="#b6c2d4" stroke-width="1.8"/>
+<text x="1720" y="356" text-anchor="middle" font-size="23" font-weight="700" fill="#172033">no</text>
+<rect x="150" y="790" width="950" height="158" rx="20" fill="#fff8db" stroke="#b45309" stroke-width="2.8"/>
+<text x="625.0" y="832" text-anchor="middle" font-size="23" font-weight="700" fill="#2b3648">¿Datos + JSON juntos?</text>
+<text x="625.0" y="863" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">primero se cargan los datos;</text>
+<text x="625.0" y="894" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">si fallan, el JSON no se aplica.</text>
+<text x="625.0" y="925" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">Varios de cada clase: solo el primero.</text>
+<polyline points="625,750 625,790" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="1400" y="815" width="950" height="300" rx="24" fill="#e8f2ff" stroke="#2563eb" stroke-width="3.5"/>
+<text x="1875.0" y="857" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">¿QUÉ FORMATO ES?</text>
+<text x="1875.0" y="899" text-anchor="middle" font-size="22" font-weight="700" fill="#2b3648">XML Spreadsheet 2003 → parser propio</text>
+<text x="1875.0" y="930" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">hoja con «hist» o 1ª con cabecera válida</text>
+<text x="1875.0" y="961" text-anchor="middle" font-size="22" font-weight="700" fill="#2b3648">CSV/TSV/TXT → parser propio</text>
+<text x="1875.0" y="992" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">fechas y decimales españoles</text>
+<text x="1875.0" y="1023" text-anchor="middle" font-size="22" font-weight="700" fill="#2b3648">Excel binario → SheetJS</text>
+<text x="1875.0" y="1054" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">hoja «hist» o la primera; fechas 1904</text>
+<polyline points="1875,750 1875,815" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="1400" y="1180" width="950" height="300" rx="24" fill="#e9fbf3" stroke="#059669" stroke-width="3.5"/>
+<text x="1875.0" y="1222" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">BUSCAR LA ESTRUCTURA</text>
+<text x="1875.0" y="1264" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">bloque catálogo (si existe): sensor,</text>
+<text x="1875.0" y="1295" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">descripción, sistema, presa, unidades…</text>
+<text x="1875.0" y="1326" text-anchor="middle" font-size="22" font-weight="700" fill="#2b3648">cabecera de datos obligatoria:</text>
+<text x="1875.0" y="1357" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">Fecha · Sensor · Lectura o Medida</text>
+<text x="1875.0" y="1388" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">opcionales: unidades, Flag, Manip., Obs.</text>
+<polyline points="1875,1115 1875,1180" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polygon points="1875,1510.0 2225.0,1615 1875,1720.0 1525.0,1615" fill="#fff8db" stroke="#b45309" stroke-width="3.5"/>
+<text x="1875" y="1608" text-anchor="middle" font-size="26" font-weight="700" fill="#172033">¿Cabecera y registros</text>
+<text x="1875" y="1640" text-anchor="middle" font-size="26" font-weight="700" fill="#172033">válidos?</text>
+<polyline points="1875,1480 1875,1510" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="150" y="1180" width="950" height="240" rx="24" fill="#fff1f2" stroke="#be123c" stroke-width="3.5"/>
+<text x="625.0" y="1222" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">NO → ERROR Y AVISO</text>
+<text x="625.0" y="1264" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">«No se encontró la cabecera…» o</text>
+<text x="625.0" y="1295" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">«sin registros válidos»: no se aplica nada</text>
+<text x="625.0" y="1326" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">los datos anteriores no se sustituyen</text>
+<rect x="150" y="1540" width="950" height="300" rx="24" fill="#e9fbf3" stroke="#059669" stroke-width="3.5"/>
+<text x="625.0" y="1582" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">LEER FILA A FILA (una por lectura)</text>
+<text x="625.0" y="1624" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">fecha flexible: española, ISO, serial Excel…</text>
+<text x="625.0" y="1655" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">número con coma o punto decimal</text>
+<text x="625.0" y="1686" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">sensor no catalogado → se crea en catálogo</text>
+<text x="625.0" y="1717" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">Flag N/F u observación sin valor: se conserva</text>
+<text x="625.0" y="1748" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">sin fecha ni valor/incidencia: se descarta</text>
+<text x="625.0" y="1779" text-anchor="middle" font-size="22" font-weight="700" fill="#2b3648">al terminar avisa: sensores, registros,</text>
+<text x="625.0" y="1810" text-anchor="middle" font-size="22" font-weight="700" fill="#2b3648">filas descartadas y marcas duplicadas</text>
+<polyline points="1525,1615 1250,1615 1250,1690 1100,1690" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="1357.0" y="1576" width="56" height="36" rx="18" fill="#ffffff" stroke="#b6c2d4" stroke-width="1.8"/>
+<text x="1385" y="1601" text-anchor="middle" font-size="23" font-weight="700" fill="#172033">sí</text>
+<polyline points="1875,1720 1875,1895 80,1895 80,1300 150,1300" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="1222.0" y="1856" width="56" height="36" rx="18" fill="#ffffff" stroke="#b6c2d4" stroke-width="1.8"/>
+<text x="1250" y="1881" text-anchor="middle" font-size="23" font-weight="700" fill="#172033">no</text>
+</svg>

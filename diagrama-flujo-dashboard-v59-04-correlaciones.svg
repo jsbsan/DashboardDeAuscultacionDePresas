@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2600" height="2130" viewBox="0 0 2600 2130" font-family="DejaVu Sans, Noto Sans, sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#40506b"/></marker></defs>
+<rect width="2600" height="2130" fill="#fbfcfe"/>
+<text x="1300.0" y="58" text-anchor="middle" font-size="46" font-weight="700" fill="#172033">4 · Correlaciones (v58 + rendimiento v59)</text>
+<text x="1300.0" y="102" text-anchor="middle" font-size="26" fill="#526078">Mapas de calor, detalle del par y diagnóstico: parcial, correlograma, histéresis y HST</text>
+<rect x="70" y="150" width="790" height="300" rx="24" fill="#f3eaff" stroke="#7c3aed" stroke-width="3.5"/>
+<text x="465.0" y="192" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">ENTRADA Y CONTROLES</text>
+<text x="465.0" y="234" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">sensores seleccionados (máx. 30)</text>
+<text x="465.0" y="265" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">Pearson o Spearman · fechas propias</text>
+<text x="465.0" y="296" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">mín. datos comunes (n) · tolerancia días</text>
+<text x="465.0" y="327" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">quitar tendencia · Δy · atípicos 1,5×RIC</text>
+<text x="465.0" y="358" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">estacionalidad: ninguna / mensual / armónicos</text>
+<rect x="905" y="150" width="790" height="300" rx="24" fill="#f3eaff" stroke="#7c3aed" stroke-width="3.5"/>
+<text x="1300.0" y="192" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">VARIABLES EXTERNAS DETECTADAS</text>
+<text x="1300.0" y="234" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">nivel de embalse · lluvia · temperatura</text>
+<text x="1300.0" y="265" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">aforadores l/min excluidos de lluvia</text>
+<text x="1300.0" y="296" text-anchor="middle" font-size="22" font-weight="700" fill="#2b3648">series virtuales de lluvia (v58):</text>
+<text x="1300.0" y="327" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">acumulada 7/15/30/60/90 días</text>
+<text x="1300.0" y="358" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">y API con k = 0,90</text>
+<rect x="1740" y="150" width="790" height="300" rx="24" fill="#e9fbf3" stroke="#059669" stroke-width="3.5"/>
+<text x="2135.0" y="192" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">PREPARAR CADA SERIE</text>
+<text x="2135.0" y="234" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">orden: tendencia → estacionalidad</text>
+<text x="2135.0" y="265" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">→ primeras diferencias Δy → atípicos</text>
+<text x="2135.0" y="296" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">avisos si algo no se pudo ajustar</text>
+<text x="2135.0" y="327" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">emparejar por fecha con tolerancia</text>
+<text x="2135.0" y="358" text-anchor="middle" font-size="22" font-weight="700" fill="#2b3648">sin reutilizar lecturas ★</text>
+<polyline points="860,300 905,300" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="1695,300 1740,300" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polygon points="1300,505.0 1680.0,620 1300,735.0 920.0,620" fill="#fff8db" stroke="#b45309" stroke-width="3.5"/>
+<text x="1300" y="613" text-anchor="middle" font-size="26" font-weight="700" fill="#172033">¿Carga estimada</text>
+<text x="1300" y="645" text-anchor="middle" font-size="26" font-weight="700" fill="#172033">≥ 50.000 operaciones?</text>
+<polyline points="2135,450 2135,480 1300,480 1300,505" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="120" y="820" width="1080" height="260" rx="24" fill="#f3eaff" stroke="#7c3aed" stroke-width="3.5"/>
+<text x="660.0" y="862" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">SÍ → WEB WORKER (v59)</text>
+<text x="660.0" y="904" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">cálculo en segundo plano, página libre</text>
+<text x="660.0" y="935" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">si cambias controles o archivo:</text>
+<text x="660.0" y="966" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">el trabajo viejo se cancela</text>
+<text x="660.0" y="997" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">si el navegador lo bloquea:</text>
+<text x="660.0" y="1028" text-anchor="middle" font-size="22" font-weight="700" fill="#2b3648">fallback síncrono automático</text>
+<rect x="1400" y="820" width="1080" height="260" rx="24" fill="#f1f5f9" stroke="#64748b" stroke-width="3.5"/>
+<text x="1940.0" y="862" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">NO → CÁLCULO DIRECTO</text>
+<text x="1940.0" y="904" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">mismo núcleo de cálculo</text>
+<text x="1940.0" y="935" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">mismo resultado, bit a bit</text>
+<text x="1940.0" y="966" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">estado «Calculando matrices…»</text>
+<text x="1940.0" y="997" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">recorte de externas si hay demasiadas</text>
+<text x="1940.0" y="1028" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">(límite mayor con Worker)</text>
+<polyline points="920,620 660,620 660,820" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="762.0" y="581" width="56" height="36" rx="18" fill="#ffffff" stroke="#b6c2d4" stroke-width="1.8"/>
+<text x="790" y="606" text-anchor="middle" font-size="23" font-weight="700" fill="#172033">sí</text>
+<polyline points="1680,620 1940,620 1940,820" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="1782.0" y="576" width="56" height="36" rx="18" fill="#ffffff" stroke="#b6c2d4" stroke-width="1.8"/>
+<text x="1810" y="601" text-anchor="middle" font-size="23" font-weight="700" fill="#172033">no</text>
+<rect x="70" y="1170" width="1220" height="330" rx="24" fill="#f3eaff" stroke="#7c3aed" stroke-width="3.5"/>
+<text x="680.0" y="1212" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">MAPA SENSOR × SENSOR</text>
+<text x="680.0" y="1254" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">r y n en cada casilla · color −1 azul a +1 rojo</text>
+<text x="680.0" y="1285" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">leyenda Nombre · Descripción · Ambos ★</text>
+<text x="680.0" y="1316" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">asteriscos */** según p_adj (N_eff Bartlett)</text>
+<text x="680.0" y="1347" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">q FDR Benjamini-Hochberg</text>
+<text x="680.0" y="1378" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">«Ordenar por similitud» = clustering d = 1−|r|</text>
+<rect x="1310" y="1170" width="1220" height="330" rx="24" fill="#f3eaff" stroke="#7c3aed" stroke-width="3.5"/>
+<text x="1920.0" y="1212" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">MAPA FRENTE A EXTERNAS</text>
+<text x="1920.0" y="1254" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">mejor retardo entre 0 y 90 días</text>
+<text x="1920.0" y="1285" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">(0, 1, 3, 7, 14, 21, 30, 45, 60, 90)</text>
+<text x="1920.0" y="1316" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">r, n, N_eff, p, p_adj y q en el tooltip</text>
+<text x="1920.0" y="1347" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">incluye lluvia acumulada/API si está activo</text>
+<text x="1920.0" y="1378" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">pinchar una casilla abre el detalle del par</text>
+<polyline points="660,1080 660,1130 680,1130 680,1170" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="1940,1080 1940,1130 1920,1130 1920,1170" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="50" y="1555" width="2500" height="400" rx="28" fill="#ffffff" fill-opacity="0.55" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="10 8"/>
+<text x="74" y="1591" font-size="24" font-weight="700" letter-spacing="1.5" fill="#526078">DETALLE DEL PAR ELEGIDO (X, Y, RETARDO −90…+90 DÍAS)</text>
+<rect x="80" y="1635" width="460" height="285" rx="24" fill="#f3eaff" stroke="#7c3aed" stroke-width="3.5"/>
+<text x="310.0" y="1677" text-anchor="middle" font-size="26" font-weight="700" fill="#172033">DISPERSIÓN</text>
+<text x="310.0" y="1719" text-anchor="middle" font-size="21" font-weight="400" fill="#2b3648">regresión y Theil-Sen</text>
+<text x="310.0" y="1750" text-anchor="middle" font-size="21" font-weight="400" fill="#2b3648">IC 95 % Fisher</text>
+<text x="310.0" y="1781" text-anchor="middle" font-size="21" font-weight="400" fill="#2b3648">aviso no linealidad</text>
+<text x="310.0" y="1812" text-anchor="middle" font-size="21" font-weight="400" fill="#2b3648">color: uniforme / año</text>
+<text x="310.0" y="1843" text-anchor="middle" font-size="21" font-weight="400" fill="#2b3648">llenado-vaciado = histéresis</text>
+<polyline points="1300,1500 1300,1600 310,1600 310,1635" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="575" y="1635" width="460" height="285" rx="24" fill="#f3eaff" stroke="#7c3aed" stroke-width="3.5"/>
+<text x="805.0" y="1677" text-anchor="middle" font-size="26" font-weight="700" fill="#172033">CORRELACIÓN</text>
+<text x="805.0" y="1711" text-anchor="middle" font-size="26" font-weight="700" fill="#172033">PARCIAL</text>
+<text x="805.0" y="1753" text-anchor="middle" font-size="21" font-weight="400" fill="#2b3648">«Controlar por» Z</text>
+<text x="805.0" y="1784" text-anchor="middle" font-size="21" font-weight="400" fill="#2b3648">residuos X|Z vs. Y|Z</text>
+<text x="805.0" y="1815" text-anchor="middle" font-size="21" font-weight="400" fill="#2b3648">ej. Zufre: AFOT~TEMP</text>
+<text x="805.0" y="1846" text-anchor="middle" font-size="21" font-weight="400" fill="#2b3648">−0,87 → ≈0 al controlar</text>
+<text x="805.0" y="1877" text-anchor="middle" font-size="21" font-weight="400" fill="#2b3648">el nivel de embalse</text>
+<polyline points="1300,1500 1300,1600 805,1600 805,1635" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="1070" y="1635" width="460" height="285" rx="24" fill="#f3eaff" stroke="#7c3aed" stroke-width="3.5"/>
+<text x="1300.0" y="1677" text-anchor="middle" font-size="26" font-weight="700" fill="#172033">CORRELACIÓN</text>
+<text x="1300.0" y="1711" text-anchor="middle" font-size="26" font-weight="700" fill="#172033">MÓVIL</text>
+<text x="1300.0" y="1753" text-anchor="middle" font-size="21" font-weight="400" fill="#2b3648">ventana en días o nº pares</text>
+<text x="1300.0" y="1784" text-anchor="middle" font-size="21" font-weight="400" fill="#2b3648">r a lo largo del tiempo</text>
+<text x="1300.0" y="1815" text-anchor="middle" font-size="21" font-weight="400" fill="#2b3648">detecta cambios de</text>
+<text x="1300.0" y="1846" text-anchor="middle" font-size="21" font-weight="400" fill="#2b3648">comportamiento</text>
+<polyline points="1300,1500 1300,1600 1300,1600 1300,1635" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="1565" y="1635" width="460" height="285" rx="24" fill="#f3eaff" stroke="#7c3aed" stroke-width="3.5"/>
+<text x="1795.0" y="1677" text-anchor="middle" font-size="26" font-weight="700" fill="#172033">CORRELOGRAMA</text>
+<text x="1795.0" y="1711" text-anchor="middle" font-size="26" font-weight="700" fill="#172033">CCF</text>
+<text x="1795.0" y="1753" text-anchor="middle" font-size="21" font-weight="400" fill="#2b3648">retardos −90…+90 días</text>
+<text x="1795.0" y="1784" text-anchor="middle" font-size="21" font-weight="400" fill="#2b3648">bandas ±1,96/√N</text>
+<text x="1795.0" y="1815" text-anchor="middle" font-size="21" font-weight="400" fill="#2b3648">pinchar una barra</text>
+<text x="1795.0" y="1846" text-anchor="middle" font-size="21" font-weight="400" fill="#2b3648">fija ese retardo</text>
+<polyline points="1300,1500 1300,1600 1795,1600 1795,1635" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="2060" y="1635" width="460" height="285" rx="24" fill="#f3eaff" stroke="#7c3aed" stroke-width="3.5"/>
+<text x="2290.0" y="1677" text-anchor="middle" font-size="26" font-weight="700" fill="#172033">MODELO HST</text>
+<text x="2290.0" y="1719" text-anchor="middle" font-size="21" font-weight="400" fill="#2b3648">Hidrostático + Estacional</text>
+<text x="2290.0" y="1750" text-anchor="middle" font-size="21" font-weight="400" fill="#2b3648">+ Temporal (OLS)</text>
+<text x="2290.0" y="1781" text-anchor="middle" font-size="21" font-weight="400" fill="#2b3648">R², RMSE, %H/%S/%T</text>
+<text x="2290.0" y="1812" text-anchor="middle" font-size="21" font-weight="400" fill="#2b3648">observado vs. modelo</text>
+<text x="2290.0" y="1843" text-anchor="middle" font-size="21" font-weight="400" fill="#2b3648">y residuo</text>
+<polyline points="1300,1500 1300,1600 2290,1600 2290,1635" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+</svg>

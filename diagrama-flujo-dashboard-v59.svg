@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2600" height="1900" viewBox="0 0 2600 1900" font-family="DejaVu Sans, Noto Sans, sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#40506b"/></marker></defs>
+<rect width="2600" height="1900" fill="#fbfcfe"/>
+<text x="1300.0" y="58" text-anchor="middle" font-size="46" font-weight="700" fill="#172033">Dashboard de auscultación de presas v59 — flujo general</text>
+<text x="1300.0" y="102" text-anchor="middle" font-size="26" fill="#526078">Un solo HTML con las librerías embebidas · ★ = decisión de Julio que se mantiene</text>
+<rect x="760" y="135" width="1080" height="105" rx="52.5" fill="#e9fbf3" stroke="#059669" stroke-width="3.5"/>
+<text x="1300.0" y="183.0" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">Abrir el dashboard v59</text>
+<text x="1300.0" y="217.0" text-anchor="middle" font-size="23" fill="#2b3648">sin servidor: todo ocurre en el navegador</text>
+<polygon points="1300,280.0 1580.0,365 1300,450.0 1020.0,365" fill="#fff8db" stroke="#b45309" stroke-width="3.5"/>
+<text x="1300" y="374" text-anchor="middle" font-size="26" font-weight="700" fill="#172033">¿Qué entra?</text>
+<polyline points="1300,240 1300,280" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="70" y="485" width="780" height="235" rx="24" fill="#e8f2ff" stroke="#2563eb" stroke-width="3.5"/>
+<text x="460.0" y="527" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">1 · ARCHIVO DE DATOS</text>
+<text x="460.0" y="569" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">.xls · .xlsx · .xlsm · .xml</text>
+<text x="460.0" y="600" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">.csv · .tsv · .txt  (máx. 200 MB)</text>
+<text x="460.0" y="631" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">o arrastrar y soltar sobre la ventana</text>
+<rect x="910" y="485" width="780" height="235" rx="24" fill="#e8fbff" stroke="#0891b2" stroke-width="3.5"/>
+<text x="1300.0" y="527" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">2 · CONFIGURACIÓN JSON</text>
+<text x="1300.0" y="569" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">botón «Cargar config.» o soltar el .json</text>
+<text x="1300.0" y="600" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">si va con datos: primero datos,</text>
+<text x="1300.0" y="631" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">después configuración</text>
+<rect x="1750" y="485" width="780" height="235" rx="24" fill="#f1f5f9" stroke="#64748b" stroke-width="3.5"/>
+<text x="2140.0" y="527" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">3 · DEMO DE ZUFRE (E62)</text>
+<text x="2140.0" y="569" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">datos reales simulados</text>
+<text x="2140.0" y="600" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">para probar sin archivo propio</text>
+<polyline points="1080,365 460,365 460,485" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="712.75" y="326" width="94.5" height="36" rx="18" fill="#ffffff" stroke="#b6c2d4" stroke-width="1.8"/>
+<text x="760" y="351" text-anchor="middle" font-size="23" font-weight="700" fill="#172033">datos</text>
+<polyline points="1300,450 1300,485" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="1347.75" y="446" width="94.5" height="36" rx="18" fill="#ffffff" stroke="#b6c2d4" stroke-width="1.8"/>
+<text x="1395" y="471" text-anchor="middle" font-size="23" font-weight="700" fill="#172033">vista</text>
+<polyline points="1520,365 2140,365 2140,485" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="1785.5" y="326" width="109.0" height="36" rx="18" fill="#ffffff" stroke="#b6c2d4" stroke-width="1.8"/>
+<text x="1840" y="351" text-anchor="middle" font-size="23" font-weight="700" fill="#172033">probar</text>
+<rect x="430" y="800" width="1740" height="250" rx="24" fill="#e9fbf3" stroke="#059669" stroke-width="3.5"/>
+<text x="1300.0" y="842" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">NÚCLEO EN MEMORIA</text>
+<text x="1300.0" y="884" text-anchor="middle" font-size="23" font-weight="700" fill="#2b3648">Catálogo de sensores + registros ordenados por sensor</text>
+<text x="1300.0" y="915" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">KPIs · subsistema · selección por código, comodín o texto</text>
+<text x="1300.0" y="946" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">fechas · magnitud medida/lectura · flags M/N/F · atípicos</text>
+<polyline points="460,720 460,765 900,765 900,800" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="1300,720 1300,800" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="2140,720 2140,765 1700,765 1700,800" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="50" y="1115" width="2500" height="360" rx="28" fill="#ffffff" fill-opacity="0.55" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="10 8"/>
+<text x="74" y="1151" font-size="24" font-weight="700" letter-spacing="1.5" fill="#526078">ANÁLISIS — SE RECALCULA AL CAMBIAR FILTROS O CONTROLES</text>
+<rect x="80" y="1190" width="460" height="235" rx="24" fill="#fff4e5" stroke="#d97706" stroke-width="3.5"/>
+<text x="310.0" y="1232" text-anchor="middle" font-size="27" font-weight="700" fill="#172033">EVOLUCIÓN</text>
+<text x="310.0" y="1266" text-anchor="middle" font-size="27" font-weight="700" fill="#172033">TEMPORAL</text>
+<text x="310.0" y="1308" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">escalas Y1–Y4 + eje derecho</text>
+<text x="310.0" y="1339" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">nivel, lluvia, temperatura</text>
+<text x="310.0" y="1370" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">zoom y observaciones</text>
+<polyline points="1300,1050 1300,1085 310,1085 310,1190" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="575" y="1190" width="460" height="235" rx="24" fill="#fff4e5" stroke="#d97706" stroke-width="3.5"/>
+<text x="805.0" y="1232" text-anchor="middle" font-size="27" font-weight="700" fill="#172033">POR CAMPAÑA</text>
+<text x="805.0" y="1266" text-anchor="middle" font-size="27" font-weight="700" fill="#172033">(TOPOGRAFÍA)</text>
+<text x="805.0" y="1308" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">solo movimientos horiz./vert.</text>
+<text x="805.0" y="1339" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">colores y campañas ocultas ★</text>
+<text x="805.0" y="1370" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">invertir eje X · marcadores</text>
+<polyline points="1300,1050 1300,1085 805,1085 805,1190" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="1070" y="1190" width="460" height="235" rx="24" fill="#fff4e5" stroke="#d97706" stroke-width="3.5"/>
+<text x="1300.0" y="1232" text-anchor="middle" font-size="27" font-weight="700" fill="#172033">HIDROSTÁTICA</text>
+<text x="1300.0" y="1266" text-anchor="middle" font-size="27" font-weight="700" fill="#172033">Y CALIDAD</text>
+<text x="1300.0" y="1308" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">dispersión vs. referencia</text>
+<text x="1300.0" y="1339" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">regresión, R² y pares</text>
+<text x="1300.0" y="1370" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">inventario por flag</text>
+<polyline points="1300,1050 1300,1085 1300,1085 1300,1190" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="1565" y="1190" width="460" height="235" rx="24" fill="#f1f5f9" stroke="#64748b" stroke-width="3.5"/>
+<text x="1795.0" y="1232" text-anchor="middle" font-size="27" font-weight="700" fill="#172033">TABLAS</text>
+<text x="1795.0" y="1274" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">estadística por sensor</text>
+<text x="1795.0" y="1305" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">registros e incidencias</text>
+<text x="1795.0" y="1336" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">catálogo maestro</text>
+<polyline points="1300,1050 1300,1085 1795,1085 1795,1190" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="2060" y="1190" width="460" height="235" rx="24" fill="#f3eaff" stroke="#7c3aed" stroke-width="3.5"/>
+<text x="2290.0" y="1232" text-anchor="middle" font-size="27" font-weight="700" fill="#172033">CORRELACIONES</text>
+<text x="2290.0" y="1274" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">mapas de calor y detalle</text>
+<text x="2290.0" y="1305" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">parcial · CCF · histéresis</text>
+<text x="2290.0" y="1336" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">HST · clustering · Worker</text>
+<polyline points="1300,1050 1300,1085 2290,1085 2290,1190" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="120" y="1550" width="720" height="215" rx="24" fill="#ffeef2" stroke="#e11d48" stroke-width="3.5"/>
+<text x="480.0" y="1592" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">JPG / COPIAR</text>
+<text x="480.0" y="1634" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">10 gráficas capturables</text>
+<text x="480.0" y="1665" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">sin «Campañas representadas» ★</text>
+<text x="480.0" y="1696" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">sin observaciones en la imagen ★</text>
+<rect x="940" y="1550" width="720" height="215" rx="24" fill="#ffeef2" stroke="#e11d48" stroke-width="3.5"/>
+<text x="1300.0" y="1592" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">EXPORTAR CSV</text>
+<text x="1300.0" y="1634" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">estadística · registros</text>
+<text x="1300.0" y="1665" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">catálogo · correlaciones</text>
+<text x="1300.0" y="1696" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">según la pestaña activa</text>
+<rect x="1760" y="1550" width="720" height="215" rx="24" fill="#e8fbff" stroke="#0891b2" stroke-width="3.5"/>
+<text x="2120.0" y="1592" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">GUARDAR CONFIG. JSON</text>
+<text x="2120.0" y="1634" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">vista completa, sin lecturas</text>
+<text x="2120.0" y="1665" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">nombre sin lista de sensores ★</text>
+<text x="2120.0" y="1696" text-anchor="middle" font-size="23" font-weight="400" fill="#2b3648">observaciones sí se guardan ★</text>
+<polyline points="310,1425 310,1500 1300,1500 1300,1535" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="805,1425 805,1500 1300,1500 1300,1535" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="1300,1425 1300,1500 1300,1500 1300,1535" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="1795,1425 1795,1500 1300,1500 1300,1535" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="2290,1425 2290,1500 1300,1500 1300,1535" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="1300,1535 480,1535 480,1550" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="1300,1535 1300,1550" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="1300,1535 2120,1535 2120,1550" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="430" y="1800" width="1740" height="65" rx="20" fill="#fff8db" stroke="#b45309" stroke-width="2.8"/>
+<text x="1300.0" y="1842" text-anchor="middle" font-size="23" font-weight="700" fill="#2b3648">Bucle de trabajo: cambiar un filtro o control redibuja; cargar otro archivo sustituye los datos y cancela el cálculo en segundo plano.</text>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2500" height="1800" viewBox="0 0 2500 1800" font-family="DejaVu Sans, Noto Sans, sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#40506b"/></marker></defs>
+<rect width="2500" height="1800" fill="#fbfcfe"/>
+<text x="1250.0" y="58" text-anchor="middle" font-size="46" font-weight="700" fill="#172033">6 · Configuración JSON: guardar y recuperar la vista</text>
+<text x="1250.0" y="102" text-anchor="middle" font-size="26" fill="#526078">Solo el estado de la vista, sin lecturas · formato version 1.0, compatible con v56</text>
+<rect x="120" y="150" width="1060" height="330" rx="24" fill="#e8fbff" stroke="#0891b2" stroke-width="3.5"/>
+<text x="650.0" y="192" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">«GUARDAR CONFIG.» RECOGE LA VISTA</text>
+<text x="650.0" y="234" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">presa, subsistema y sensores elegidos</text>
+<text x="650.0" y="265" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">fechas, magnitud, flags, atípicos</text>
+<text x="650.0" y="296" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">colores, escalas Y1–Y4 y eje derecho</text>
+<text x="650.0" y="327" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">leyendas, observaciones, sensor referencia</text>
+<text x="650.0" y="358" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">campañas: ocultas, colores, eje, marcadores</text>
+<rect x="1320" y="150" width="1060" height="330" rx="24" fill="#f3eaff" stroke="#7c3aed" stroke-width="3.5"/>
+<text x="1850.0" y="192" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">SECCIÓN CORRELATIONS</text>
+<text x="1850.0" y="234" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">método, fechas propias, tendencia, Δy</text>
+<text x="1850.0" y="265" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">estacionalidad, atípicos, mín. n, tolerancia</text>
+<text x="1850.0" y="296" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">par X/Y y retardo −90…+90, leyenda mapas</text>
+<text x="1850.0" y="327" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">nuevos v58: N_eff, lluvia API, clustering,</text>
+<text x="1850.0" y="358" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">control parcial, color dispersión, Theil-Sen</text>
+<polyline points="1180,315 1320,315" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="560" y="570" width="1380" height="250" rx="24" fill="#e8fbff" stroke="#0891b2" stroke-width="3.5"/>
+<text x="1250.0" y="612" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">NOMBRE DEL ARCHIVO ★</text>
+<text x="1250.0" y="654" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">{Presa}-{Subsistema}-DE {inicio} Hasta {fin}.json</text>
+<text x="1250.0" y="685" text-anchor="middle" font-size="22" font-weight="700" fill="#2b3648">sin lista de sensores en el nombre (decisión de Julio)</text>
+<text x="1250.0" y="716" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">Chrome/Edge: diálogo de guardar y recuerda el archivo</text>
+<text x="1250.0" y="747" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">otros navegadores: descarga directa</text>
+<polyline points="650,480 650,530 1000,530 1000,570" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="1850,480 1850,530 1500,530 1500,570" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="700" y="905" width="1100" height="100" rx="50.0" fill="#e8fbff" stroke="#0891b2" stroke-width="3.5"/>
+<text x="1250.0" y="950.5" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">Archivo .json de configuración</text>
+<text x="1250.0" y="984.5" text-anchor="middle" font-size="23" fill="#2b3648">máx. 5 MB al cargar · no lleva lecturas ni catálogo</text>
+<polyline points="1250,820 1250,905" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="120" y="1095" width="1060" height="300" rx="24" fill="#e8f2ff" stroke="#2563eb" stroke-width="3.5"/>
+<text x="650.0" y="1137" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">CARGAR: BOTÓN O ARRASTRAR Y SOLTAR</text>
+<text x="650.0" y="1179" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">soltar el .json en cualquier parte</text>
+<text x="650.0" y="1210" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">datos + JSON: primero datos, luego config.</text>
+<text x="650.0" y="1241" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">elegirlo en el selector de datos también vale</text>
+<text x="650.0" y="1272" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">primero hay que tener datos cargados</text>
+<rect x="1320" y="1095" width="1060" height="300" rx="24" fill="#e9fbf3" stroke="#059669" stroke-width="3.5"/>
+<text x="1850.0" y="1137" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">SANEADO CON LISTA BLANCA</text>
+<text x="1850.0" y="1179" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">campos desconocidos fuera; claves peligrosas no</text>
+<text x="1850.0" y="1210" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">colores #rrggbb, fechas válidas, cotas numéricas</text>
+<text x="1850.0" y="1241" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">códigos sin importar mayúsculas (ccn-01 = CCN-01)</text>
+<text x="1850.0" y="1272" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">miles españoles como texto: «1.095» = 1095</text>
+<text x="1850.0" y="1303" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">config. v56: deseasonalize → «Media mensual»</text>
+<polyline points="1000,1005 1000,1045 650,1045 650,1095" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="1500,1005 1500,1045 1850,1045 1850,1095" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="1180,1245 1320,1245" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<rect x="560" y="1480" width="1380" height="240" rx="24" fill="#e9fbf3" stroke="#059669" stroke-width="3.5"/>
+<text x="1250.0" y="1522" text-anchor="middle" font-size="28" font-weight="700" fill="#172033">VISTA RESTAURADA SOBRE LOS DATOS</text>
+<text x="1250.0" y="1564" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">sensores, colores, escalas y campañas ocultas como se guardaron</text>
+<text x="1250.0" y="1595" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">sensores o subsistema que no existen: se avisa y se sigue</text>
+<text x="1250.0" y="1626" text-anchor="middle" font-size="22" font-weight="400" fill="#2b3648">no se guarda: lecturas, zoom actual ni pestaña activa</text>
+<polyline points="1850,1395 1850,1445 1500,1445 1500,1480" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+<polyline points="650,1395 650,1445 1000,1445 1000,1480" fill="none" stroke="#40506b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow)"/>
+</svg>
