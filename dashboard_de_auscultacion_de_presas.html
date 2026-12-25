@@ -98,7 +98,7 @@
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">AUSCULTACIÓN DE PRESAS</h1>
             <span id="badge-version" class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-teal-500/20 text-teal-300 border border-teal-500/40">
-              v56
+              v59
             </span>
             <span id="badge-format" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-slate-800 text-sky-300 border border-slate-700">
               SIN ARCHIVO
@@ -822,14 +822,17 @@
                 <input id="corr-tolerance-days" type="number" min="0" max="365" step="0.5" value="1" class="w-24 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-mono focus:border-teal-500 focus:outline-none"
                   title="La misma tolerancia que usa la dispersión hidrostática; cada lectura se usa una sola vez" />
               </label>
-              <label class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl cursor-pointer">
-                <input type="checkbox" id="corr-detrend" class="rounded text-teal-600 focus:ring-0" /><span>Quitar tendencia lineal</span>
+              <label class="flex flex-col gap-1 font-medium" title="Método para retirar la componente estacional anual de cada serie">Estacionalidad
+                <select id="corr-deseason-mode" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:border-teal-500 focus:outline-none">
+                  <option value="none">Ninguna</option>
+                  <option value="monthly">Media mensual</option>
+                  <option value="harmonic">Armónicos (sin/cos)</option>
+                </select>
               </label>
-              <label class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl cursor-pointer">
-                <input type="checkbox" id="corr-deseason" class="rounded text-teal-600 focus:ring-0" /><span>Quitar estacionalidad (media mensual)</span>
-              </label>
-              <label class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl cursor-pointer">
-                <input type="checkbox" id="corr-outliers" class="rounded text-teal-600 focus:ring-0" /><span>Excluir atípicos (IQR)</span>
+              <label class="flex flex-col gap-1 font-medium" title="Calcula la correlación parcial r(X,Y|Z) eliminando el efecto común de la variable de control Z">Controlar por (parcial)
+                <select id="corr-control" class="max-w-56 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:border-teal-500 focus:outline-none">
+                  <option value="__NONE__">Ninguno</option>
+                </select>
               </label>
               <div class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl p-1"
                 role="group" aria-label="Formato de etiquetas de los sensores en los mapas de calor"
@@ -850,6 +853,31 @@
               </div>
               <button type="button" id="btn-corr-recalc" class="px-3 py-2 rounded-xl text-xs font-semibold bg-teal-700 hover:bg-teal-600 text-white transition cursor-pointer">Recalcular</button>
             </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-700">
+              <label class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded-xl cursor-pointer">
+                <input type="checkbox" id="corr-detrend" class="rounded text-teal-600 focus:ring-0" /><span>Quitar tendencia lineal</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded-xl cursor-pointer"
+                title="Convierte cada serie en incrementos consecutivos (y_i - y_{i-1}) para eliminar tendencias no lineales y reducir la autocorrelación">
+                <input type="checkbox" id="corr-diff" class="rounded text-teal-600 focus:ring-0" /><span>Primeras diferencias (Δy)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded-xl cursor-pointer"
+                title="Excluye atípicos de cada serie antes de correlacionar con vallas de Tukey (1,5×RIC), más estricto que el filtro general del panel lateral (3,0×RIC)">
+                <input type="checkbox" id="corr-outliers" class="rounded text-teal-600 focus:ring-0" /><span>Excluir atípicos (1,5×RIC)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 bg-teal-50 border border-teal-200 text-teal-900 px-2.5 py-1.5 rounded-xl cursor-pointer"
+                title="Ajusta los asteriscos de significación (* y **) usando el tamaño muestral efectivo de Bartlett (N_eff), evitando falsos positivos por autocorrelación en series de presa">
+                <input type="checkbox" id="corr-adj-autocorr" checked class="rounded text-teal-600 focus:ring-0" /><span>Ajustar p (N<sub>eff</sub>)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 bg-sky-50 border border-sky-200 text-sky-900 px-2.5 py-1.5 rounded-xl cursor-pointer"
+                title="Añade automáticamente lluvia acumulada (7, 15, 30, 60 y 90 días) e índice de precipitación antecedente (API, k=0,90) en la matriz de variables externas">
+                <input type="checkbox" id="corr-precip-derived" checked class="rounded text-sky-600 focus:ring-0" /><span>Lluvia acumulada / API</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded-xl cursor-pointer"
+                title="Reordena filas y columnas de la matriz sensor × sensor agrupando sensores con comportamiento similar (clustering jerárquico por 1 − |r|)">
+                <input type="checkbox" id="corr-cluster" class="rounded text-teal-600 focus:ring-0" /><span>Ordenar por similitud</span>
+              </label>
+            </div>
             <p id="corr-status" class="text-[11px] text-slate-500 font-mono"></p>
             <div id="corr-warnings" class="space-y-1 text-[11px] text-amber-800"></div>
 
@@ -869,7 +897,7 @@
                     <span>Copiar</span>
                   </button>
               </div>
-              <p class="text-[11px] text-slate-500 mb-2">Coeficiente entre sensores seleccionados (escala −1 azul a +1 rojo; valor y n en cada casilla; * p&lt;0,05, ** p&lt;0,01). Pincha una casilla para ver el detalle del par.</p>
+              <p id="corr-matrix-hint" class="text-[11px] text-slate-500 mb-2">Coeficiente entre sensores seleccionados (escala −1 azul a +1 rojo; valor y n en cada casilla; * p&lt;0,05, ** p&lt;0,01). Pasa el ratón para ver N<sub>eff</sub>, p<sub>adj</sub> y q (FDR); pincha una casilla para ver el detalle.</p>
               <div id="corr-matrix" class="overflow-x-auto"></div>
             </div>
 
@@ -890,7 +918,7 @@
                   </button>
               </div>
               <p id="corr-external-list" class="text-[11px] text-slate-500 mb-1"></p>
-              <p class="text-[11px] text-amber-800 mb-2">Ojo: elegir el mejor retardo entre muchos infla la correlación aparente; contrástalo con el retardo físicamente esperable y con la significación.</p>
+              <p class="text-[11px] text-amber-800 mb-2">Ojo: elegir el mejor retardo entre muchos infla la correlación aparente; contrástalo con el correlograma cruzado, el N<sub>eff</sub> y el q-valor (FDR Benjamini-Hochberg) en el tooltip.</p>
               <div id="corr-external-matrix" class="overflow-x-auto"></div>
             </div>
 
@@ -902,8 +930,8 @@
                 <label class="flex flex-col gap-1 font-medium">Variable Y
                   <select id="corr-pair-y" class="max-w-64 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:border-teal-500 focus:outline-none"></select>
                 </label>
-                <label class="flex flex-col gap-1 font-medium">Retardo de X (días)
-                  <input id="corr-pair-lag" type="number" min="0" max="90" step="1" value="0" class="w-24 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-mono focus:border-teal-500 focus:outline-none" />
+                <label class="flex flex-col gap-1 font-medium" title="Retardo en días aplicado a X (negativo = Y antecede a X)">Retardo de X (días)
+                  <input id="corr-pair-lag" type="number" min="-90" max="90" step="1" value="0" class="w-24 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-mono focus:border-teal-500 focus:outline-none" />
                 </label>
                 <label class="flex flex-col gap-1 font-medium">Ventana móvil (días)
                   <input id="corr-window-days" type="number" min="1" max="36500" step="1" value="365" class="w-28 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-mono focus:border-teal-500 focus:outline-none" />
@@ -911,47 +939,106 @@
                 <label class="flex flex-col gap-1 font-medium">o ventana móvil (nº pares, 0 = usar días)
                   <input id="corr-window-pairs" type="number" min="0" max="100000" step="1" value="0" class="w-36 rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-mono focus:border-teal-500 focus:outline-none" />
                 </label>
+                <label class="flex flex-col gap-1 font-medium" title="Colorear los puntos de la dispersión para detectar deriva temporal o histéresis llenado/vaciado">Color dispersión
+                  <select id="corr-scatter-color" class="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs focus:border-teal-500 focus:outline-none">
+                    <option value="uniform">Uniforme</option>
+                    <option value="year">Por año (deriva)</option>
+                    <option value="phase">Llenado / vaciado</option>
+                  </select>
+                </label>
+                <label class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-2.5 py-2 rounded-xl cursor-pointer"
+                  title="Superpone la recta robusta de Theil-Sen (mediana de pendientes por pares, poco sensible a valores atípicos)">
+                  <input type="checkbox" id="corr-show-theilsen" class="rounded text-violet-600 focus:ring-0" /><span>Theil-Sen</span>
+                </label>
               </div>
               <div>
                 <h3 id="corr-detail-title" class="text-sm font-bold text-slate-900">Detalle del par</h3>
                 <p id="corr-detail-stats" class="text-xs text-slate-600 font-mono mt-0.5">Pincha una casilla de los mapas de calor o elige el par.</p>
+                <div id="corr-detail-alerts" class="mt-1.5 space-y-1 text-[11px]"></div>
               </div>
               <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
                 <div>
                   <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-                    <p class="text-[11px] font-semibold text-slate-600">Dispersión y recta de regresión</p>
-                    <button type="button" data-capture-chart="corrScatter"
-                      class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition cursor-pointer"
-                      title="Descargar esta gráfica como imagen JPG y copiarla al portapapeles, con sus escalas y los estadísticos del par">
-                      <i data-lucide="image-down" class="w-3.5 h-3.5 text-teal-600"></i>
-                      <span>JPG</span>
-                    </button>
+                    <p id="corr-scatter-caption" class="text-[11px] font-semibold text-slate-600">Dispersión y recta de regresión</p>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-capture-chart="corrScatter"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition cursor-pointer"
+                        title="Descargar esta gráfica como imagen JPG y copiarla al portapapeles, con sus escalas y los estadísticos del par">
+                        <i data-lucide="image-down" class="w-3.5 h-3.5 text-teal-600"></i>
+                        <span>JPG</span>
+                      </button>
                       <button type="button" data-copy-chart="corrScatter"
                         class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition cursor-pointer"
                         title="Copiar esta gráfica al portapapeles, con sus escalas y los estadísticos del par">
                         <i data-lucide="clipboard-copy" class="w-3.5 h-3.5 text-teal-600"></i>
                         <span>Copiar</span>
                       </button>
+                    </div>
                   </div>
                   <div class="relative w-full h-[270px]"><canvas id="chart-corr-scatter" role="img" aria-label="Dispersión del par de correlación seleccionado"></canvas></div>
                 </div>
                 <div>
                   <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
                     <p class="text-[11px] font-semibold text-slate-600">Correlación móvil del par</p>
-                    <button type="button" data-capture-chart="corrRolling"
-                      class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition cursor-pointer"
-                      title="Descargar esta gráfica como imagen JPG y copiarla al portapapeles, con sus escalas y los estadísticos del par">
-                      <i data-lucide="image-down" class="w-3.5 h-3.5 text-teal-600"></i>
-                      <span>JPG</span>
-                    </button>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-capture-chart="corrRolling"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition cursor-pointer"
+                        title="Descargar esta gráfica como imagen JPG y copiarla al portapapeles, con sus escalas y los estadísticos del par">
+                        <i data-lucide="image-down" class="w-3.5 h-3.5 text-teal-600"></i>
+                        <span>JPG</span>
+                      </button>
                       <button type="button" data-copy-chart="corrRolling"
                         class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition cursor-pointer"
                         title="Copiar esta gráfica al portapapeles, con sus escalas y los estadísticos del par">
                         <i data-lucide="clipboard-copy" class="w-3.5 h-3.5 text-teal-600"></i>
                         <span>Copiar</span>
                       </button>
+                    </div>
                   </div>
                   <div class="relative w-full h-[270px]"><canvas id="chart-corr-rolling" role="img" aria-label="Correlación móvil del par seleccionado"></canvas></div>
+                </div>
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                    <p class="text-[11px] font-semibold text-slate-600">Correlograma cruzado (CCF −90 a +90 días · pincha una barra para fijar retardo)</p>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-capture-chart="corrCcf"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition cursor-pointer"
+                        title="Descargar este correlograma como imagen JPG y copiarla al portapapeles">
+                        <i data-lucide="image-down" class="w-3.5 h-3.5 text-teal-600"></i>
+                        <span>JPG</span>
+                      </button>
+                      <button type="button" data-copy-chart="corrCcf"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition cursor-pointer"
+                        title="Copiar este correlograma al portapapeles">
+                        <i data-lucide="clipboard-copy" class="w-3.5 h-3.5 text-teal-600"></i>
+                        <span>Copiar</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="relative w-full h-[250px]"><canvas id="chart-corr-ccf" role="img" aria-label="Correlograma cruzado bidireccional del par"></canvas></div>
+                </div>
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                    <div>
+                      <p class="text-[11px] font-semibold text-slate-600">Modelo HST simplificado de Y (Hidrostático · Estacional · Temporal)</p>
+                      <p id="corr-hst-stats" class="text-[10px] font-mono text-slate-500">Requiere variable de nivel de embalse detectada.</p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-capture-chart="corrHst"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition cursor-pointer"
+                        title="Descargar la descomposición HST como imagen JPG y copiarla al portapapeles">
+                        <i data-lucide="image-down" class="w-3.5 h-3.5 text-indigo-600"></i>
+                        <span>JPG</span>
+                      </button>
+                      <button type="button" data-copy-chart="corrHst"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition cursor-pointer"
+                        title="Copiar la descomposición HST al portapapeles">
+                        <i data-lucide="clipboard-copy" class="w-3.5 h-3.5 text-indigo-600"></i>
+                        <span>Copiar</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="relative w-full h-[250px]"><canvas id="chart-corr-hst" role="img" aria-label="Modelo HST simplificado de la variable Y"></canvas></div>
                 </div>
               </div>
             </div>
@@ -972,7 +1059,7 @@
      * ============================================================================
      */
 
-    const APP_VERSION = 'v56';
+    const APP_VERSION = 'v59';
 
     // Hammer (plugin de zoom de Chart.js) aplica por defecto propiedades
     // CSS que no existen en todos los navegadores («touchSelect»,
@@ -1076,6 +1163,10 @@
       correlations: null, // se inicializa tras getDefaultCorrelationsConfig()
       _corrPairSig: '',
       _corrExportRows: [],
+      _corrJobSeq: 0,
+      _corrWorker: null,
+      _corrWorkerUrl: null,
+      _corrWorkerDisabled: false,
       campaignColors: Object.create(null),
       hiddenCampaigns: new Set(),
       _campaignControlsSig: '',
@@ -1097,7 +1188,9 @@
         scatter: null,
         quality: null,
         corrScatter: null,
-        corrRolling: null
+        corrRolling: null,
+        corrCcf: null,
+        corrHst: null
       }
     };
 
@@ -1451,12 +1544,32 @@ if(euMatch) {
 
     const MAX_SPREADSHEET_ROWS = 2000000;
     const MAX_SPREADSHEET_COLS = 512;
+    function selectTargetSpreadsheetMLContent(cleanXml) {
+      const wsRegex = /<(?:\w+:)?Worksheet\b((?:[^>"'\/]|\/(?!>)|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/(?:\w+:)?Worksheet>/gi;
+      const sheets = [];
+      let m;
+      while ((m = wsRegex.exec(cleanXml)) !== null) {
+        const nameMatch = /ss:Name\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(m[1] || '');
+        const name = decodeEntities(nameMatch ? (nameMatch[1] ?? nameMatch[2] ?? '') : '');
+        sheets.push({ name, content: m[2] || '' });
+      }
+      if (sheets.length <= 1) return sheets.length === 1 ? sheets[0].content : cleanXml;
+      const byHist = sheets.find(s => s.name.toLowerCase().includes('hist'));
+      if (byHist) return byHist.content;
+      const byHeader = sheets.find(s => {
+        const head = s.content.slice(0, 200000).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        return /\bfecha\b/.test(head) && /\bsensor\b/.test(head) && (/\bmedida\b/.test(head) || /\blectura\b/.test(head));
+      });
+      return (byHeader || sheets[0]).content;
+    }
+
     function parseSpreadsheetML(xmlText) {
       // Eliminar comentarios XML para evitar falsos positivos con etiquetas
       // <Row> o <Cell> comentadas, sin mutilar un CDATA que contenga <!-- -->.
       if (xmlText.length > 64 * 1024 * 1024) throw new Error('El XML supera el tamaño máximo admitido (64 MB).');
       const cleanXml = xmlText.replace(/<!\[CDATA\[[\s\S]*?\]\]>|<!--[\s\S]*?-->/g,
         (m) => m.startsWith('<![CDATA[') ? m : '');
+      const targetXml = selectTargetSpreadsheetMLContent(cleanXml);
       const rows = [];
       // Atributos entrecomillados pueden llevar «>» dentro sin cerrar la etiqueta.
       const rowRegex = /<(?:\w+:)?Row\b(?:[^>"'\/]|\/(?!>)|"[^"]*"|'[^']*')*(?:\/>|>([\s\S]*?)<\/(?:\w+:)?Row>)/gi;
@@ -1466,7 +1579,7 @@ if(euMatch) {
       const dataRegex = /<(?:\w+:)?Data\b(?:[^>"']|"[^"]*"|'[^']*')*>([\s\S]*?)<\/(?:\w+:)?Data>/i;
 
       let rowMatch;
-      while ((rowMatch = rowRegex.exec(cleanXml)) !== null) {
+      while ((rowMatch = rowRegex.exec(targetXml)) !== null) {
         if (rows.length >= MAX_SPREADSHEET_ROWS) throw new Error('El XML supera el máximo de filas admitido.');
         const rowContent = rowMatch[1] || '';
         const rowArr = [];
@@ -1565,6 +1678,8 @@ if(euMatch) {
         const utf16 = (bom[0] === 0xFF && bom[1] === 0xFE) ? 'utf-16le'
           : (bom[0] === 0xFE && bom[1] === 0xFF) ? 'utf-16be' : null;
         const headerBytes = new Uint8Array(buffer.slice(0, 1024));
+        const isOle2 = headerBytes.length >= 4 && headerBytes[0] === 0xD0 && headerBytes[1] === 0xCF && headerBytes[2] === 0x11 && headerBytes[3] === 0xE0;
+        const isZip = headerBytes.length >= 2 && headerBytes[0] === 0x50 && headerBytes[1] === 0x4B;
         const headerText = (utf16
           ? new TextDecoder(utf16).decode(buffer.slice(0, 4096))
           : new TextDecoder('utf-8', { fatal: false }).decode(headerBytes)).trim();
@@ -1591,9 +1706,9 @@ if(euMatch) {
 
           matrix = parseSpreadsheetML(fullText);
           detectedFormat = 'XML Spreadsheet 2003 (Ofiteco)';
-        } else if (/\.(csv|tsv|txt)$/i.test(file.name) || utf16 ||
+        } else if (!isOle2 && !isZip && (/\.(csv|tsv|txt)$/i.test(file.name) || utf16 ||
                    /^[^\x00-\x08\x0E-\x1F]*[;\t,]/.test(headerText.split(/\r?\n/)[0] || '') &&
-                   !/^PK/.test(headerText) && !headerText.startsWith('\uFFFD')) {
+                   !/^PK/.test(headerText) && !headerText.startsWith('\uFFFD'))) {
           setLoading(true, 'Procesando CSV...', 'Respetando fechas y decimales españoles', 45);
           await new Promise(r => setTimeout(r, 30));
           let fullText;
@@ -1632,9 +1747,12 @@ if(euMatch) {
         if (uploadSeq !== appState._uploadSeq) return false;
         ingestMatrixData(matrix, detectedFormat, file.name);
         setLoading(false);
+        const loadNotices = [];
+        if (appState._discardedRows) loadNotices.push(`${appState._discardedRows.toLocaleString('es-ES')} filas sin fecha ni valor/incidencia descartadas`);
+        if (appState._duplicateRows) loadNotices.push(`${appState._duplicateRows.toLocaleString('es-ES')} marcas de tiempo duplicadas para el mismo sensor`);
         showToast(`Archivo cargado: ${appState.catalog.length} sensores y ${appState.records.length.toLocaleString('es-ES')} registros.` +
-          (appState._discardedRows ? ` Se descartaron ${appState._discardedRows.toLocaleString('es-ES')} filas sin fecha o valor válidos.` : ''),
-          appState._discardedRows ? 'warning' : 'success');
+          (loadNotices.length ? ` Aviso: ${loadNotices.join('; ')}.` : ''),
+          loadNotices.length ? 'warning' : 'success');
         return true;
       } catch (err) {
         if (uploadSeq !== appState._uploadSeq) return false; // error de una carga ya sustituida
@@ -1826,6 +1944,8 @@ if(euMatch) {
 
       const records = [];
       let discardedRows = 0;
+      let duplicateRows = 0;
+      const seenSensorTs = new Set();
       const recordsBySensor = new Map();
       const qualityBySystem = new Map();
       let minTimestamp = Infinity;
@@ -1843,16 +1963,18 @@ if(euMatch) {
 
         const lectura = dCol.lectura !== -1 ? parseNumericValue(r[dCol.lectura]) : null;
         const medida = dCol.medida !== -1 ? parseNumericValue(r[dCol.medida]) : null;
-        // Fila sin ningún valor: no es lectura válida ni estira el rango.
-        if (lectura === null && medida === null) { discardedRows++; continue; }
-        const ts = dateObj.getTime();
-        if (ts < minTimestamp) minTimestamp = ts;
-        if (ts > maxTimestamp) maxTimestamp = ts;
         const uLectura = dCol.uLectura !== -1 ? String(r[dCol.uLectura] || '').trim() : '';
         const uMedida = dCol.uMedida !== -1 ? String(r[dCol.uMedida] || '').trim() : '';
         const flag = dCol.flag !== -1 ? String(r[dCol.flag] || 'M').trim().toUpperCase() : 'M';
+        const normalizedFlag = ['M', 'N', 'F'].includes(flag) ? flag : 'M';
         const flagManip = dCol.flagManip !== -1 ? String(r[dCol.flagManip] || 'NC').trim().toUpperCase() : 'NC';
         const obs = dCol.obs !== -1 && r[dCol.obs] !== null && r[dCol.obs] !== undefined ? String(r[dCol.obs]).trim() : '';
+        // Conservar filas sin valor numérico si registran una incidencia (Flag N/F u observaciones);
+        // así no se pierden los huecos ni el inventario de calidad del informe.
+        if (lectura === null && medida === null && normalizedFlag === 'M' && !obs) { discardedRows++; continue; }
+        const ts = dateObj.getTime();
+        if (ts < minTimestamp) minTimestamp = ts;
+        if (ts > maxTimestamp) maxTimestamp = ts;
 
         if (!catalogMap.has(sensorCode)) {
           const existingKey = catalogByLower.get(sensorCode.toLowerCase());
@@ -1882,8 +2004,11 @@ if(euMatch) {
         if (uMedida) catEntry.unitMedida = uMedida;
         if (uLectura) catEntry.unitLectura = uLectura;
 
+        const dupKey = `${sensorCode}\0${ts}`;
+        if (seenSensorTs.has(dupKey)) duplicateRows++;
+        else seenSensorTs.add(dupKey);
+
         // Flag desconocido se trata como valido (M) en todo el dashboard de forma consistente.
-        const normalizedFlag = ['M', 'N', 'F'].includes(flag) ? flag : 'M';
         if (!qualityBySystem.has(catEntry.sistema)) {
           qualityBySystem.set(catEntry.sistema, { M: 0, N: 0, F: 0, total: 0, incidents: 0 });
         }
@@ -1945,6 +2070,7 @@ if(euMatch) {
       appState.recordsBySensor = recordsBySensor;
       appState.qualityBySystem = qualityBySystem;
       appState._discardedRows = discardedRows;
+      appState._duplicateRows = duplicateRows;
 
       const minDate = new Date(minTimestamp);
       const maxDate = new Date(maxTimestamp);
@@ -1973,6 +2099,13 @@ if(euMatch) {
       appState.scatterToleranceDays = 1;
       appState.correlations = getDefaultCorrelationsConfig();
       appState._corrPairSig = '';
+      appState._corrCtrlSig = '';
+      appState._corrJobSeq++;
+      if (typeof terminateCorrWorker === 'function') terminateCorrWorker();
+      appState._corrVirtualMap = new Map();
+      appState._corrGetSeries = null;
+      appState._corrGetRawSeries = null;
+      appState._corrExternals = [];
       appState._corrExportRows = [];
       appState.campaignColors = Object.create(null);
       appState.hiddenCampaigns = new Set();
@@ -3009,10 +3142,7 @@ if(euMatch) {
         const refUnit = appState.magnitude === 'medida' ? (refCat?.unitMedida || '') : (refCat?.unitLectura || '');
         const baseRefName = formatSensorLegendLabel(appState.referenceSensor);
         refLabel = refUnit ? `${baseRefName} (${refUnit})` : baseRefName;
-        const refDesc = (refCat?.description || '').toLowerCase();
-        const isPrecip = /lluvia|precipit|pluvio/.test(refDesc) ||
-          refUnit.toLowerCase().includes('l/m') ||
-          (/tpm/i.test(appState.referenceSensor) && /p$/i.test(appState.referenceSensor));
+        const isPrecip = isPrecipitationSensor(refCat);
         const refColor = getSensorColor(appState.referenceSensor);
 
         datasets.push({
@@ -3149,9 +3279,11 @@ if(euMatch) {
                   title: (items) => items.length ? formatDateES(new Date(items[0].parsed.x), true) : '',
                   afterLabel: (ctx) => {
                     const raw = ctx.raw;
-                    if (raw && raw.obs) return `⚠ Obs: ${raw.obs}`;
-                    if (raw && raw.flag && raw.flag !== 'M') return `Flag: ${raw.flag}`;
-                    return '';
+                    if (!raw) return '';
+                    const parts = [];
+                    if (raw.flag && raw.flag !== 'M') parts.push(`Flag: ${raw.flag}`);
+                    if (raw.obs) parts.push(`⚠ Obs: ${raw.obs}`);
+                    return parts.join(' · ');
                   }
                 }
               },
@@ -3490,8 +3622,8 @@ if(euMatch) {
                 callbacks: {
                   label: (ctx) => {
                     const raw = ctx.raw;
-                    if (raw.dateStr) return `${raw.dateStr}: X=${raw.x}, Y=${raw.y}`;
-                    return `Tendencia: (${raw.x.toFixed(2)}, ${raw.y.toFixed(2)})`;
+                    if (raw.dateStr) return `${raw.dateStr}: X=${corrFmt(raw.x, 3)}, Y=${corrFmt(raw.y, 3)}`;
+                    return `Tendencia: (${corrFmt(raw.x, 2)}, ${corrFmt(raw.y, 2)})`;
                   }
                 }
               }
@@ -3585,21 +3717,30 @@ if(euMatch) {
 
     /**
      * ============================================================================
-     * 5b. PESTAÑA «CORRELACIONES» (v37)
-     * Mapas de calor sensor×sensor y sensor×variable externa con retardos,
-     * detalle de dispersión con significación y correlación móvil.
-     * Emparejado con la tolerancia compartida con la dispersión hidrostática
-     * (appState.scatterToleranceDays), sin reutilizar lecturas.
+     * 5b. PESTAÑA «CORRELACIONES» (v58)
+     * Mapas de calor sensor×sensor (con clustering opcional) y sensor×variable
+     * externa (incluyendo lluvia acumulada y API), correlación parcial r(X,Y|Z),
+     * significación ajustada por autocorrelación (N_eff de Bartlett) y FDR (BH),
+     * desestacionalización mensual o armónica (sin/cos), primeras diferencias,
+     * Theil-Sen, histéresis llenado/vaciado, CCF bidireccional (-90..+90 d)
+     * y descomposición HST simplificada.
      * ============================================================================
      */
     const CORR_LAGS_DAYS = [0, 1, 3, 7, 14, 21, 30, 45, 60, 90];
+    const CORR_CCF_LAGS_DAYS = [-90, -60, -45, -30, -21, -14, -7, -3, -1, 0, 1, 3, 7, 14, 21, 30, 45, 60, 90];
+    const CORR_PRECIP_WINDOWS = [7, 15, 30, 60, 90];
+    const CORR_API_DECAY = 0.90;
     const CORR_MAX_SENSORS = 30;
     const CORR_MAX_EXTERNALS = 30;
 
     function getDefaultCorrelationsConfig() {
       return {
         method: 'pearson', dateStart: '', dateEnd: '',
-        detrend: false, deseasonalize: false, excludeOutliers: false,
+        detrend: false, deseasonalize: false, deseasonMode: 'none',
+        diffSeries: false, excludeOutliers: false,
+        adjustAutocorr: true, includePrecipDerived: true,
+        clusterOrder: false, controlBy: '__NONE__',
+        scatterColorMode: 'uniform', showTheilSen: false,
         minPairs: 10, toleranceDays: 1,
         windowDays: 365, windowPairs: 0,
         pairX: '', pairY: '', pairLagDays: 0,
@@ -3620,21 +3761,34 @@ if(euMatch) {
         return (n !== null && n >= min && n <= max) ? n : def;
       };
       const str = (v) => (typeof v === 'string' || typeof v === 'number') ? String(v).slice(0, 200) : '';
+      const boolDef = (v, def) => (v === true || v === 'true') ? true : ((v === false || v === 'false') ? false : def);
       let dateStart = dateStr(c.dateStart), dateEnd = dateStr(c.dateEnd);
       if (dateStart && dateEnd && dateStart > dateEnd) [dateStart, dateEnd] = [dateEnd, dateStart];
+      const legacyDeseason = c.deseasonalize === true || c.deseasonalize === 'true';
+      const deseasonMode = ['none', 'monthly', 'harmonic'].includes(c.deseasonMode)
+        ? c.deseasonMode
+        : (legacyDeseason ? 'monthly' : 'none');
       return {
         method: c.method === 'spearman' ? 'spearman' : 'pearson',
         dateStart, dateEnd,
         detrend: c.detrend === true || c.detrend === 'true',
-        deseasonalize: c.deseasonalize === true || c.deseasonalize === 'true',
+        deseasonalize: deseasonMode !== 'none',
+        deseasonMode,
+        diffSeries: c.diffSeries === true || c.diffSeries === 'true',
         excludeOutliers: c.excludeOutliers === true || c.excludeOutliers === 'true',
+        adjustAutocorr: boolDef(c.adjustAutocorr, d.adjustAutocorr),
+        includePrecipDerived: boolDef(c.includePrecipDerived, d.includePrecipDerived),
+        clusterOrder: c.clusterOrder === true || c.clusterOrder === 'true',
+        controlBy: str(c.controlBy) || '__NONE__',
+        scatterColorMode: ['uniform', 'year', 'phase'].includes(c.scatterColorMode) ? c.scatterColorMode : 'uniform',
+        showTheilSen: c.showTheilSen === true || c.showTheilSen === 'true',
         minPairs: Math.round(numIn(c.minPairs, 3, 10000, d.minPairs, true)),
         toleranceDays: numIn(c.toleranceDays, 0, 365,
           numIn(fallbackTolerance, 0, 365, d.toleranceDays)),
         windowDays: Math.round(numIn(c.windowDays, 1, 36500, d.windowDays, true)),
         windowPairs: Math.round(numIn(c.windowPairs, 0, 100000, d.windowPairs, true)),
         pairX: str(c.pairX), pairY: str(c.pairY),
-        pairLagDays: Math.round(numIn(c.pairLagDays, 0, 90, 0, true)),
+        pairLagDays: Math.round(numIn(c.pairLagDays, -90, 90, 0, true)),
         labelMode: ['code', 'description', 'both'].includes(c.labelMode) ? c.labelMode : d.labelMode
       };
     }
@@ -3643,21 +3797,54 @@ if(euMatch) {
       return String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     }
 
+    /** ¿La unidad corresponde a caudal (l/min, m³/s, l/s...) y NO a lluvia? */
+    function isFlowUnit(unitNorm) {
+      return /\b(?:l\s*\/\s*(?:min|s|h|m3|m³)|m[3³]\s*\/\s*(?:s|min|h|d(?:ia)?))\b/i.test(unitNorm);
+    }
+
+    /**
+     * Detecta pluviómetros / precipitación sin confundir aforadores (l/min)
+     * con precipitación (l/m², mm/día, mm/h).
+     */
+    function isPrecipitationSensor(cat) {
+      if (!cat) return false;
+      const codeU = String(cat.code || '').toUpperCase();
+      const desc = normalizeCorrText(cat.description);
+      const unitRaw = String(cat.unitMedida || '') + ' ' + String(cat.unitLectura || '');
+      const unit = normalizeCorrText(unitRaw);
+      if (desc.includes('lluvia') || desc.includes('precipit') || desc.includes('pluvio')) return true;
+      if (codeU.includes('TPM') && codeU.endsWith('P')) return true;
+      if (isFlowUnit(unit)) return false;
+      return /(?:^|[\s(])l\s*\/\s*m(?:2|²)(?![a-z0-9])/i.test(unit) ||
+             /(?:^|[\s(])mm\s*\/\s*(?:d(?:ia)?|h(?:ora)?)(?![a-z0-9])/i.test(unit);
+    }
+
+    /** Detecta sensores de temperatura aceptando tanto «°C» como «ºC» (U+00BA). */
+    function isTemperatureSensor(cat) {
+      if (!cat) return false;
+      const codeU = String(cat.code || '').toUpperCase();
+      const desc = normalizeCorrText(cat.description);
+      const unit = normalizeCorrText((cat.unitMedida || '') + ' ' + (cat.unitLectura || '')).replace(/º/g, '°');
+      return desc.includes('temperatura') || desc.includes('termometro') ||
+             /(?:°|\bdeg\s*)c(?![a-z0-9])/i.test(unit) ||
+             (codeU.includes('TPM') && codeU.endsWith('T'));
+    }
+
     /**
      * Detecta variables externas entre las series del catálogo por código,
      * descripción, sistema y unidad. Patrones documentados:
      * - Nivel de embalse: descripción con «embalse» o código MNE (se excluye
      *   «nivelación» topográfica; la unidad m.s.n.m. sola no basta: también la
      *   usan las cotas piezométricas).
-     * - Lluvia: «lluvia/precipitación/pluviómetro», unidad l/m² o código TPM…P.
-     * - Temperatura: «temperatura/termómetro», unidad °C o código TPM…T.
+     * - Lluvia: «lluvia/precipitación/pluviómetro», unidad l/m² o mm/d (excluye
+     *   caudales l/min) o código TPM…P.
+     * - Temperatura: «temperatura/termómetro», unidad °C/ºC o código TPM…T.
      */
     function detectExternalVariables(catalog) {
       const out = [];
       for (const c of (catalog || [])) {
         const code = String(c.code || '');
         const desc = normalizeCorrText(c.description);
-        const unit = normalizeCorrText((c.unitMedida || '') + ' ' + (c.unitLectura || ''));
         const codeU = code.toUpperCase();
         let type = null, label = '';
         // Ojo: la unidad m.s.n.m. por si sola NO identifica el nivel de embalse:
@@ -3665,11 +3852,9 @@ if(euMatch) {
         if (!desc.includes('nivelacion') &&
             (desc.includes('embalse') || codeU.includes('MNE'))) {
           type = 'nivel'; label = 'Nivel de embalse';
-        } else if (desc.includes('lluvia') || desc.includes('precipit') || desc.includes('pluvio') ||
-                   unit.includes('l/m') || (codeU.includes('TPM') && codeU.endsWith('P'))) {
+        } else if (isPrecipitationSensor(c)) {
           type = 'lluvia'; label = 'Lluvia';
-        } else if (desc.includes('temperatura') || desc.includes('termometro') ||
-                   unit.includes('°c') || (codeU.includes('TPM') && codeU.endsWith('T'))) {
+        } else if (isTemperatureSensor(c)) {
           type = 'temperatura'; label = 'Temperatura';
         }
         if (type) out.push({ code, type, label, description: c.description || code });
@@ -3678,16 +3863,91 @@ if(euMatch) {
     }
 
     /**
-     * Transforma una serie antes de correlacionar, en este orden:
-     * 1) quitar tendencia lineal (residuos + media), 2) quitar estacionalidad
-     * restando la media de cada mes del año (solo meses con >=2 datos y si hay
-     * >=24 puntos y >=6 meses representados), 3) excluir atípicos por IQR
-     * (vallas 1,5·IQR, solo con >=8 puntos). No muta la entrada.
+     * Resuelve un sistema lineal A·x = b por eliminación gaussiana con pivoteo
+     * parcial. Devuelve null si la matriz es singular o no finita.
      */
-    function transformCorrelationSeries(points, opts) {
+    function solveLinearSystem(A, b) {
+      const m = b.length;
+      const M = A.map((row, i) => [...row, b[i]]);
+      for (let col = 0; col < m; col++) {
+        let pivot = col;
+        let maxAbs = Math.abs(M[col][col]);
+        for (let r = col + 1; r < m; r++) {
+          const v = Math.abs(M[r][col]);
+          if (v > maxAbs) { maxAbs = v; pivot = r; }
+        }
+        if (maxAbs < 1e-12 || !isFinite(maxAbs)) return null;
+        if (pivot !== col) { const tmp = M[col]; M[col] = M[pivot]; M[pivot] = tmp; }
+        const diag = M[col][col];
+        for (let c = col; c <= m; c++) M[col][c] /= diag;
+        for (let r = 0; r < m; r++) {
+          if (r === col) continue;
+          const factor = M[r][col];
+          for (let c = col; c <= m; c++) M[r][c] -= factor * M[col][c];
+        }
+      }
+      const x = M.map(row => row[m]);
+      return x.every(isFinite) ? x : null;
+    }
+
+    /** Ajuste OLS múltiple con regularización ridge mínima para estabilidad numérica. */
+    function fitOLS(X, y, ridge = 1e-8) {
+      const n = X.length;
+      if (!n || !X[0]) return null;
+      const p = X[0].length;
+      const XtX = Array.from({ length: p }, () => new Array(p).fill(0));
+      const Xty = new Array(p).fill(0);
+      for (let i = 0; i < n; i++) {
+        const row = X[i];
+        const yi = y[i];
+        for (let a = 0; a < p; a++) {
+          Xty[a] += row[a] * yi;
+          for (let b = a; b < p; b++) XtX[a][b] += row[a] * row[b];
+        }
+      }
+      for (let a = 0; a < p; a++) {
+        for (let b = 0; b < a; b++) XtX[a][b] = XtX[b][a];
+        if (a > 0) XtX[a][a] += ridge;
+      }
+      const beta = solveLinearSystem(XtX, Xty);
+      if (!beta) return null;
+      const yHat = X.map(row => row.reduce((acc, v, j) => acc + v * beta[j], 0));
+      const meanY = y.reduce((a, b) => a + b, 0) / n;
+      let sse = 0, sst = 0;
+      for (let i = 0; i < n; i++) {
+        const err = y[i] - yHat[i];
+        sse += err * err;
+        const dy = y[i] - meanY;
+        sst += dy * dy;
+      }
+      const r2 = sst > 0 ? Math.max(0, 1 - sse / sst) : 0;
+      const rmse = Math.sqrt(sse / n);
+      return { beta, yHat, r2, sse, sst, rmse };
+    }
+
+    /**
+     * Transforma una serie antes de correlacionar, en este orden:
+     * 1) quitar tendencia lineal (residuos + media),
+     * 2) quitar estacionalidad (media mensual o ajuste armónico sin/cos 1–2 frecuencias),
+     * 3) primeras diferencias consecutivas (Δy), si diffSeries está activo,
+     * 4) excluir atípicos por IQR (vallas 1,5·IQR, solo con >=8 puntos).
+     * No muta la entrada. Si se pasa `metaOut`, informa de cada paso.
+     */
+    function transformCorrelationSeries(points, opts, metaOut = null) {
       let pts = (points || []).filter(p => p && isFinite(p.ts) && isFinite(p.val))
         .map(p => ({ ts: p.ts, val: p.val })).sort((a, b) => a.ts - b.ts);
       const o = opts || {};
+      const deseasonMode = ['none', 'monthly', 'harmonic'].includes(o.deseasonMode)
+        ? o.deseasonMode
+        : (o.deseasonalize ? 'monthly' : 'none');
+      if (metaOut) {
+        metaOut.detrendApplied = false;
+        metaOut.deseasonApplied = false;
+        metaOut.deseasonSkipped = false;
+        metaOut.deseasonReason = '';
+        metaOut.diffApplied = false;
+        metaOut.outliersRemoved = 0;
+      }
       if (o.detrend && pts.length >= 3) {
         const t0 = pts[0].ts;
         const xs = pts.map(p => (p.ts - t0) / 86400000);
@@ -3695,29 +3955,71 @@ if(euMatch) {
         if (reg.slope !== null) {
           const meanX = xs.reduce((a, b) => a + b, 0) / xs.length;
           pts = pts.map((p, i) => ({ ts: p.ts, val: p.val - reg.slope * (xs[i] - meanX) }));
+          if (metaOut) metaOut.detrendApplied = true;
         }
       }
-      if (o.deseasonalize && pts.length >= 24) {
-        const byMonth = new Map();
-        let total = 0;
-        for (const p of pts) {
-          const m = new Date(p.ts).getMonth();
-          if (!byMonth.has(m)) byMonth.set(m, []);
-          byMonth.get(m).push(p.val); total += p.val;
+      if (deseasonMode === 'monthly') {
+        if (pts.length < 24) {
+          if (metaOut) { metaOut.deseasonSkipped = true; metaOut.deseasonReason = 'menos de 24 datos'; }
+        } else {
+          const byMonth = new Map();
+          let total = 0;
+          for (const p of pts) {
+            const m = new Date(p.ts).getMonth();
+            if (!byMonth.has(m)) byMonth.set(m, []);
+            byMonth.get(m).push(p.val); total += p.val;
+          }
+          const usable = [...byMonth.entries()].filter(([, v]) => v.length >= 2);
+          // Solo si TODOS los meses representados son ajustables: ajustar unos si
+          // y otros no introduce un sesgo artificial entre meses.
+          if (usable.length >= 6 && usable.length === byMonth.size) {
+            const grand = total / pts.length;
+            const monthMean = new Map(usable.map(([m, v]) => [m, v.reduce((a, b) => a + b, 0) / v.length]));
+            pts = pts.map(p => {
+              const mm = monthMean.get(new Date(p.ts).getMonth());
+              return mm === undefined ? p : { ts: p.ts, val: p.val - (mm - grand) };
+            });
+            if (metaOut) metaOut.deseasonApplied = true;
+          } else if (metaOut) {
+            metaOut.deseasonSkipped = true;
+            metaOut.deseasonReason = usable.length < 6 ? 'menos de 6 meses con ≥2 datos' : 'algún mes tiene solo 1 dato';
+          }
         }
-        const usable = [...byMonth.entries()].filter(([, v]) => v.length >= 2);
-        // Solo si TODOS los meses representados son ajustables: ajustar unos si
-        // y otros no introduce un sesgo artificial entre meses.
-        if (usable.length >= 6 && usable.length === byMonth.size) {
-          const grand = total / pts.length;
-          const monthMean = new Map(usable.map(([m, v]) => [m, v.reduce((a, b) => a + b, 0) / v.length]));
-          pts = pts.map(p => {
-            const mm = monthMean.get(new Date(p.ts).getMonth());
-            return mm === undefined ? p : { ts: p.ts, val: p.val - (mm - grand) };
+      } else if (deseasonMode === 'harmonic') {
+        if (pts.length < 10) {
+          if (metaOut) { metaOut.deseasonSkipped = true; metaOut.deseasonReason = 'menos de 10 datos para ajuste armónico'; }
+        } else {
+          const t0 = pts[0].ts;
+          const omega = (2 * Math.PI) / (365.25 * 86400000);
+          const use2 = pts.length >= 20;
+          const X = pts.map(p => {
+            const ph = omega * (p.ts - t0);
+            return use2
+              ? [1, Math.sin(ph), Math.cos(ph), Math.sin(2 * ph), Math.cos(2 * ph)]
+              : [1, Math.sin(ph), Math.cos(ph)];
           });
+          const y = pts.map(p => p.val);
+          const fit = fitOLS(X, y, 1e-6);
+          if (fit) {
+            const meanY = y.reduce((a, b) => a + b, 0) / y.length;
+            pts = pts.map((p, i) => ({ ts: p.ts, val: (p.val - fit.yHat[i]) + meanY }));
+            if (metaOut) metaOut.deseasonApplied = true;
+          } else if (metaOut) {
+            metaOut.deseasonSkipped = true;
+            metaOut.deseasonReason = 'sistema armónico singular';
+          }
         }
+      }
+      if (o.diffSeries && pts.length >= 2) {
+        const diffPts = [];
+        for (let i = 1; i < pts.length; i++) {
+          diffPts.push({ ts: pts[i].ts, val: pts[i].val - pts[i - 1].val });
+        }
+        pts = diffPts;
+        if (metaOut) metaOut.diffApplied = true;
       }
       if (o.excludeOutliers && pts.length >= 8) {
+        const beforeLen = pts.length;
         const vals = pts.map(p => p.val).sort((a, b) => a - b);
         const q1 = getQuantile(vals, 0.25), q3 = getQuantile(vals, 0.75);
         const iqr = q3 - q1;
@@ -3729,8 +4031,176 @@ if(euMatch) {
           const median = getQuantile(vals, 0.5);
           pts = pts.filter(p => p.val === median);
         }
+        if (metaOut) metaOut.outliersRemoved = beforeLen - pts.length;
       }
       return pts;
+    }
+
+    /** Construye las series virtuales de precipitación acumulada (7–90 d) y API. */
+    function buildVirtualPrecipDefinitions(externals) {
+      const virtuals = [];
+      for (const e of (externals || [])) {
+        if (e.type !== 'lluvia' || e.isVirtual) continue;
+        for (const w of CORR_PRECIP_WINDOWS) {
+          virtuals.push({
+            code: `${e.code}__ACC${w}`,
+            baseCode: e.code,
+            type: 'lluvia',
+            kind: 'acc',
+            windowDays: w,
+            isVirtual: true,
+            label: `Lluvia acum. ${w} d`,
+            description: `${e.description} (acum. ${w} d)`
+          });
+        }
+        virtuals.push({
+          code: `${e.code}__API`,
+          baseCode: e.code,
+          type: 'lluvia',
+          kind: 'api',
+          decay: CORR_API_DECAY,
+          isVirtual: true,
+          label: `API (k=0,90)`,
+          description: `${e.description} (API k=0,90)`
+        });
+      }
+      return virtuals;
+    }
+
+    function computeVirtualPrecipSeries(rawPoints, def) {
+      const pts = (rawPoints || []).filter(p => p && isFinite(p.ts) && isFinite(p.val))
+        .sort((a, b) => a.ts - b.ts);
+      if (!pts.length) return [];
+      const out = [];
+      if (def.kind === 'acc') {
+        const winMs = def.windowDays * 86400000;
+        const t0 = pts[0].ts;
+        let left = 0, sum = 0;
+        for (let i = 0; i < pts.length; i++) {
+          sum += pts[i].val;
+          while (left < i && pts[i].ts - pts[left].ts > winMs) {
+            sum -= pts[left].val;
+            left++;
+          }
+          // Esperar a cubrir la ventana inicial para no infraestimar los primeros días
+          if (pts[i].ts - t0 >= Math.max(0, def.windowDays - 1) * 86400000) {
+            out.push({ ts: pts[i].ts, val: Math.max(0, sum) });
+          }
+        }
+      } else if (def.kind === 'api') {
+        let api = Math.max(0, pts[0].val);
+        out.push({ ts: pts[0].ts, val: api });
+        for (let i = 1; i < pts.length; i++) {
+          const dtDays = Math.max(0, (pts[i].ts - pts[i - 1].ts) / 86400000);
+          api = api * Math.pow(def.decay, dtDays) + Math.max(0, pts[i].val);
+          out.push({ ts: pts[i].ts, val: api });
+        }
+      }
+      return out;
+    }
+
+    /** Autocorrelación de retardo 1 sobre una secuencia ordenada. */
+    function lag1Autocorr(arr) {
+      const n = arr.length;
+      if (n < 4) return 0;
+      let mx = 0, my = 0;
+      const m = n - 1;
+      for (let i = 0; i < m; i++) { mx += arr[i]; my += arr[i + 1]; }
+      mx /= m; my /= m;
+      let sxx = 0, syy = 0, sxy = 0;
+      for (let i = 0; i < m; i++) {
+        const dx = arr[i] - mx, dy = arr[i + 1] - my;
+        sxx += dx * dx; syy += dy * dy; sxy += dx * dy;
+      }
+      if (sxx <= 0 || syy <= 0) return 0;
+      return Math.max(-0.98, Math.min(0.98, sxy / Math.sqrt(sxx * syy)));
+    }
+
+    /** Tamaño muestral efectivo de Bartlett/Quenouille para pares ordenados. */
+    function computeEffectiveSampleSize(xs, ys) {
+      const n = xs.length;
+      if (n < 4) return n;
+      const r1x = lag1Autocorr(xs);
+      const r1y = lag1Autocorr(ys);
+      const prod = Math.max(-0.95, Math.min(0.95, r1x * r1y));
+      const nEff = n * (1 - prod) / (1 + prod);
+      return Math.max(3, Math.min(n, Math.round(nEff)));
+    }
+
+    /** Intervalo de confianza al 95 % para r (transformación z de Fisher). */
+    function fisherConfidenceInterval(r, n) {
+      if (r === null || !isFinite(r) || Math.abs(r) >= 1 || !isFinite(n) || n < 4) return null;
+      const z = 0.5 * Math.log((1 + r) / (1 - r));
+      const se = 1 / Math.sqrt(n - 3);
+      const zLo = z - 1.96 * se, zHi = z + 1.96 * se;
+      return [Math.tanh(zLo), Math.tanh(zHi)];
+    }
+
+    /** Corrección por comparaciones múltiples (Benjamini-Hochberg FDR). */
+    function applyBenjaminiHochberg(results, extraMultiplier = 1) {
+      const valid = results.filter(res => res && isFinite(res.pActive));
+      if (!valid.length) return;
+      const mTotal = Math.max(valid.length, Math.round(valid.length * Math.max(1, extraMultiplier)));
+      const sorted = [...valid].sort((a, b) => a.pActive - b.pActive);
+      let runningMin = 1;
+      for (let i = sorted.length - 1; i >= 0; i--) {
+        const rank = i + 1;
+        const q = Math.min(1, (sorted[i].pActive * mTotal) / rank);
+        runningMin = Math.min(runningMin, q);
+        sorted[i].q = runningMin;
+      }
+    }
+
+    /** Pendiente e intercepto robustos de Theil-Sen (submuestreo determinista si n>400). */
+    function computeTheilSenRegression(pairs) {
+      const pts = (pairs || []).filter(p => p && isFinite(p.x) && isFinite(p.y));
+      if (pts.length < 2) return null;
+      const maxPts = 320;
+      const sample = pts.length > maxPts
+        ? pts.filter((_, i) => i % Math.ceil(pts.length / maxPts) === 0).slice(0, maxPts)
+        : pts;
+      const slopes = [];
+      for (let i = 0; i < sample.length; i++) {
+        for (let j = i + 1; j < sample.length; j++) {
+          const dx = sample[j].x - sample[i].x;
+          if (Math.abs(dx) > 1e-12) slopes.push((sample[j].y - sample[i].y) / dx);
+        }
+      }
+      if (!slopes.length) return null;
+      slopes.sort((a, b) => a - b);
+      const slope = getQuantile(slopes, 0.5);
+      const intercepts = sample.map(p => p.y - slope * p.x).sort((a, b) => a - b);
+      const intercept = getQuantile(intercepts, 0.5);
+      let minX = Infinity, maxX = -Infinity;
+      for (const p of pts) { if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x; }
+      return { slope, intercept, minX, maxX };
+    }
+
+    /** Ordenación jerárquica aglomerativa por distancia d = 1 − |r| (average linkage). */
+    function clusterSensorOrder(codes, resultsMap) {
+      if (!Array.isArray(codes) || codes.length <= 2) return [...(codes || [])];
+      const clusters = codes.map((c, i) => ({ members: [i] }));
+      const dist = (i, j) => {
+        const res = resultsMap.get(`${i}|${j}`);
+        if (!res || res.r === null || !isFinite(res.r)) return 1.0;
+        return Math.max(0, 1 - Math.abs(res.r));
+      };
+      while (clusters.length > 1) {
+        let bestA = 0, bestB = 1, bestD = Infinity;
+        for (let a = 0; a < clusters.length; a++) {
+          for (let b = a + 1; b < clusters.length; b++) {
+            let sum = 0, cnt = 0;
+            for (const ia of clusters[a].members) {
+              for (const ib of clusters[b].members) { sum += dist(ia, ib); cnt++; }
+            }
+            const d = cnt ? sum / cnt : 1;
+            if (d < bestD) { bestD = d; bestA = a; bestB = b; }
+          }
+        }
+        clusters[bestA].members = clusters[bestA].members.concat(clusters[bestB].members);
+        clusters.splice(bestB, 1);
+      }
+      return clusters[0].members.map(i => codes[i]);
     }
 
     /** Rangos con empates promediados (para Spearman). */
@@ -3803,23 +4273,128 @@ if(euMatch) {
     }
 
     /**
-     * Coeficiente Pearson/Spearman desde pares emparejados. Por debajo del
-     * mínimo de datos comunes (y de 3) no se da coeficiente: datos insuficientes.
+     * Coeficiente Pearson/Spearman desde pares emparejados. Calcula también el
+     * tamaño muestral efectivo de Bartlett (N_eff) y p_adj por autocorrelación.
      */
-    function computeCorrelationFromPairs(pairs, method, minPairs) {
+    function computeCorrelationFromPairs(pairs, method, minPairs, dfSubtract = 0) {
       const pts = (pairs || []).filter(p => p && isFinite(p.x) && isFinite(p.y));
       const n = pts.length;
       const min = Math.max(3, Math.round(Number(minPairs) || 3));
-      if (n < min) return { r: null, r2: null, n, p: null, sufficient: false };
+      if (n < min) return { r: null, r2: null, n, nEff: n, p: null, pAdj: null, pActive: null, q: null, sufficient: false };
       let work = pts;
       if (method === 'spearman') {
         const rx = rankValues(pts.map(p => p.x));
         const ry = rankValues(pts.map(p => p.y));
-        work = pts.map((p, i) => ({ x: rx[i], y: ry[i] }));
+        work = pts.map((p, i) => ({ x: rx[i], y: ry[i], yTs: p.yTs }));
       }
       const reg = computeLinearRegression(work);
-      if (reg.r === null) return { r: null, r2: null, n, p: null, sufficient: true };
-      return { r: reg.r, r2: reg.r2, n, p: correlationPValue(reg.r, n), sufficient: true };
+      if (reg.r === null) return { r: null, r2: null, n, nEff: n, p: null, pAdj: null, pActive: null, q: null, sufficient: true };
+      const sortedW = (work.length && isFinite(work[0].yTs))
+        ? [...work].sort((a, b) => a.yTs - b.yTs)
+        : work;
+      const nEff = computeEffectiveSampleSize(sortedW.map(w => w.x), sortedW.map(w => w.y));
+      const p = correlationPValue(reg.r, Math.max(3, n - dfSubtract));
+      const pAdj = correlationPValue(reg.r, Math.max(3, nEff - dfSubtract));
+      return { r: reg.r, r2: reg.r2, n, nEff, p, pAdj, pActive: p, q: null, sufficient: true };
+    }
+
+    /**
+     * Empareja triples (X, Y, Z) ordenados para correlación parcial r(X,Y|Z).
+     * Reutiliza el emparejador O(n) sin reutilizar lecturas.
+     */
+    function pairTripleSeries(xPoints, yPoints, zPoints, toleranceDays, lagDays, includeDateStr = false, excludeSelf = false) {
+      const xy = pairCorrelationSeries(xPoints, yPoints, toleranceDays, lagDays, includeDateStr, excludeSelf);
+      if (!xy.length || !zPoints || !zPoints.length) return [];
+      const yAsRef = xy.map(pt => ({ ts: pt.yTs, val: pt.y, _xy: pt }));
+      const yz = pairCorrelationSeries(zPoints, yAsRef, toleranceDays, 0, false, false);
+      // Mapear por yTs como cola (soporta marcas de tiempo duplicadas en Y)
+      const byTs = new Map();
+      for (const pt of xy) {
+        if (!byTs.has(pt.yTs)) byTs.set(pt.yTs, []);
+        byTs.get(pt.yTs).push(pt);
+      }
+      const out = [];
+      for (const p of yz) {
+        const list = byTs.get(p.yTs);
+        if (!list || !list.length) continue;
+        const orig = list.shift();
+        out.push({ x: orig.x, y: orig.y, z: p.x, xTs: orig.xTs, yTs: orig.yTs, zTs: p.xTs, dateStr: orig.dateStr });
+      }
+      return out;
+    }
+
+    /** Correlación parcial de primer orden r(X,Y | Z) con residuos de X|Z y Y|Z. */
+    function computePartialCorrelationFromTriples(triples, method, minPairs) {
+      const pts = (triples || []).filter(p => p && isFinite(p.x) && isFinite(p.y) && isFinite(p.z));
+      const n = pts.length;
+      const min = Math.max(4, Math.round(Number(minPairs) || 4));
+      if (n < min) return { r: null, r2: null, n, nEff: n, p: null, pAdj: null, pActive: null, q: null, sufficient: false, residuals: [] };
+      let xs = pts.map(p => p.x), ys = pts.map(p => p.y), zs = pts.map(p => p.z);
+      if (method === 'spearman') {
+        xs = rankValues(xs); ys = rankValues(ys); zs = rankValues(zs);
+      }
+      const rxz = computeLinearRegression(zs.map((z, i) => ({ x: z, y: xs[i] })));
+      const ryz = computeLinearRegression(zs.map((z, i) => ({ x: z, y: ys[i] })));
+      if (rxz.slope === null || ryz.slope === null) {
+        return { r: null, r2: null, n, nEff: n, p: null, pAdj: null, pActive: null, q: null, sufficient: true, residuals: [] };
+      }
+      const residuals = pts.map((p, i) => ({
+        x: xs[i] - (rxz.slope * zs[i] + rxz.intercept),
+        y: ys[i] - (ryz.slope * zs[i] + ryz.intercept),
+        xTs: p.xTs, yTs: p.yTs, dateStr: p.dateStr
+      }));
+      const res = computeCorrelationFromPairs(residuals, 'pearson', min, 1);
+      return { ...res, residuals };
+    }
+
+    /**
+     * Modelo HST simplificado (Hidrostático · Estacional · Temporal) para una serie Y
+     * respecto al nivel de embalse H. Ajusta por OLS y estima el peso aproximado de
+     * cada bloque mediante ΔR² al omitirlo (normalizado a R² total).
+     */
+    function fitHSTModel(levelPts, yPts, toleranceDays) {
+      const pairs = pairCorrelationSeries(levelPts, yPts, toleranceDays, 0, true, false);
+      const n = pairs.length;
+      if (n < 15) return { ok: false, n, reason: `Se necesitan al menos 15 pares con nivel de embalse (n=${n}).` };
+      pairs.sort((a, b) => a.yTs - b.yTs);
+      let hMin = Infinity, hMax = -Infinity;
+      for (const p of pairs) { if (p.x < hMin) hMin = p.x; if (p.x > hMax) hMax = p.x; }
+      const hSpan = Math.max(1e-9, hMax - hMin);
+      const t0 = pairs[0].yTs;
+      const yearMs = 365.25 * 86400000;
+      const omega = 2 * Math.PI;
+      const fullDegree = n >= 30;
+      const buildDesign = (incH, incS, incT) => pairs.map(p => {
+        const h = (p.x - hMin) / hSpan;
+        const t = (p.yTs - t0) / yearMs;
+        const row = [1];
+        if (incH) { row.push(h, h * h); if (fullDegree) row.push(h * h * h); }
+        if (incS) {
+          row.push(Math.sin(omega * t), Math.cos(omega * t));
+          if (fullDegree) row.push(Math.sin(2 * omega * t), Math.cos(2 * omega * t));
+        }
+        if (incT) row.push(t);
+        return row;
+      });
+      const y = pairs.map(p => p.y);
+      const full = fitOLS(buildDesign(true, true, true), y, 1e-7);
+      if (!full) return { ok: false, n, reason: 'No se pudo ajustar la matriz HST (colinealidad severa).' };
+      const noH = fitOLS(buildDesign(false, true, true), y, 1e-7);
+      const noS = fitOLS(buildDesign(true, false, true), y, 1e-7);
+      const noT = fitOLS(buildDesign(true, true, false), y, 1e-7);
+      const dH = noH ? Math.max(0, full.r2 - noH.r2) : 0;
+      const dS = noS ? Math.max(0, full.r2 - noS.r2) : 0;
+      const dT = noT ? Math.max(0, full.r2 - noT.r2) : 0;
+      const sumD = dH + dS + dT;
+      const pctH = sumD > 0 ? (dH / sumD) * 100 : 0;
+      const pctS = sumD > 0 ? (dS / sumD) * 100 : 0;
+      const pctT = sumD > 0 ? (dT / sumD) * 100 : 0;
+      return {
+        ok: true, n, fullDegree,
+        r2: full.r2, rmse: full.rmse,
+        pctH, pctS, pctT,
+        points: pairs.map((p, i) => ({ ts: p.yTs, dateStr: p.dateStr, obs: y[i], pred: full.yHat[i], res: y[i] - full.yHat[i] }))
+      };
     }
 
     /**
@@ -3828,7 +4403,7 @@ if(euMatch) {
      * es siempre el vecino izquierdo o derecho entre los aun no usados.
      * En empate de distancia se elige el mas antiguo (como antes).
      */
-    function pairSortedSeriesByTolerance(xs, ys, toleranceDays, includeDateStr = true) {
+    function pairSortedSeriesByTolerance(xs, ys, toleranceDays, includeDateStr = true, excludeSelfShiftMs = null) {
       const tolMs = Math.max(0, Number(toleranceDays) || 0) * 86400000;
       const pairs = [];
       if (!xs.length || !ys.length) return pairs;
@@ -3840,12 +4415,16 @@ if(euMatch) {
         if (prev[i] !== -1) next[prev[i]] = next[i];
         if (next[i] !== -1) prev[next[i]] = prev[i];
       };
+      const isSelf = (i, yTs) => excludeSelfShiftMs !== null && (xs[i].ts - excludeSelfShiftMs) === yTs;
       for (const y of ys) {
         while (cursor !== -1 && xs[cursor].ts < y.ts) cursor = next[cursor];
-        const right = (cursor !== -1 && xs[cursor].ts <= y.ts + tolMs) ? cursor : -1;
+        let right = cursor;
+        while (right !== -1 && xs[right].ts <= y.ts + tolMs && isSelf(right, y.ts)) right = next[right];
+        if (right !== -1 && xs[right].ts > y.ts + tolMs) right = -1;
         // Vecino izquierdo vivo: prev del cursor, o el ultimo vivo si el
         // cursor ya recorrio toda la lista.
         let left = cursor !== -1 ? prev[cursor] : tailAlive;
+        while (left !== -1 && xs[left].ts >= y.ts - tolMs && isSelf(left, y.ts)) left = prev[left];
         if (left !== -1 && xs[left].ts < y.ts - tolMs) left = -1; // todo lo anterior tambien caduco
         let chosen = -1;
         if (left !== -1 && right !== -1) {
@@ -3863,7 +4442,7 @@ if(euMatch) {
       return pairs;
     }
 
-    function pairCorrelationSeries(xPoints, yPoints, toleranceDays, lagDays, includeDateStr = false) {
+    function pairCorrelationSeries(xPoints, yPoints, toleranceDays, lagDays, includeDateStr = false, excludeSelf = false) {
       const lagMs = (Number(lagDays) || 0) * 86400000;
       // Sin copiar ni ordenar si ya vienen ordenados y limpios (el caso
       // normal: getSeries): copiar+ordenar por par/retardo congelaba la
@@ -3882,7 +4461,7 @@ if(euMatch) {
         if (!sorted) out.sort((a, b) => a.ts - b.ts);
         return out;
       };
-      return pairSortedSeriesByTolerance(clean(xPoints, lagMs), clean(yPoints, 0), toleranceDays, includeDateStr);
+      return pairSortedSeriesByTolerance(clean(xPoints, lagMs), clean(yPoints, 0), toleranceDays, includeDateStr, excludeSelf ? lagMs : null);
     }
 
     /** Mejor retardo 0–90 días por |r| entre los retardos probados. */
@@ -3961,10 +4540,22 @@ if(euMatch) {
           let r = null;
           if (m >= minPairs) {
             const sx = px[i + 1] - px[s], sy = py[i + 1] - py[s];
-            const sxx = (pxx[i + 1] - pxx[s]) - sx * sx / m;
-            const syy = (pyy[i + 1] - pyy[s]) - sy * sy / m;
+            const sumXX = pxx[i + 1] - pxx[s];
+            const sumYY = pyy[i + 1] - pyy[s];
+            const sxx = sumXX - sx * sx / m;
+            const syy = sumYY - sy * sy / m;
             const sxy = (pxy[i + 1] - pxy[s]) - sx * sy / m;
-            if (sxx > 0 && syy > 0) r = Math.max(-1, Math.min(1, sxy / Math.sqrt(sxx * syy)));
+            // Si un pico antiguo en la serie contamina la magnitud de la suma prefija
+            // (cancelación numérica), recalcular exactamente esa ventana centrada.
+            const illConditioned =
+              sxx <= pxx[i + 1] * 1e-10 || syy <= pyy[i + 1] * 1e-10 ||
+              sxx <= sumXX * 1e-8 || syy <= sumYY * 1e-8;
+            if (illConditioned) {
+              const reg = computeLinearRegression(pts.slice(s, i + 1));
+              r = reg.r;
+            } else if (sxx > 0 && syy > 0) {
+              r = Math.max(-1, Math.min(1, sxy / Math.sqrt(sxx * syy)));
+            }
           }
           out.push({ ts: pts[i].yTs, r, n: m, p: r !== null ? correlationPValue(r, m) : null });
         }
@@ -4039,8 +4630,11 @@ if(euMatch) {
       return pts; // recordsBySensor ya está ordenado por ts
     }
 
-    /** Descripción del catálogo distinta del código; '' si no hay o coincide. */
+    /** Descripción del catálogo o variable virtual distinta del código; '' si no hay. */
     function getSensorDescription(code) {
+      if (appState._corrVirtualMap && appState._corrVirtualMap.has(code)) {
+        return appState._corrVirtualMap.get(code).description;
+      }
       const cat = appState.catalogMap.get(code);
       const desc = cat && cat.description ? String(cat.description).trim() : '';
       return desc && desc !== code ? desc : '';
@@ -4089,12 +4683,19 @@ if(euMatch) {
       setVal('corr-date-end', cfg.dateEnd || '');
       setVal('corr-min-pairs', cfg.minPairs);
       setVal('corr-tolerance-days', appState.scatterToleranceDays);
+      setVal('corr-deseason-mode', cfg.deseasonMode || (cfg.deseasonalize ? 'monthly' : 'none'));
+      setVal('corr-control', cfg.controlBy || '__NONE__');
       setChk('corr-detrend', cfg.detrend);
-      setChk('corr-deseason', cfg.deseasonalize);
+      setChk('corr-diff', cfg.diffSeries);
       setChk('corr-outliers', cfg.excludeOutliers);
+      setChk('corr-adj-autocorr', cfg.adjustAutocorr !== false);
+      setChk('corr-precip-derived', cfg.includePrecipDerived !== false);
+      setChk('corr-cluster', cfg.clusterOrder);
       setVal('corr-pair-lag', cfg.pairLagDays);
       setVal('corr-window-days', cfg.windowDays);
       setVal('corr-window-pairs', cfg.windowPairs);
+      setVal('corr-scatter-color', cfg.scatterColorMode || 'uniform');
+      setChk('corr-show-theilsen', cfg.showTheilSen);
       updateLegendModeButtons('.corr-legend-mode-btn', 'corrLegendMode', cfg.labelMode || 'code', 'text-teal-700');
     }
 
@@ -4102,12 +4703,23 @@ if(euMatch) {
       if (appState.activeTab === 'correlations') renderCorrelationsTab();
     }, 250);
 
-    function corrCellHtml(res, xCode, yCode, lag) {
-      const title = res.r !== null
-        ? `${xCode} → ${yCode}${lag ? ` (retardo ${lag} d)` : ''}: r=${corrFmt(res.r, 3)}, n=${res.n}, p=${corrFmtP(res.p)}`
-        : `${xCode} → ${yCode}: ${res.sufficient ? 'sin variación' : 'datos insuficientes'} (n=${res.n})`;
-      const main = res.r !== null ? `${corrFmt(res.r)}${corrSigMark(res.p)}` : '—';
-      const sub = lag ? `n=${res.n} · ${lag} d` : `n=${res.n}`;
+    function corrCellHtml(res, xCode, yCode, lag, showLag = false, controlCode = '') {
+      const hasLag = showLag && lag !== null && lag !== undefined;
+      const pSig = (res.pActive !== null && res.pActive !== undefined) ? res.pActive : res.p;
+      let title;
+      if (res.r !== null) {
+        const parts = [`${xCode} → ${yCode}${hasLag ? ` (retardo ${lag} d)` : ''}${controlCode ? ` | ${controlCode}` : ''}`];
+        parts.push(`r=${corrFmt(res.r, 3)}`, `n=${res.n}`);
+        if (res.nEff !== undefined && res.nEff !== null) parts.push(`N_eff=${res.nEff}`);
+        if (res.p !== null && res.p !== undefined) parts.push(`p=${corrFmtP(res.p)}`);
+        if (res.pAdj !== null && res.pAdj !== undefined) parts.push(`p_adj=${corrFmtP(res.pAdj)}`);
+        if (res.q !== null && res.q !== undefined) parts.push(`q_FDR=${corrFmtP(res.q)}`);
+        title = parts.join(' · ');
+      } else {
+        title = `${xCode} → ${yCode}: ${res.controlledSelf ? 'coincide con variable de control' : (res.sufficient ? 'sin variación' : 'datos insuficientes')} (n=${res.n})`;
+      }
+      const main = res.r !== null ? `${corrFmt(res.r)}${corrSigMark(pSig)}` : '—';
+      const sub = hasLag ? `n=${res.n} · ${lag} d` : `n=${res.n}`;
       const dark = res.r !== null && Math.abs(res.r) > 0.55;
       return `<td class="p-0.5"><button type="button" data-corr-x="${escapeHtml(xCode)}" data-corr-y="${escapeHtml(yCode)}" data-corr-lag="${lag || 0}"
         title="${escapeHtml(title)}" class="w-full min-w-16 rounded-lg px-1.5 py-1.5 text-center cursor-pointer hover:ring-2 hover:ring-teal-600"
@@ -4121,14 +4733,209 @@ if(euMatch) {
     function clearCorrelationDetail() {
       const title = document.getElementById('corr-detail-title');
       const stats = document.getElementById('corr-detail-stats');
+      const alerts = document.getElementById('corr-detail-alerts');
+      const hstStats = document.getElementById('corr-hst-stats');
       if (title) title.textContent = 'Detalle del par';
       if (stats) stats.textContent = 'Pincha una casilla de los mapas de calor o elige el par.';
-      ['corrScatter', 'corrRolling'].forEach(key => {
+      if (alerts) alerts.innerHTML = '';
+      if (hstStats) hstStats.textContent = 'Requiere variable de nivel de embalse detectada.';
+      ['corrScatter', 'corrRolling', 'corrCcf', 'corrHst'].forEach(key => {
         const ch = appState.charts[key];
         if (!ch) return;
         ch.data = { labels: [], datasets: [] };
         if (typeof ch.update === 'function') { try { ch.update('none'); } catch { /* stub */ } }
       });
+    }
+
+    function computePairCorrelationStats(xSeries, ySeries, zSeries, opts, lagDays, excludeSelf = false) {
+      const o = opts || {};
+      if (zSeries) {
+        const triples = pairTripleSeries(xSeries, ySeries, zSeries, o.toleranceDays, lagDays, false, excludeSelf);
+        const res = computePartialCorrelationFromTriples(triples, o.method, o.minPairs);
+        res.pActive = o.adjustAutocorr ? res.pAdj : res.p;
+        return res;
+      }
+      const pairs = pairCorrelationSeries(xSeries, ySeries, o.toleranceDays, lagDays, false, excludeSelf);
+      const res = computeCorrelationFromPairs(pairs, o.method, o.minPairs);
+      res.pActive = o.adjustAutocorr ? res.pAdj : res.p;
+      return res;
+    }
+
+    function bestLagCorrelationWithOpts(xSeries, ySeries, zSeries, opts) {
+      const o = opts || {};
+      let best = null;
+      for (const lag of CORR_LAGS_DAYS) {
+        const res = computePairCorrelationStats(xSeries, ySeries, zSeries, o, lag, false);
+        const cand = { ...res, lag };
+        if (res.r !== null && (best === null || best.r === null || Math.abs(res.r) > Math.abs(best.r))) best = cand;
+        else if (best === null || (best.r === null && res.n > best.n)) best = cand;
+      }
+      if (best && best.r === null) best = { ...best, lag: null };
+      return best;
+    }
+
+    function getLevelSeriesForCorrelations(externals, getRawFn) {
+      const levelExt = (externals || []).find(e => e.type === 'nivel' && !e.isVirtual);
+      if (levelExt) return { code: levelExt.code, pts: getRawFn(levelExt.code) };
+      return null;
+    }
+
+    /**
+     * Núcleo puro de cálculo de las dos matrices de correlación (sensor×sensor
+     * y externa×sensor con mejor retardo), FDR (Benjamini-Hochberg) y ordenación
+     * por clustering. Se ejecuta igual en el Web Worker inline o en fallback síncrono.
+     */
+    function computeCorrelationMatricesCore(payload) {
+      const { sensorsInit, externals, seriesByCode, controlCode, corrOpts, clusterOrder, lagsDays } = payload;
+      const getS = (code) => seriesByCode[code] || [];
+      const zSeries = controlCode ? getS(controlCode) : null;
+      const minPairs = Math.max(3, Math.round(Number(corrOpts.minPairs) || 3));
+
+      const resultsMap = new Map();
+      const sxsForFdr = [];
+      for (let i = 0; i < sensorsInit.length; i++) {
+        for (let j = i; j < sensorsInit.length; j++) {
+          let res;
+          if (i === j) {
+            const serie = getS(sensorsInit[i]);
+            const n = serie.length;
+            const constante = n > 0 && serie.every(p => p.val === serie[0].val);
+            if (controlCode && sensorsInit[i] === controlCode) {
+              res = { r: null, r2: null, n, nEff: n, p: null, pAdj: null, pActive: null, q: null, sufficient: true, controlledSelf: true };
+            } else {
+              res = (n >= minPairs && !constante)
+                ? { r: 1, r2: 1, n, nEff: n, p: null, pAdj: null, pActive: null, q: null, sufficient: true }
+                : { r: null, r2: null, n, nEff: n, p: null, pAdj: null, pActive: null, q: null, sufficient: n >= minPairs };
+            }
+          } else if (controlCode && (sensorsInit[i] === controlCode || sensorsInit[j] === controlCode)) {
+            res = { r: null, r2: null, n: 0, nEff: 0, p: null, pAdj: null, pActive: null, q: null, sufficient: true, controlledSelf: true };
+          } else {
+            res = computePairCorrelationStats(getS(sensorsInit[j]), getS(sensorsInit[i]), zSeries, corrOpts, 0, false);
+            sxsForFdr.push(res);
+          }
+          resultsMap.set(`${i}|${j}`, res);
+          resultsMap.set(`${j}|${i}`, res);
+        }
+      }
+      applyBenjaminiHochberg(sxsForFdr, 1);
+
+      let orderIdx = sensorsInit.map((_, i) => i);
+      if (clusterOrder && sensorsInit.length > 2) {
+        const clustered = clusterSensorOrder(sensorsInit, resultsMap);
+        orderIdx = clustered.map(c => sensorsInit.indexOf(c));
+      }
+      const sensors = orderIdx.map(i => sensorsInit[i]);
+      const resultsEntries = [];
+      for (let i = 0; i < sensorsInit.length; i++) {
+        for (let j = i; j < sensorsInit.length; j++) {
+          resultsEntries.push([`${i}|${j}`, resultsMap.get(`${i}|${j}`)]);
+        }
+      }
+
+      const externalCodes = new Set(externals.map(e => e.code));
+      const rowSensors = sensors.filter(c => !externalCodes.has(c));
+      const extRows = externals.length ? (rowSensors.length ? rowSensors : sensors) : [];
+      const extGrid = [];
+      const extForFdr = [];
+      for (const rowCode of extRows) {
+        const rowRes = [];
+        for (const e of externals) {
+          let res;
+          if (e.code === rowCode || (controlCode && (e.code === controlCode || rowCode === controlCode))) {
+            res = { r: null, r2: null, n: 0, nEff: 0, p: null, pAdj: null, pActive: null, q: null, sufficient: false, lag: 0, controlledSelf: Boolean(controlCode && (e.code === controlCode || rowCode === controlCode)) };
+          } else {
+            res = bestLagCorrelationWithOpts(getS(e.code), getS(rowCode), zSeries, corrOpts);
+            extForFdr.push(res);
+          }
+          rowRes.push({ code: e.code, res });
+        }
+        extGrid.push({ rowCode, rowRes });
+      }
+      applyBenjaminiHochberg(extForFdr, Math.max(1, (lagsDays || CORR_LAGS_DAYS).length));
+
+      return { orderIdx, resultsEntries, extGrid };
+    }
+
+    /** Genera el código fuente del Web Worker inline reutilizando las funciones puras. */
+    function buildCorrWorkerSource() {
+      const fns = [
+        getQuantile, computeLinearRegression, rankValues,
+        logGammaCorr, incompleteBetaCorr, correlationPValue,
+        lag1Autocorr, computeEffectiveSampleSize, applyBenjaminiHochberg,
+        clusterSensorOrder, formatDateES,
+        pairSortedSeriesByTolerance, pairCorrelationSeries, pairTripleSeries,
+        computeCorrelationFromPairs, computePartialCorrelationFromTriples,
+        computePairCorrelationStats, bestLagCorrelationWithOpts,
+        computeCorrelationMatricesCore
+      ];
+      return [
+        `const CORR_LAGS_DAYS = ${JSON.stringify(CORR_LAGS_DAYS)};`,
+        ...fns.map(fn => fn.toString()),
+        `self.onmessage = function(evt) {`,
+        `  const msg = evt.data || {};`,
+        `  try {`,
+        `    const result = computeCorrelationMatricesCore(msg.payload);`,
+        `    self.postMessage({ jobId: msg.jobId, ok: true, result });`,
+        `  } catch (err) {`,
+        `    self.postMessage({ jobId: msg.jobId, ok: false, error: (err && err.message) || String(err) });`,
+        `  }`,
+        `};`
+      ].join('\n');
+    }
+
+    function canUseCorrWorker() {
+      return !appState._corrWorkerDisabled &&
+        typeof Worker !== 'undefined' &&
+        typeof Blob !== 'undefined' &&
+        typeof URL !== 'undefined' &&
+        typeof URL.createObjectURL === 'function';
+    }
+
+    function terminateCorrWorker() {
+      if (appState._corrWorker) {
+        try { appState._corrWorker.terminate(); } catch { /* ya cerrado */ }
+        appState._corrWorker = null;
+      }
+      if (appState._corrWorkerUrl) {
+        try { URL.revokeObjectURL(appState._corrWorkerUrl); } catch { /* noop */ }
+        appState._corrWorkerUrl = null;
+      }
+    }
+
+    function runCorrMatricesInWorker(payload, jobId, onDone, onFallback) {
+      terminateCorrWorker();
+      let worker;
+      try {
+        const blob = new Blob([buildCorrWorkerSource()], { type: 'application/javascript' });
+        const url = URL.createObjectURL(blob);
+        worker = new Worker(url);
+        appState._corrWorker = worker;
+        appState._corrWorkerUrl = url;
+      } catch (err) {
+        console.warn('Web Worker de correlaciones no disponible, usando cálculo síncrono:', err);
+        appState._corrWorkerDisabled = true;
+        onFallback();
+        return;
+      }
+      worker.onmessage = (evt) => {
+        const data = evt.data || {};
+        if (data.jobId !== jobId || jobId !== appState._corrJobSeq) return;
+        terminateCorrWorker();
+        if (data.ok && data.result) onDone(data.result);
+        else {
+          console.warn('Error en Web Worker de correlaciones, usando cálculo síncrono:', data.error);
+          appState._corrWorkerDisabled = true;
+          onFallback();
+        }
+      };
+      worker.onerror = (err) => {
+        if (jobId !== appState._corrJobSeq) return;
+        console.warn('Fallo en Web Worker de correlaciones, usando cálculo síncrono:', err && err.message);
+        terminateCorrWorker();
+        appState._corrWorkerDisabled = true;
+        onFallback();
+      };
+      worker.postMessage({ jobId, payload });
     }
 
     function renderCorrelationsTab() {
@@ -4140,15 +4947,26 @@ if(euMatch) {
       const extList = document.getElementById('corr-external-list');
       if (!status || !matrixEl || !extEl) return;
 
+      // Cancelar cualquier cálculo previo en segundo plano
+      const jobId = ++appState._corrJobSeq;
+      terminateCorrWorker();
+
+      // Sincronizar deseasonMode / deseasonalize ante estados previos
+      if (!['none', 'monthly', 'harmonic'].includes(cfg.deseasonMode)) {
+        cfg.deseasonMode = cfg.deseasonalize ? 'monthly' : 'none';
+      }
+      cfg.deseasonalize = cfg.deseasonMode !== 'none';
+
       const warn = [];
-      if (!cfg.detrend) warn.push('Sin quitar tendencia: dos series con tendencia común pueden dar correlaciones altas espurias.');
-      warnings.innerHTML = warn.map(w =>
-        `<p class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5">${escapeHtml(w)}</p>`).join('');
+      if (!cfg.detrend && !cfg.diffSeries) warn.push('Sin quitar tendencia ni diferenciar: dos series con tendencia común pueden dar correlaciones altas espurias.');
 
       if (!appState.catalog.length) {
         appState._corrExportRows = [];
+        appState._corrVirtualMap = new Map();
         status.textContent = 'Carga primero un archivo de datos.';
         matrixEl.innerHTML = ''; extEl.innerHTML = ''; extList.textContent = '';
+        warnings.innerHTML = warn.map(w =>
+          `<p class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5">${escapeHtml(w)}</p>`).join('');
         clearCorrelationDetail();
         return;
       }
@@ -4157,95 +4975,126 @@ if(euMatch) {
         appState._corrExportRows = [];
         status.textContent = 'Selecciona al menos un sensor para calcular correlaciones.';
         matrixEl.innerHTML = ''; extEl.innerHTML = ''; extList.textContent = '';
+        warnings.innerHTML = warn.map(w =>
+          `<p class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5">${escapeHtml(w)}</p>`).join('');
         clearCorrelationDetail();
         return;
       }
-      const sensors = selected.slice(0, CORR_MAX_SENSORS);
-      const allExternals = detectExternalVariables(appState.catalog);
+      const sensorsInit = selected.slice(0, CORR_MAX_SENSORS);
+      const baseExternals = detectExternalVariables(appState.catalog);
+      const virtualExternals = cfg.includePrecipDerived ? buildVirtualPrecipDefinitions(baseExternals) : [];
+      const virtualMap = new Map(virtualExternals.map(v => [v.code, v]));
+      appState._corrVirtualMap = virtualMap;
+      const allExternals = [...baseExternals, ...virtualExternals];
       let externals = allExternals.slice(0, CORR_MAX_EXTERNALS);
-      // Cota de producto: sensores × externas × 10 retardos con series
-      // largas congelaba la pestaña; se recortan externas y se avisa.
-      const avgLen = sensors.length
-        ? sensors.reduce((a, c) => a + (appState.recordsBySensor.get(c) || []).length, 0) / sensors.length : 0;
+
+      const effRange = effectiveCorrelationRange(cfg);
+      const effStartTs = effRange.startStr ? (parseFlexibleDate(effRange.startStr + ' 00:00:00')?.getTime() ?? -Infinity) : -Infinity;
+      const effEndParsed = effRange.endStr ? parseFlexibleDate(effRange.endStr + ' 23:59:59') : null;
+      const effEndTs = effEndParsed ? effEndParsed.getTime() + 999 : Infinity;
+      const avgLen = sensorsInit.length
+        ? sensorsInit.reduce((a, c) => {
+            const raw = appState.recordsBySensor.get(c) || [];
+            const [wFrom, wTo] = tsWindowRange(raw, effStartTs, effEndTs);
+            return a + (wTo - wFrom);
+          }, 0) / sensorsInit.length : 0;
+      const workerEnabled = canUseCorrWorker();
+      const maxProduct = workerEnabled ? 40000000 : 4000000;
       let corrTrimmed = false;
-      while (externals.length > 1 && sensors.length * externals.length * Math.max(avgLen, 1) > 4000000) {
+      while (externals.length > 1 && sensorsInit.length * externals.length * Math.max(avgLen, 1) > maxProduct) {
         externals = externals.slice(0, -1); corrTrimmed = true;
       }
-      const externalCodes = new Set(externals.map(e => e.code));
-      const effRange = effectiveCorrelationRange(cfg);
-      const rangeTxt = `${effRange.startStr || '—'} → ${effRange.endStr || '—'}`;
-      status.textContent =
-        `${cfg.method === 'spearman' ? 'Spearman (ρ)' : 'Pearson (r)'} · ${rangeTxt} · tol. ${appState.scatterToleranceDays} d · mín. n=${cfg.minPairs}` +
-        (selected.length > CORR_MAX_SENSORS ? ` · matriz limitada a los primeros ${CORR_MAX_SENSORS} de ${selected.length} sensores seleccionados` : '') +
-        (allExternals.length > CORR_MAX_EXTERNALS ? ` · variables externas limitadas a las primeras ${CORR_MAX_EXTERNALS} de ${allExternals.length} detectadas` : '') +
-        (corrTrimmed ? ` · externas recortadas a ${externals.length} por volumen de datos` : '') +
-        (effRange.invertedOwn ? ' · aviso: el extremo propio de fechas invertía el rango frente al global y se trata como sin límite' : '');
 
+      const rawCache = new Map();
+      const getRawSeries = (code) => {
+        if (!rawCache.has(code)) {
+          const vDef = virtualMap.get(code);
+          rawCache.set(code, vDef
+            ? computeVirtualPrecipSeries(getRawSeries(vDef.baseCode), vDef)
+            : getCorrelationRawSeries(code, cfg));
+        }
+        return rawCache.get(code);
+      };
       const seriesCache = new Map();
+      const transformMeta = new Map();
       const getSeries = (code) => {
         if (!seriesCache.has(code)) {
-          seriesCache.set(code, transformCorrelationSeries(getCorrelationRawSeries(code, cfg), cfg));
+          const meta = {};
+          seriesCache.set(code, transformCorrelationSeries(getRawSeries(code), cfg, meta));
+          transformMeta.set(code, meta);
         }
         return seriesCache.get(code);
       };
-      const corrOpts = { method: cfg.method, minPairs: cfg.minPairs, toleranceDays: appState.scatterToleranceDays };
-      const exportRows = [];
 
-      // 1) Mapa de calor sensor × sensor (simétrico: se calcula media matriz)
-      const results = new Map();
-      for (let i = 0; i < sensors.length; i++) {
-        for (let j = i; j < sensors.length; j++) {
-          let res;
-          if (i === j) {
-            const serie = getSeries(sensors[i]);
-            const n = serie.length;
-            const constante = n > 0 && serie.every(p => p.val === serie[0].val);
-            res = (n >= Math.max(3, cfg.minPairs) && !constante)
-              ? { r: 1, r2: 1, n, p: null, sufficient: true }
-              : { r: null, r2: null, n, p: null, sufficient: n >= Math.max(3, cfg.minPairs) };
-          } else {
-            const pairs = pairCorrelationSeries(getSeries(sensors[j]), getSeries(sensors[i]), corrOpts.toleranceDays, 0);
-            res = computeCorrelationFromPairs(pairs, cfg.method, cfg.minPairs);
-          }
-          results.set(`${i}|${j}`, res);
-          results.set(`${j}|${i}`, res);
-          exportRows.push(['sensor-sensor', sensors[j], sensors[i], 0, cfg.method, res]);
+      // Poblar selector «Controlar por» (correlación parcial)
+      const controlCodes = [...new Set([...baseExternals.map(e => e.code), ...sensorsInit, ...virtualExternals.map(v => v.code)])];
+      const corrLabelMode = cfg.labelMode || 'code';
+      const selCtrl = document.getElementById('corr-control');
+      const ctrlSig = controlCodes.join('|') + '#' + corrLabelMode;
+      if (selCtrl && ctrlSig !== appState._corrCtrlSig) {
+        appState._corrCtrlSig = ctrlSig;
+        selCtrl.innerHTML = `<option value="__NONE__">Ninguno</option>` +
+          controlCodes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(corrHeatmapLabelText(c, corrLabelMode))}</option>`).join('');
+      }
+      if (cfg.controlBy && cfg.controlBy !== '__NONE__' && !controlCodes.includes(cfg.controlBy)) {
+        cfg.controlBy = '__NONE__';
+      }
+      if (selCtrl) selCtrl.value = cfg.controlBy || '__NONE__';
+      const controlCode = (cfg.controlBy && cfg.controlBy !== '__NONE__') ? cfg.controlBy : '';
+
+      const rangeTxt = `${effRange.startStr || '—'} → ${effRange.endStr || '—'}`;
+      const baseStatus =
+        `${cfg.method === 'spearman' ? 'Spearman (ρ)' : 'Pearson (r)'}` +
+        (controlCode ? ` parcial | ${controlCode}` : '') +
+        ` · ${rangeTxt} · tol. ${appState.scatterToleranceDays} d · mín. n=${cfg.minPairs}` +
+        (cfg.adjustAutocorr ? ' · */** según p_adj (N_eff)' : ' · */** según p ingenuo') +
+        (cfg.diffSeries ? ' · Δy' : '') +
+        (cfg.deseasonMode === 'harmonic' ? ' · estac. armónica' : (cfg.deseasonMode === 'monthly' ? ' · estac. mensual' : '')) +
+        (selected.length > CORR_MAX_SENSORS ? ` · matriz limitada a los primeros ${CORR_MAX_SENSORS} de ${selected.length} sensores` : '') +
+        (allExternals.length > CORR_MAX_EXTERNALS ? ` · externas limitadas a las primeras ${CORR_MAX_EXTERNALS} de ${allExternals.length}` : '') +
+        (corrTrimmed ? ` · externas recortadas a ${externals.length} por volumen de datos` : '') +
+        (effRange.invertedOwn ? ' · aviso: extremo propio de fechas invertía el rango y se trata como sin límite' : '');
+
+      const corrOpts = {
+        method: cfg.method, minPairs: cfg.minPairs,
+        toleranceDays: appState.scatterToleranceDays,
+        adjustAutocorr: cfg.adjustAutocorr !== false
+      };
+
+      // Preparar diccionario serializable con todas las series necesarias
+      const neededCodes = new Set([...sensorsInit, ...externals.map(e => e.code)]);
+      if (controlCode) neededCodes.add(controlCode);
+      const seriesByCode = Object.create(null);
+      for (const c of neededCodes) seriesByCode[c] = getSeries(c);
+
+      // Avisos transparentes sobre transformaciones omitidas o atípicos excluidos
+      if (cfg.deseasonMode !== 'none') {
+        const applied = [], skipped = [];
+        for (const [code, meta] of transformMeta) {
+          if (meta.deseasonApplied) applied.push(code);
+          else if (meta.deseasonSkipped) skipped.push(`${code} (${meta.deseasonReason})`);
+        }
+        if (skipped.length) {
+          const mixedNote = applied.length ? ' Atención: se están mezclando series desestacionalizadas con series sin desestacionalizar.' : '';
+          warn.push(`Estacionalidad no retirada en ${skipped.length} serie(s): ${skipped.slice(0, 6).join(', ')}${skipped.length > 6 ? '…' : ''}.${mixedNote}`);
         }
       }
-      const head = sensors.map(c => corrHeatmapHeaderHtml(c, cfg.labelMode, false)).join('');
-      const body = sensors.map((rowCode, i) =>
-        `<tr>${corrHeatmapHeaderHtml(rowCode, cfg.labelMode, true)}` +
-        sensors.map((colCode, j) => corrCellHtml(results.get(`${i}|${j}`), colCode, rowCode, 0)).join('') + '</tr>'
-      ).join('');
-      matrixEl.innerHTML = `<table class="border-collapse"><thead><tr><th></th>${head}</tr></thead><tbody>${body}</tbody></table>`;
-
-      // 2) Sensores frente a variables externas, mejor retardo 0–90 días
-      if (!externals.length) {
-        extList.textContent = 'No se han detectado variables externas (nivel de embalse, lluvia o temperatura) entre las series cargadas.';
-        extEl.innerHTML = '';
-      } else {
-        extList.textContent = 'Variables externas detectadas: ' +
-          externals.map(e => `${e.label}: ${e.description} (${e.code})`).join(' · ');
-        const rowSensors = sensors.filter(c => !externalCodes.has(c));
-        const rows = rowSensors.length ? rowSensors : sensors;
-        const extHead = externals.map(e => corrHeatmapHeaderHtml(e.code, cfg.labelMode, false)).join('');
-        const extBody = rows.map(rowCode =>
-          `<tr>${corrHeatmapHeaderHtml(rowCode, cfg.labelMode, true)}` +
-          externals.map(e => {
-            const res = e.code === rowCode
-              ? { r: null, r2: null, n: 0, p: null, sufficient: false, lag: 0 }
-              : bestLagCorrelation(getSeries(e.code), getSeries(rowCode), corrOpts);
-            exportRows.push(['externa-sensor', e.code, rowCode, res.lag, cfg.method, res]);
-            return corrCellHtml(res, e.code, rowCode, res.lag);
-          }).join('') + '</tr>'
-        ).join('');
-        extEl.innerHTML = `<table class="border-collapse"><thead><tr><th></th>${extHead}</tr></thead><tbody>${extBody}</tbody></table>`;
+      if (cfg.excludeOutliers) {
+        let totalOut = 0;
+        for (const meta of transformMeta.values()) totalOut += meta.outliersRemoved || 0;
+        if (totalOut > 0) {
+          warn.push(`Filtro IQR (1,5×RIC) excluyó ${totalOut.toLocaleString('es-ES')} lectura(s) entre las series analizadas (verifica que no se eliminen picos reales de embalse o crecidas).`);
+        }
       }
-      appState._corrExportRows = exportRows;
+      if (controlCode) {
+        warn.push(`Modo correlación parcial activo: se elimina el efecto lineal${cfg.method === 'spearman' ? ' (en rangos)' : ''} de «${corrHeatmapLabelText(controlCode, corrLabelMode)}».`);
+      }
+      warnings.innerHTML = warn.map(w =>
+        `<p class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5">${escapeHtml(w)}</p>`).join('');
 
-      // Selectores del par (solo se repueblan si cambia el conjunto)
-      const pairCodes = [...new Set([...sensors, ...externals.map(e => e.code)])];
-      const sig = pairCodes.join('|') + '#' + appState.legendMode;
+      // Selectores del par (solo se repueblan si cambia el conjunto o el modo de leyenda)
+      const pairCodes = [...new Set([...sensorsInit, ...externals.map(e => e.code)])];
+      const sig = pairCodes.join('|') + '#' + corrLabelMode;
       const selX = document.getElementById('corr-pair-x');
       const selY = document.getElementById('corr-pair-y');
       if (sig !== appState._corrPairSig) {
@@ -4253,90 +5102,279 @@ if(euMatch) {
         [selX, selY].forEach(sel => {
           if (!sel) return;
           sel.innerHTML = pairCodes.map(c =>
-            `<option value="${escapeHtml(c)}">${escapeHtml(formatSensorLegendLabel(c))}</option>`).join('');
+            `<option value="${escapeHtml(c)}">${escapeHtml(corrHeatmapLabelText(c, corrLabelMode))}</option>`).join('');
         });
       }
-      if (!pairCodes.includes(cfg.pairX)) cfg.pairX = externals.length ? externals[0].code : (sensors[0] || '');
+      if (!pairCodes.includes(cfg.pairX)) cfg.pairX = externals.length ? externals[0].code : (sensorsInit[0] || '');
       if (!pairCodes.includes(cfg.pairY)) {
-        cfg.pairY = sensors.find(c => c !== cfg.pairX) || sensors[0] || '';
+        cfg.pairY = sensorsInit.find(c => c !== cfg.pairX) || sensorsInit[0] || '';
       }
       if (selX) selX.value = cfg.pairX;
       if (selY) selY.value = cfg.pairY;
 
       appState._corrGetSeries = getSeries;
+      appState._corrGetRawSeries = getRawSeries;
+      appState._corrExternals = allExternals;
+
+      const applyMatrixResult = (result, viaWorker) => {
+        if (jobId !== appState._corrJobSeq) return;
+        const resultsInit = new Map();
+        for (const [k, v] of result.resultsEntries) {
+          resultsInit.set(k, v);
+          const parts = k.split('|');
+          if (parts[0] !== parts[1]) resultsInit.set(`${parts[1]}|${parts[0]}`, v);
+        }
+        const orderIdx = result.orderIdx;
+        const sensors = orderIdx.map(i => sensorsInit[i]);
+        const exportRows = [];
+        for (let oi = 0; oi < orderIdx.length; oi++) {
+          for (let oj = oi; oj < orderIdx.length; oj++) {
+            exportRows.push(['sensor-sensor', sensors[oj], sensors[oi], 0, cfg.method, resultsInit.get(`${orderIdx[oi]}|${orderIdx[oj]}`), controlCode]);
+          }
+        }
+        const head = sensors.map(c => corrHeatmapHeaderHtml(c, cfg.labelMode, false)).join('');
+        const body = sensors.map((rowCode, oi) =>
+          `<tr>${corrHeatmapHeaderHtml(rowCode, cfg.labelMode, true)}` +
+          sensors.map((colCode, oj) => corrCellHtml(resultsInit.get(`${orderIdx[oi]}|${orderIdx[oj]}`), colCode, rowCode, 0, false, controlCode)).join('') + '</tr>'
+        ).join('');
+        matrixEl.innerHTML = `<table class="border-collapse"><thead><tr><th></th>${head}</tr></thead><tbody>${body}</tbody></table>`;
+
+        if (!externals.length) {
+          extList.textContent = 'No se han detectado variables externas (nivel de embalse, lluvia o temperatura) entre las series cargadas.';
+          extEl.innerHTML = '';
+        } else {
+          extList.textContent = 'Variables externas: ' +
+            externals.map(e => `${e.label}: ${e.isVirtual ? e.code : `${e.description} (${e.code})`}`).join(' · ');
+          const extHead = externals.map(e => corrHeatmapHeaderHtml(e.code, cfg.labelMode, false)).join('');
+          const extBody = result.extGrid.map(({ rowCode, rowRes }) =>
+            `<tr>${corrHeatmapHeaderHtml(rowCode, cfg.labelMode, true)}` +
+            rowRes.map(({ code, res }) => {
+              exportRows.push(['externa-sensor', code, rowCode, res.lag, cfg.method, res, controlCode]);
+              return corrCellHtml(res, code, rowCode, res.lag, true, controlCode);
+            }).join('') + '</tr>'
+          ).join('');
+          extEl.innerHTML = `<table class="border-collapse"><thead><tr><th></th>${extHead}</tr></thead><tbody>${extBody}</tbody></table>`;
+        }
+        appState._corrExportRows = exportRows;
+        status.textContent = baseStatus + (viaWorker ? ' · Web Worker' : '');
+      };
+
+      const payload = {
+        sensorsInit,
+        externals: externals.map(e => ({ code: e.code, type: e.type, label: e.label, isVirtual: Boolean(e.isVirtual) })),
+        seriesByCode,
+        controlCode,
+        corrOpts,
+        clusterOrder: Boolean(cfg.clusterOrder),
+        lagsDays: CORR_LAGS_DAYS
+      };
+
+      const estWork = sensorsInit.length * (sensorsInit.length + externals.length * CORR_LAGS_DAYS.length) * Math.max(1, avgLen);
+      if (workerEnabled && estWork >= 50000) {
+        status.textContent = baseStatus + ' · Calculando matrices en segundo plano…';
+        runCorrMatricesInWorker(
+          payload, jobId,
+          (res) => applyMatrixResult(res, true),
+          () => applyMatrixResult(computeCorrelationMatricesCore(payload), false)
+        );
+      } else {
+        applyMatrixResult(computeCorrelationMatricesCore(payload), false);
+      }
+
       renderCorrelationDetail(getSeries);
+    }
+
+    /** Color para gradiente temporal por año (azul -> cian -> ámbar -> rojo). */
+    function yearGradientColor(ts, minTs, maxTs) {
+      if (!isFinite(ts) || !isFinite(minTs) || !isFinite(maxTs) || maxTs <= minTs) return 'rgba(13,148,136,0.65)';
+      const t = Math.max(0, Math.min(1, (ts - minTs) / (maxTs - minTs)));
+      const stops = [[37, 99, 235], [13, 148, 136], [245, 158, 11], [225, 29, 72]];
+      const scaled = t * (stops.length - 1);
+      const i = Math.min(stops.length - 2, Math.floor(scaled));
+      const k = scaled - i;
+      const r = Math.round(stops[i][0] + (stops[i + 1][0] - stops[i][0]) * k);
+      const g = Math.round(stops[i][1] + (stops[i + 1][1] - stops[i][1]) * k);
+      const b = Math.round(stops[i][2] + (stops[i + 1][2] - stops[i][2]) * k);
+      return `rgba(${r},${g},${b},0.72)`;
+    }
+
+    /** Clasifica cada timestamp según la tendencia del nivel de embalse (llenado/vaciado). */
+    function classifyReservoirPhase(levelPts, targetTs) {
+      if (!levelPts || levelPts.length < 2) return 'flat';
+      const idx = lowerBoundTs(levelPts, targetTs);
+      const i1 = Math.max(1, Math.min(levelPts.length - 1, idx));
+      const i0 = i1 - 1;
+      const dtDays = (levelPts[i1].ts - levelPts[i0].ts) / 86400000;
+      if (dtDays <= 0) return 'flat';
+      const dh = levelPts[i1].val - levelPts[i0].val;
+      if (Math.abs(dh) < 0.02) return 'flat';
+      return dh > 0 ? 'rising' : 'falling';
     }
 
     function renderCorrelationDetail(getSeriesFn) {
       const cfg = appState.correlations;
       const title = document.getElementById('corr-detail-title');
       const stats = document.getElementById('corr-detail-stats');
+      const alertsEl = document.getElementById('corr-detail-alerts');
+      const scatCap = document.getElementById('corr-scatter-caption');
+      const hstStats = document.getElementById('corr-hst-stats');
       if (!title || !stats) return;
-      const getSeries = getSeriesFn || ((code) =>
-        transformCorrelationSeries(getCorrelationRawSeries(code, cfg), cfg));
+      const getRaw = appState._corrGetRawSeries || ((code) => {
+        const vDef = appState._corrVirtualMap && appState._corrVirtualMap.get(code);
+        return vDef ? computeVirtualPrecipSeries(getCorrelationRawSeries(vDef.baseCode, cfg), vDef) : getCorrelationRawSeries(code, cfg);
+      });
+      const getSeries = getSeriesFn || ((code) => transformCorrelationSeries(getRaw(code), cfg));
       if (!cfg.pairX || !cfg.pairY) {
         title.textContent = 'Detalle del par';
         stats.textContent = 'Pincha una casilla de los mapas de calor o elige el par.';
+        if (alertsEl) alertsEl.innerHTML = '';
         return;
       }
+
+      const corrLabelMode = cfg.labelMode || 'code';
+      const controlCode = (cfg.controlBy && cfg.controlBy !== '__NONE__') ? cfg.controlBy : '';
       const selfPair = cfg.pairX === cfg.pairY && !cfg.pairLagDays;
-      let pairs = selfPair ? [] : pairCorrelationSeries(getSeries(cfg.pairX), getSeries(cfg.pairY),
-        appState.scatterToleranceDays, cfg.pairLagDays, true);
-      // Mismo sensor con retardo: una lectura no se empareja consigo misma
-      // (daba r=1 artificial si el retardo cabía en la tolerancia).
-      if (cfg.pairX === cfg.pairY) pairs = pairs.filter(pt => pt.xTs - cfg.pairLagDays * 86400000 !== pt.yTs);
-      const res = selfPair ? { r: null, r2: null, n: 0, p: null }
-        : computeCorrelationFromPairs(pairs, cfg.method, cfg.minPairs);
+      const ctrlConflict = Boolean(controlCode && (controlCode === cfg.pairX || controlCode === cfg.pairY));
+      const xSeries = getSeries(cfg.pairX);
+      const ySeries = getSeries(cfg.pairY);
+      const zSeries = (controlCode && !ctrlConflict) ? getSeries(controlCode) : null;
+
+      let pairs = [];
+      let res = { r: null, r2: null, n: 0, nEff: 0, p: null, pAdj: null, pActive: null };
+      if (!selfPair && !ctrlConflict) {
+        if (zSeries) {
+          const triples = pairTripleSeries(xSeries, ySeries, zSeries, appState.scatterToleranceDays, cfg.pairLagDays, true, cfg.pairX === cfg.pairY);
+          const partRes = computePartialCorrelationFromTriples(triples, cfg.method, cfg.minPairs);
+          pairs = partRes.residuals || [];
+          res = partRes;
+        } else {
+          pairs = pairCorrelationSeries(xSeries, ySeries, appState.scatterToleranceDays, cfg.pairLagDays, true, cfg.pairX === cfg.pairY);
+          res = computeCorrelationFromPairs(pairs, cfg.method, cfg.minPairs);
+        }
+        res.pActive = cfg.adjustAutocorr !== false ? res.pAdj : res.p;
+      }
+
       const reg = res.r !== null ? computeLinearRegression(pairs) : { slope: null, intercept: null };
       const rLabel = cfg.method === 'spearman' ? 'ρ' : 'r';
-      title.textContent = `${formatSensorLegendLabel(cfg.pairX)} (X${cfg.pairLagDays ? `, retardo ${cfg.pairLagDays} d` : ''}) vs. ${formatSensorLegendLabel(cfg.pairY)} (Y)`;
       const r2Label = cfg.method === 'spearman' ? 'ρ²' : 'R²';
+      title.textContent = `${corrHeatmapLabelText(cfg.pairX, corrLabelMode)} (X${cfg.pairLagDays ? `, retardo ${cfg.pairLagDays} d` : ''}) vs. ${corrHeatmapLabelText(cfg.pairY, corrLabelMode)} (Y)` +
+        (controlCode && !ctrlConflict ? ` | controlando ${corrHeatmapLabelText(controlCode, corrLabelMode)}` : '');
+      if (scatCap) {
+        scatCap.textContent = (controlCode && !ctrlConflict)
+          ? 'Dispersión de residuos (X|Z vs. Y|Z) y regresión'
+          : 'Dispersión y recta de regresión';
+      }
+
+      const ci = (res.r !== null) ? fisherConfidenceInterval(res.r, cfg.adjustAutocorr !== false ? res.nEff : res.n) : null;
       stats.textContent = res.r !== null
-        ? `${rLabel} = ${corrFmt(res.r, 4)}${corrSigMark(res.p)} · ${r2Label} = ${corrFmt(res.r2, 4)} · n = ${res.n} · p = ${corrFmtP(res.p)}` +
-          (reg.slope !== null ? ` · ${cfg.method === 'spearman' ? 'recta OLS (Pearson): ' : ''}y = ${corrFmt(reg.slope, 4)}x ${reg.intercept >= 0 ? '+' : '−'} ${corrFmt(Math.abs(reg.intercept), 2)}` : '')
-        : selfPair ? 'Mismo sensor en X e Y: la correlación consigo mismo es 1 y no aporta información. Elige otro sensor.'
+        ? `${rLabel} = ${corrFmt(res.r, 4)}${corrSigMark(res.pActive)}` +
+          (ci ? ` [IC95%: ${corrFmt(ci[0], 2)}, ${corrFmt(ci[1], 2)}]` : '') +
+          ` · ${r2Label} = ${corrFmt(res.r2, 4)} · n = ${res.n} · N_eff = ${res.nEff} · p = ${corrFmtP(res.p)} · p_adj = ${corrFmtP(res.pAdj)}` +
+          (reg.slope !== null ? ` · y = ${corrFmt(reg.slope, 4)}x ${reg.intercept >= 0 ? '+' : '−'} ${corrFmt(Math.abs(reg.intercept), 2)}` : '')
+        : selfPair ? 'Mismo sensor en X e Y: la correlación consigo mismo es 1 y no aporta información. Elige otro sensor o un retardo ≠ 0.'
+        : ctrlConflict ? 'La variable de control coincide con X o con Y: elige una tercera variable de control.'
         : `Datos insuficientes o sin variación: n = ${res.n} (mínimo ${Math.max(3, cfg.minPairs)})`;
 
+      // Avisos automáticos de diagnóstico (no linealidad / histéresis / autocorrelación)
+      const detailAlerts = [];
+      if (res.r !== null && pairs.length >= Math.max(10, cfg.minPairs) && !zSeries) {
+        const otherMethod = cfg.method === 'spearman' ? 'pearson' : 'spearman';
+        const alt = computeCorrelationFromPairs(pairs, otherMethod, cfg.minPairs);
+        if (alt.r !== null && Math.abs(alt.r - res.r) > 0.10) {
+          detailAlerts.push(`Posible no linealidad o valores atípicos influyentes: Pearson r = ${corrFmt(cfg.method === 'pearson' ? res.r : alt.r, 3)} vs. Spearman ρ = ${corrFmt(cfg.method === 'spearman' ? res.r : alt.r, 3)} (|ρ−r| > 0,10).`);
+        }
+      }
+      if (res.r !== null && res.n >= 20 && res.nEff < res.n * 0.4) {
+        detailAlerts.push(`Autocorrelación fuerte detectada: N_eff = ${res.nEff} frente a n = ${res.n} (${((res.nEff / res.n) * 100).toFixed(0)} % efectivo). Revisa p_adj o activa «Primeras diferencias (Δy)».`);
+      }
+      if (alertsEl) {
+        alertsEl.innerHTML = detailAlerts.map(a =>
+          `<p class="bg-sky-50 border border-sky-200 text-sky-900 rounded-xl px-3 py-1">${escapeHtml(a)}</p>`).join('');
+      }
+
       if (typeof Chart === 'undefined') return;
+      const samplePairs = pairs.length > 4000 ? pairs.filter((_, i) => i % Math.ceil(pairs.length / 4000) === 0) : pairs;
       const line = reg.slope !== null
         ? [{ x: reg.minX, y: reg.slope * reg.minX + reg.intercept },
            { x: reg.maxX, y: reg.slope * reg.maxX + reg.intercept }]
         : [];
-      const scatData = {
-        datasets: [
-          { label: 'Pares emparejados', data: pairs.length > 4000 ? pairs.filter((_, i) => i % Math.ceil(pairs.length / 4000) === 0) : pairs, backgroundColor: 'rgba(13,148,136,0.55)',
-            borderColor: '#0d9488', pointRadius: 3.5, pointHoverRadius: 6 },
-          { label: 'Recta de regresión', type: 'line', data: line, borderColor: '#e11d48',
-            borderWidth: 2, borderDash: [6, 4], pointRadius: 0, fill: false }
-        ]
-      };
+      const tsRes = (cfg.showTheilSen && samplePairs.length >= 2) ? computeTheilSenRegression(pairs) : null;
+      const tsLine = tsRes
+        ? [{ x: tsRes.minX, y: tsRes.slope * tsRes.minX + tsRes.intercept },
+           { x: tsRes.maxX, y: tsRes.slope * tsRes.maxX + tsRes.intercept }]
+        : [];
+
+      const levelInfo = getLevelSeriesForCorrelations(appState._corrExternals, getRaw);
+      const colorMode = cfg.scatterColorMode || 'uniform';
+      let scatDatasets = [];
+      if (colorMode === 'year' && samplePairs.length) {
+        let minTs = Infinity, maxTs = -Infinity;
+        for (const p of samplePairs) { if (p.yTs < minTs) minTs = p.yTs; if (p.yTs > maxTs) maxTs = p.yTs; }
+        const ptColors = samplePairs.map(p => yearGradientColor(p.yTs, minTs, maxTs));
+        scatDatasets.push({
+          label: 'Pares (por año)', data: samplePairs,
+          backgroundColor: ptColors, borderColor: ptColors,
+          pointRadius: 3.5, pointHoverRadius: 6
+        });
+      } else if (colorMode === 'phase' && levelInfo && samplePairs.length) {
+        const rising = [], falling = [], flat = [];
+        for (const p of samplePairs) {
+          const ph = classifyReservoirPhase(levelInfo.pts, p.yTs);
+          if (ph === 'rising') rising.push(p);
+          else if (ph === 'falling') falling.push(p);
+          else flat.push(p);
+        }
+        scatDatasets.push(
+          { label: 'Llenado (ΔH>0)', data: rising, backgroundColor: 'rgba(2,132,199,0.65)', borderColor: '#0284c7', pointRadius: 3.5, pointHoverRadius: 6 },
+          { label: 'Vaciado (ΔH<0)', data: falling, backgroundColor: 'rgba(234,88,12,0.65)', borderColor: '#ea580c', pointRadius: 3.5, pointHoverRadius: 6 }
+        );
+        if (flat.length) scatDatasets.push({ label: 'Estable', data: flat, backgroundColor: 'rgba(148,163,184,0.55)', borderColor: '#64748b', pointRadius: 3, pointHoverRadius: 5 });
+      } else {
+        scatDatasets.push({
+          label: 'Pares emparejados', data: samplePairs,
+          backgroundColor: 'rgba(13,148,136,0.55)', borderColor: '#0d9488',
+          pointRadius: 3.5, pointHoverRadius: 6
+        });
+      }
+      if (line.length) {
+        scatDatasets.push({
+          label: 'OLS', type: 'line', data: line, borderColor: '#e11d48',
+          borderWidth: 2, borderDash: [6, 4], pointRadius: 0, fill: false
+        });
+      }
+      if (tsLine.length) {
+        scatDatasets.push({
+          label: `Theil-Sen (m=${corrFmt(tsRes.slope, 3)})`, type: 'line', data: tsLine, borderColor: '#7c3aed',
+          borderWidth: 2, pointRadius: 0, fill: false
+        });
+      }
+
       const scatOpts = {
         responsive: true, maintainAspectRatio: false, animation: false,
-        plugins: { legend: { display: false }, tooltip: { callbacks: {
-          label: (ctx) => ctx.raw.dateStr
-            ? `${ctx.raw.dateStr}: X=${ctx.raw.x}, Y=${ctx.raw.y}`
-            : `Recta: (${Number(ctx.raw.x).toFixed(2)}, ${Number(ctx.raw.y).toFixed(2)})`
-        } } },
+        plugins: {
+          legend: { display: colorMode === 'phase' || tsLine.length > 0, position: 'top', labels: { boxWidth: 10, font: { size: 10 } } },
+          tooltip: { callbacks: {
+            label: (ctx) => ctx.raw.dateStr
+              ? `${ctx.raw.dateStr}: X=${corrFmt(ctx.raw.x, 3)}, Y=${corrFmt(ctx.raw.y, 3)}`
+              : `${ctx.dataset.label}: (${corrFmt(ctx.raw.x, 2)}, ${corrFmt(ctx.raw.y, 2)})`
+          } }
+        },
         scales: {
-          x: { title: { display: true, text: cfg.pairX, font: { family: 'JetBrains Mono', size: 10 } },
+          x: { title: { display: true, text: zSeries ? `residuo ${cfg.pairX}|${controlCode}` : cfg.pairX, font: { family: 'JetBrains Mono', size: 10 } },
                ticks: { font: { family: 'JetBrains Mono', size: 10 } }, grid: { color: '#f1f5f9' } },
-          y: { title: { display: true, text: cfg.pairY, font: { family: 'JetBrains Mono', size: 10 } },
+          y: { title: { display: true, text: zSeries ? `residuo ${cfg.pairY}|${controlCode}` : cfg.pairY, font: { family: 'JetBrains Mono', size: 10 } },
                ticks: { font: { family: 'JetBrains Mono', size: 10 } }, grid: { color: '#f1f5f9' } }
         }
       };
       const ctxS = document.getElementById('chart-corr-scatter');
       if (ctxS) {
-        if (appState.charts.corrScatter) {
-          appState.charts.corrScatter.data = scatData;
-          appState.charts.corrScatter.options = scatOpts;
-          appState.charts.corrScatter.update('none');
-        } else {
-          destroyOrphanChart(ctxS, appState.charts.corrScatter);
-          appState.charts.corrScatter = new Chart(ctxS.getContext('2d'),
-            { type: 'scatter', data: scatData, options: scatOpts });
-        }
+        if (appState.charts.corrScatter) appState.charts.corrScatter.destroy();
+        destroyOrphanChart(ctxS, null);
+        appState.charts.corrScatter = new Chart(ctxS.getContext('2d'),
+          { type: 'scatter', data: { datasets: scatDatasets }, options: scatOpts });
       }
 
+      // 2) Correlación móvil
       const rolling = computeRollingCorrelation(pairs, {
         method: cfg.method, minPairs: cfg.minPairs,
         windowDays: cfg.windowDays, windowPairs: cfg.windowPairs
@@ -4368,14 +5406,121 @@ if(euMatch) {
       };
       const ctxR = document.getElementById('chart-corr-rolling');
       if (ctxR) {
-        if (appState.charts.corrRolling) {
-          appState.charts.corrRolling.data = rollData;
-          appState.charts.corrRolling.options = rollOpts;
-          appState.charts.corrRolling.update('none');
+        if (appState.charts.corrRolling) appState.charts.corrRolling.destroy();
+        destroyOrphanChart(ctxR, null);
+        appState.charts.corrRolling = new Chart(ctxR.getContext('2d'),
+          { type: 'line', data: rollData, options: rollOpts });
+      }
+
+      // 3) Correlograma cruzado bidireccional (CCF −90..+90 d)
+      const ccfOptsCalc = {
+        method: cfg.method, minPairs: cfg.minPairs,
+        toleranceDays: appState.scatterToleranceDays,
+        adjustAutocorr: cfg.adjustAutocorr !== false
+      };
+      const ccfPoints = CORR_CCF_LAGS_DAYS.map(lag => {
+        if ((cfg.pairX === cfg.pairY && lag === 0) || ctrlConflict) return { lag, r: null, n: 0, nEff: 0 };
+        const cr = computePairCorrelationStats(xSeries, ySeries, zSeries, ccfOptsCalc, lag, cfg.pairX === cfg.pairY);
+        return { lag, r: cr.r, n: cr.n, nEff: cr.nEff, p: cr.p, pAdj: cr.pAdj };
+      });
+      const nBand = Math.max(4, (cfg.adjustAutocorr !== false ? (res.nEff || res.n) : res.n) || 10);
+      const band = Math.min(1, 1.96 / Math.sqrt(nBand));
+      const ccfData = {
+        labels: ccfPoints.map(p => (p.lag > 0 ? `+${p.lag}` : String(p.lag)) + ' d'),
+        datasets: [
+          {
+            label: rLabel,
+            data: ccfPoints.map(p => p.r),
+            backgroundColor: ccfPoints.map(p => p.lag === cfg.pairLagDays
+              ? '#0f172a'
+              : (p.r !== null ? (p.r >= 0 ? 'rgba(220,38,38,0.68)' : 'rgba(37,99,235,0.68)') : 'rgba(203,213,225,0.4)')),
+            borderRadius: 3
+          },
+          { label: '+IC 95%', type: 'line', data: ccfPoints.map(() => band), borderColor: '#64748b', borderWidth: 1, borderDash: [4, 4], pointRadius: 0, fill: false },
+          { label: '−IC 95%', type: 'line', data: ccfPoints.map(() => -band), borderColor: '#64748b', borderWidth: 1, borderDash: [4, 4], pointRadius: 0, fill: false }
+        ]
+      };
+      const ccfChartOpts = {
+        responsive: true, maintainAspectRatio: false, animation: false,
+        onClick: (_evt, elements) => {
+          if (!elements || !elements.length) return;
+          const idx = elements[0].index;
+          const picked = ccfPoints[idx];
+          if (!picked) return;
+          cfg.pairLagDays = picked.lag;
+          const lagIn = document.getElementById('corr-pair-lag');
+          if (lagIn) lagIn.value = picked.lag;
+          renderCorrelationDetail(appState._corrGetSeries || null);
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: {
+            label: (ctx) => {
+              if (ctx.dataset.type === 'line') return `Umbral 95%: ±${corrFmt(band, 2)} (N_ref=${nBand})`;
+              const p = ccfPoints[ctx.dataIndex];
+              return p && p.r !== null
+                ? `${rLabel} = ${corrFmt(p.r, 3)} · n = ${p.n} · N_eff = ${p.nEff} · p_adj = ${corrFmtP(p.pAdj)}`
+                : 'Sin datos suficientes';
+            }
+          } }
+        },
+        scales: {
+          x: { ticks: { font: { family: 'JetBrains Mono', size: 9 } }, grid: { display: false } },
+          y: { min: -1, max: 1, title: { display: true, text: rLabel, font: { family: 'JetBrains Mono', size: 10 } },
+               ticks: { font: { family: 'JetBrains Mono', size: 10 } }, grid: { color: '#f1f5f9' } }
+        }
+      };
+      const ctxC = document.getElementById('chart-corr-ccf');
+      if (ctxC) {
+        if (appState.charts.corrCcf) appState.charts.corrCcf.destroy();
+        destroyOrphanChart(ctxC, null);
+        appState.charts.corrCcf = new Chart(ctxC.getContext('2d'),
+          { type: 'bar', data: ccfData, options: ccfChartOpts });
+      }
+
+      // 4) Modelo HST simplificado para la variable Y (observado vs ajustado y residuos)
+      const ctxH = document.getElementById('chart-corr-hst');
+      if (ctxH) {
+        if (appState.charts.corrHst) appState.charts.corrHst.destroy();
+        destroyOrphanChart(ctxH, null);
+        const hstFit = (levelInfo && cfg.pairY !== levelInfo.code)
+          ? fitHSTModel(levelInfo.pts, getRaw(cfg.pairY), appState.scatterToleranceDays)
+          : { ok: false, reason: levelInfo ? 'Y es el propio nivel de embalse; selecciona otro sensor en Y.' : 'No se detectó variable de nivel de embalse.' };
+        if (!hstFit.ok) {
+          if (hstStats) hstStats.textContent = hstFit.reason;
+          appState.charts.corrHst = new Chart(ctxH.getContext('2d'), {
+            type: 'line', data: { labels: [], datasets: [] },
+            options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } } }
+          });
         } else {
-          destroyOrphanChart(ctxR, appState.charts.corrRolling);
-          appState.charts.corrRolling = new Chart(ctxR.getContext('2d'),
-            { type: 'line', data: rollData, options: rollOpts });
+          if (hstStats) {
+            hstStats.textContent = `R² = ${corrFmt(hstFit.r2, 3)} · RMSE = ${corrFmt(hstFit.rmse, 3)} · n = ${hstFit.n} · Peso ΔR²: H ${hstFit.pctH.toFixed(0)}% / S ${hstFit.pctS.toFixed(0)}% / T ${hstFit.pctT.toFixed(0)}%${hstFit.fullDegree ? '' : ' (grado reducido)'}`;
+          }
+          const hstPts = hstFit.points.length > 1000
+            ? hstFit.points.filter((_, i) => i % Math.ceil(hstFit.points.length / 1000) === 0)
+            : hstFit.points;
+          appState.charts.corrHst = new Chart(ctxH.getContext('2d'), {
+            type: 'line',
+            data: {
+              labels: hstPts.map(p => p.dateStr),
+              datasets: [
+                { label: 'Observado', data: hstPts.map(p => p.obs), borderColor: '#0284c7', borderWidth: 1.75, pointRadius: 0, fill: false, yAxisID: 'y' },
+                { label: 'Modelo HST', data: hstPts.map(p => p.pred), borderColor: '#4f46e5', borderWidth: 1.5, borderDash: [5, 3], pointRadius: 0, fill: false, yAxisID: 'y' },
+                { label: 'Residuo', data: hstPts.map(p => p.res), borderColor: 'rgba(225,29,72,0.75)', borderWidth: 1.1, pointRadius: 0, fill: false, yAxisID: 'yRes' }
+              ]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false, animation: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } } },
+              scales: {
+                x: { ticks: { font: { family: 'JetBrains Mono', size: 9 }, maxTicksLimit: 8 }, grid: { color: '#f1f5f9' } },
+                y: { position: 'left', ticks: { font: { family: 'JetBrains Mono', size: 9 } }, grid: { color: '#f1f5f9' } },
+                yRes: { position: 'right', title: { display: true, text: 'Residuo', font: { family: 'JetBrains Mono', size: 9 }, color: '#e11d48' },
+                        ticks: { font: { family: 'JetBrains Mono', size: 9 }, color: '#e11d48' }, grid: { drawOnChartArea: false } }
+              }
+            }
+          });
         }
       }
     }
@@ -4416,11 +5561,22 @@ if(euMatch) {
         debouncedCorrRender(); debouncedRefresh();
       });
       on('corr-detrend', 'change', (e) => { cfg().detrend = e.target.checked; debouncedCorrRender(); });
-      on('corr-deseason', 'change', (e) => { cfg().deseasonalize = e.target.checked; debouncedCorrRender(); });
+      on('corr-deseason-mode', 'change', (e) => {
+        const m = ['none', 'monthly', 'harmonic'].includes(e.target.value) ? e.target.value : 'none';
+        cfg().deseasonMode = m; cfg().deseasonalize = m !== 'none';
+        debouncedCorrRender();
+      });
+      on('corr-diff', 'change', (e) => { cfg().diffSeries = e.target.checked; debouncedCorrRender(); });
       on('corr-outliers', 'change', (e) => { cfg().excludeOutliers = e.target.checked; debouncedCorrRender(); });
+      on('corr-adj-autocorr', 'change', (e) => { cfg().adjustAutocorr = e.target.checked; debouncedCorrRender(); });
+      on('corr-precip-derived', 'change', (e) => { cfg().includePrecipDerived = e.target.checked; debouncedCorrRender(); });
+      on('corr-cluster', 'change', (e) => { cfg().clusterOrder = e.target.checked; debouncedCorrRender(); });
+      on('corr-control', 'change', (e) => { cfg().controlBy = e.target.value || '__NONE__'; debouncedCorrRender(); });
+      on('corr-scatter-color', 'change', (e) => { cfg().scatterColorMode = ['uniform', 'year', 'phase'].includes(e.target.value) ? e.target.value : 'uniform'; detailOnly(); });
+      on('corr-show-theilsen', 'change', (e) => { cfg().showTheilSen = e.target.checked; detailOnly(); });
       on('corr-pair-x', 'change', (e) => { cfg().pairX = e.target.value; detailOnly(); });
       on('corr-pair-y', 'change', (e) => { cfg().pairY = e.target.value; detailOnly(); });
-      numInput('corr-pair-lag', () => cfg().pairLagDays, v => { cfg().pairLagDays = v; }, 0, 90, true, detailOnly);
+      numInput('corr-pair-lag', () => cfg().pairLagDays, v => { cfg().pairLagDays = v; }, -90, 90, true, detailOnly);
       numInput('corr-window-days', () => cfg().windowDays, v => { cfg().windowDays = v; }, 1, 36500, true, detailOnly);
       numInput('corr-window-pairs', () => cfg().windowPairs, v => { cfg().windowPairs = v; }, 0, 100000, true, detailOnly);
       on('btn-corr-recalc', 'click', () => renderCorrelationsTab());
@@ -4658,8 +5814,8 @@ if(euMatch) {
       let s = String(val ?? '');
       const isPlainNumber = /^[+-]?(\d+([.,]\d*)?|[.,]\d+)([eE][+-]?\d+)?$/.test(s.trim());
       // Neutraliza fórmulas de hoja de cálculo (también tras espacios) sin
-      // estropear números negativos legítimos.
-      if (!isPlainNumber && /^\s*[=+\-@|%\t\r]/.test(s)) s = "'" + s;
+      // estropear números negativos legítimos ni unidades como «%».
+      if (!isPlainNumber && /^\s*[=+\-@\t\r]/.test(s)) s = "'" + s;
       return `"${s.replace(/"/g, '""')}"`;
     }
 
@@ -4692,14 +5848,18 @@ if(euMatch) {
           ];
         });
       } else if (appState.activeTab === 'correlations') {
-        headers = ['Tipo', 'VariableX', 'VariableY', 'RetardoDias', 'Metodo', 'r', 'R2', 'n', 'p', 'DescripcionX', 'DescripcionY'];
+        headers = ['Tipo', 'VariableX', 'VariableY', 'RetardoDias', 'Metodo', 'r', 'R2', 'n', 'N_eff', 'p', 'p_adj', 'q_FDR', 'ControladoPor', 'DescripcionX', 'DescripcionY'];
         fileName = 'correlaciones_auscultacion.csv';
-        dataRows = (appState._corrExportRows || []).map(([tipo, x, y, lag, metodo, res]) => [
+        dataRows = (appState._corrExportRows || []).map(([tipo, x, y, lag, metodo, res, ctrl]) => [
           tipo, x, y, lag, metodo,
           res.r !== null ? res.r.toFixed(4).replace('.', ',') : '',
           res.r2 !== null && res.r2 !== undefined ? res.r2.toFixed(4).replace('.', ',') : '',
           res.n,
+          res.nEff !== null && res.nEff !== undefined ? res.nEff : '',
           res.p !== null && res.p !== undefined ? res.p.toExponential(3).replace('.', ',') : '',
+          res.pAdj !== null && res.pAdj !== undefined ? res.pAdj.toExponential(3).replace('.', ',') : '',
+          res.q !== null && res.q !== undefined ? res.q.toExponential(3).replace('.', ',') : '',
+          ctrl || '',
           getSensorDescription(x), getSensorDescription(y)
         ]);
       } else if (appState.activeTab === 'catalog') {
@@ -5006,6 +6166,18 @@ if(euMatch) {
           title: 'Correlación móvil del par',
           contextLines: [text('corr-detail-title'), captureContextLine(true)],
           footerLines: [text('corr-detail-stats')]
+        },
+        corrCcf: {
+          fileBase: 'correlograma-cruzado-ccf',
+          title: 'Correlograma cruzado (CCF −90 a +90 días)',
+          contextLines: [text('corr-detail-title'), captureContextLine(true)],
+          footerLines: [text('corr-detail-stats')]
+        },
+        corrHst: {
+          fileBase: 'modelo-hst-simplificado',
+          title: 'Modelo HST simplificado de Y',
+          contextLines: [text('corr-detail-title'), captureContextLine(true)],
+          footerLines: [text('corr-hst-stats')]
         }
       };
       return specs[key] || null;
@@ -5032,6 +6204,7 @@ if(euMatch) {
         // Detener la animación de entrada si aún corre: la captura debe
         // mostrar el estado final de la gráfica, no un fotograma intermedio.
         chart.stop();
+        const prevDpr = chart.options.devicePixelRatio;
         chart.options.animation = false;
         chart.options.devicePixelRatio = scale;
         try {
@@ -5045,13 +6218,13 @@ if(euMatch) {
             drawContent: (ctx, x, y) => ctx.drawImage(chart.canvas, x, y, chart.width, chart.height)
           });
         } finally {
-          chart.options.devicePixelRatio = undefined;
+          chart.options.devicePixelRatio = prevDpr;
           chart.options.animation = false;
           chart.resize();
           chart.update('none');
         }
         if (copyOnly) await copyCaptureOnly(result, pendingCopy);
-        else await downloadCaptureJpeg(result, captureFileName(spec.fileBase, key === 'corrScatter' || key === 'corrRolling'), pendingCopy);
+        else await downloadCaptureJpeg(result, captureFileName(spec.fileBase, ['corrScatter', 'corrRolling', 'corrCcf', 'corrHst'].includes(key)), pendingCopy);
       } catch (err) {
         cancelPendingCopy(pendingCopy);
         showToast(`No se pudo ${copyOnly ? 'copiar la gráfica' : 'capturar la gráfica en JPG'}: ${err.message}`, 'error');
@@ -5521,6 +6694,11 @@ if(euMatch) {
 
         appState.filterOutliers = false;
         document.getElementById('toggle-outliers').checked = false;
+        if (appState.correlations) {
+          appState.correlations.dateStart = '';
+          appState.correlations.dateEnd = '';
+          syncCorrelationControlsUI();
+        }
         if (appState._seriesCache) appState._seriesCache.clear();
 
         renderSensorChecklist(true);
@@ -6010,9 +7188,13 @@ if(euMatch) {
         if (appState.correlations.pairY) {
           appState.correlations.pairY = canonicalCode(appState.correlations.pairY) || appState.correlations.pairY;
         }
+        if (appState.correlations.controlBy && appState.correlations.controlBy !== '__NONE__') {
+          appState.correlations.controlBy = canonicalCode(appState.correlations.controlBy) || appState.correlations.controlBy;
+        }
         appState.scatterToleranceDays = cfg.correlations.toleranceDays;
         document.getElementById('scatter-tolerance-days').value = appState.scatterToleranceDays;
         appState._corrPairSig = '';
+        appState._corrCtrlSig = '';
         syncCorrelationControlsUI();
 
         appState.loadedConfigFileName = file.name;
