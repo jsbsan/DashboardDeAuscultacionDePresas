@@ -68,6 +68,25 @@
       border: 1px solid rgba(15, 23, 42, 0.22);
       border-radius: 9999px;
     }
+
+    /* v60: equivalentes ligeros en vanilla inspirados en Motion / NumberFlow /
+       dnd kit (sin librerías ni CDN nuevos; Chart.js sigue sin animación). */
+    .motion-card { transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s cubic-bezier(.22,1,.36,1); }
+    .motion-kpi:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -12px rgba(15,23,42,.25); }
+    .motion-enter { animation: motion-enter .45s cubic-bezier(.22,1,.36,1) both; }
+    @keyframes motion-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .number-flow { font-variant-numeric: tabular-nums; }
+    .kpi-drag-handle { position: absolute; top: .45rem; right: .45rem; width: 1.35rem; height: 1.35rem;
+      display: flex; align-items: center; justify-content: center; border-radius: .5rem;
+      color: #94a3b8; cursor: grab; font-size: .8rem; line-height: 1; user-select: none; touch-action: none; }
+    .kpi-drag-handle:hover { background: #f1f5f9; color: #475569; }
+    .kpi-drag-handle:active { cursor: grabbing; }
+    .motion-kpi.dragging { opacity: .45; }
+    .motion-kpi.drag-over { outline: 2px dashed #38bdf8; outline-offset: -2px; }
+    @media (prefers-reduced-motion: reduce) {
+      .motion-card, .motion-enter { transition: none !important; animation: none !important; }
+      .motion-kpi:hover { transform: none; }
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans antialiased selection:bg-sky-600 selection:text-white">
@@ -98,7 +117,7 @@
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">AUSCULTACIÓN DE PRESAS</h1>
             <span id="badge-version" class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-teal-500/20 text-teal-300 border border-teal-500/40">
-              v59
+              v60
             </span>
             <span id="badge-format" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-slate-800 text-sky-300 border border-slate-700">
               SIN ARCHIVO
@@ -1059,7 +1078,7 @@
      * ============================================================================
      */
 
-    const APP_VERSION = 'v59';
+    const APP_VERSION = 'v60';
 
     // Hammer (plugin de zoom de Chart.js) aplica por defecto propiedades
     // CSS que no existen en todos los navegadores («touchSelect»,
@@ -1332,6 +1351,91 @@
       return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
+
+    /* --- v60: Motion / NumberFlow / dnd kit, equivalentes vanilla --- */
+    const prefersReducedMotion = () =>
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // NumberFlow-like: interpola el KPI hasta el valor final exacto.
+    function animateKpiNumber(el, target, format) {
+      if (!el || !isFinite(target)) return;
+      const finalText = format(target);
+      if (prefersReducedMotion() || document.hidden) {
+        el._nfValue = target; el.textContent = finalText; return;
+      }
+      const from = isFinite(el._nfValue) ? el._nfValue : 0;
+      if (from === target) { el.textContent = finalText; return; }
+      if (el._nfRaf) cancelAnimationFrame(el._nfRaf);
+      if (el._nfTimer) clearTimeout(el._nfTimer);
+      const t0 = performance.now(), dur = 650;
+      const step = (now) => {
+        const t = Math.min(1, (now - t0) / dur);
+        const eased = 1 - Math.pow(1 - t, 3); // easeOutCubic, curva tipo Motion
+        const val = from + (target - from) * eased;
+        el._nfValue = val;
+        el.textContent = t >= 1 ? finalText : format(val);
+        if (t < 1) el._nfRaf = requestAnimationFrame(step);
+      };
+      el._nfRaf = requestAnimationFrame(step);
+      // Red de seguridad: el valor final exacto llega sí o sí.
+      el._nfTimer = setTimeout(() => { el._nfValue = target; el.textContent = finalText; }, dur + 250);
+    }
+    function resetKpiNumber(el, text) {
+      if (!el) return;
+      if (el._nfRaf) cancelAnimationFrame(el._nfRaf);
+      if (el._nfTimer) clearTimeout(el._nfTimer);
+      el._nfValue = NaN; el.textContent = text;
+    }
+
+    // Motion-like (entrada escalonada + hover) y dnd-kit-like (reordenar
+    // tarjetas KPI arrastrando desde el asa; las gráficas no se mueven para
+    // no arriesgar el redimensionado de los canvas de Chart.js).
+    function initMotionEnhancements() {
+      const kpiCards = [...document.querySelectorAll('#dashboard-content .grid > div')]
+        .filter(d => d.querySelector('[id^="kpi-"]'));
+      const chartCards = [...document.querySelectorAll('#dashboard-content canvas')]
+        .map(c => c.closest('div.bg-white')).filter(Boolean);
+      [...kpiCards, ...chartCards].forEach((card, i) => {
+        card.classList.add('motion-card', 'motion-enter');
+        card.style.animationDelay = `${Math.min(i, 8) * 45}ms`;
+      });
+      let dragged = null;
+      kpiCards.forEach(card => {
+        card.classList.add('motion-kpi');
+        card.style.position = 'relative';
+        const handle = document.createElement('span');
+        handle.className = 'kpi-drag-handle';
+        handle.textContent = '⠿';
+        handle.title = 'Arrastrar para reordenar la tarjeta';
+        handle.setAttribute('aria-hidden', 'true');
+        card.appendChild(handle);
+        handle.addEventListener('mousedown', () => { card.draggable = true; });
+        card.addEventListener('dragstart', (e) => {
+          dragged = card; card.classList.add('dragging');
+          if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'kpi'); }
+        });
+        card.addEventListener('dragend', () => {
+          card.classList.remove('dragging'); card.draggable = false; dragged = null;
+          kpiCards.forEach(c => c.classList.remove('drag-over'));
+        });
+        card.addEventListener('dragover', (e) => {
+          if (!dragged || dragged === card) return;
+          e.preventDefault();
+          card.classList.add('drag-over');
+        });
+        card.addEventListener('dragleave', () => card.classList.remove('drag-over'));
+        card.addEventListener('drop', (e) => {
+          e.preventDefault(); card.classList.remove('drag-over');
+          if (!dragged || dragged === card || dragged.parentNode !== card.parentNode) return;
+          const rect = card.getBoundingClientRect();
+          const after = (e.clientX - rect.left) > rect.width / 2;
+          card.parentNode.insertBefore(dragged, after ? card.nextSibling : card);
+        });
+      });
+      ['kpi-sensores-activos', 'kpi-registros-filtrados', 'kpi-ultimo-valor']
+        .forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('number-flow'); });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       const badgeVersion = document.getElementById('badge-version');
       if (badgeVersion) badgeVersion.textContent = APP_VERSION;
@@ -1340,6 +1444,7 @@
         try { lucide.createIcons(); } catch (e) { console.warn('Lucide no disponible:', e); }
       }
       bindEvents();
+      try { initMotionEnhancements(); } catch (e) { console.warn('Mejoras de movimiento no aplicadas:', e); }
     });
 
     function showToast(message, type = 'info') {
@@ -2812,7 +2917,7 @@ if(euMatch) {
         ? appState.catalog
         : appState.catalog.filter(c => c.sistema === appState.selectedSystem);
 
-      document.getElementById('kpi-sensores-activos').textContent = selectedArray.length.toLocaleString('es-ES');
+      animateKpiNumber(document.getElementById('kpi-sensores-activos'), selectedArray.length, v => Math.round(v).toLocaleString('es-ES'));
       document.getElementById('kpi-sensores-total').textContent = `/ ${visibleSensors.length} en vista (${appState.catalog.length} cat.)`;
       document.getElementById('kpi-sistema-actual').textContent =
         appState.selectedSystem === '__ALL__' ? 'Todos los subsistemas' : appState.selectedSystem;
@@ -2837,7 +2942,7 @@ if(euMatch) {
         }
       }
 
-      document.getElementById('kpi-registros-filtrados').textContent = filteredCount.toLocaleString('es-ES');
+      animateKpiNumber(document.getElementById('kpi-registros-filtrados'), filteredCount, v => Math.round(v).toLocaleString('es-ES'));
       document.getElementById('kpi-registros-total').textContent = `/ ${totalScopeRecords.toLocaleString('es-ES')} en subsistema`;
       document.getElementById('kpi-incidencias').textContent = `${incidentsCount.toLocaleString('es-ES')} flags F/N`;
       document.getElementById('kpi-outliers-eliminados').textContent = `${totalOutliersRemoved.toLocaleString('es-ES')} outliers filtrados`;
@@ -2852,12 +2957,12 @@ if(euMatch) {
       if (primaryPoints.length > 0) {
         const lastPt = primaryPoints[primaryPoints.length - 1];
         const stats = computeSeriesStats(primaryPoints.map(p => p.val));
-        document.getElementById('kpi-ultimo-valor').textContent = lastPt.val.toFixed(2);
+        animateKpiNumber(document.getElementById('kpi-ultimo-valor'), lastPt.val, v => v.toFixed(2));
         document.getElementById('kpi-unidad').textContent = unit || '';
         document.getElementById('kpi-min-max').textContent = `Mín: ${stats.min.toFixed(2)} | Máx: ${stats.max.toFixed(2)}`;
         document.getElementById('kpi-ultima-fecha').textContent = formatDateES(lastPt.date);
       } else {
-        document.getElementById('kpi-ultimo-valor').textContent = '—';
+        resetKpiNumber(document.getElementById('kpi-ultimo-valor'), '—');
         document.getElementById('kpi-unidad').textContent = '';
         document.getElementById('kpi-min-max').textContent = 'Mín: — | Máx: —';
         document.getElementById('kpi-ultima-fecha').textContent = '—';
